@@ -254,6 +254,23 @@ public sealed partial class ColorParameterViewModel : ParameterViewModel
     /// <summary>色見本（白・黒・灰。設計書 5.6）</summary>
     public static IReadOnlyList<string> Swatches { get; } = ["#FFFFFF", "#000000", "#808080"];
 
+    /// <summary>パレットの列の数</summary>
+    public const int PaletteColumns = 8;
+
+    /// <summary>
+    /// パレットの 48 色（設計書 5.6。8 列 × 6 行）。1 行目は白から黒への灰色。2〜6 行目は、列ごとに
+    /// 赤・橙・黄・緑・水色・青・紫・桃（HSL の色相 0・30・55・120・180・215・270・320°、彩度 100%）を、明るい順に輝度 88・74・50・36・22%
+    /// </summary>
+    public static IReadOnlyList<string> Palette { get; } =
+    [
+        "#FFFFFF", "#E0E0E0", "#C0C0C0", "#A0A0A0", "#808080", "#606060", "#404040", "#000000",
+        "#FFC2C2", "#FFE0C2", "#FFFAC2", "#C2FFC2", "#C2FFFF", "#C2DBFF", "#E0C2FF", "#FFC2EB",
+        "#FF7A7A", "#FFBD7A", "#FFF47A", "#7AFF7A", "#7AFFFF", "#7AB2FF", "#BD7AFF", "#FF7AD3",
+        "#FF0000", "#FF8000", "#FFEA00", "#00FF00", "#00FFFF", "#006AFF", "#7F00FF", "#FF00AA",
+        "#B80000", "#B85C00", "#B8A800", "#00B800", "#00B8B8", "#004CB8", "#5C00B8", "#B8007A",
+        "#700000", "#703800", "#706700", "#007000", "#007070", "#002F70", "#380070", "#70004B",
+    ];
+
     public ColorParameterViewModel(ParameterDescriptor descriptor, object? value) : base(descriptor, value)
     {
         if (descriptor.Kind != ParameterKind.Color)

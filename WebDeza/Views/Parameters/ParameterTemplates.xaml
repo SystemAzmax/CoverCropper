@@ -1,8 +1,8 @@
 <!--
     パラメーターの入力欄（設計書 5.6「入力欄の自動生成」）。ParameterViewModel の派生の型ごとの DataTemplate で、
     ItemsControl に ParameterViewModel の並びを入れると、種類に合った入力欄が並ぶ。App.xaml で合わせる。
-    Choice・Color の名前の列は SharedSizeGroup="ParameterName"、Integer・Number の単位の列は "ParameterUnit" で、
-    並べる側が Grid.IsSharedSizeScope="True" にすると幅がそろう（Integer・Number はスライダーを 2 行目に置くので、名前は残りの幅を使う）。
+    Choice の名前の列は SharedSizeGroup="ParameterName"、Integer・Number の単位の列は "ParameterUnit" で、
+    並べる側が Grid.IsSharedSizeScope="True" にすると幅がそろう（Integer・Number・Color は入力の一部を 2 行目に置くので、名前は残りの幅を使う）。
     テンプレートの中の TextBlock には、外側の暗黙のスタイルが効かないので、ここで決める。
 -->
 <ResourceDictionary x:Class="WebDeza.Views.Parameters.ParameterTemplates"
@@ -97,16 +97,11 @@
     </DataTemplate>
 
     <!--
-        Color の入力部分（名前を除く）: 色見本（白・黒・灰）・今の色・#RRGGBB の入力。
-        項目名の列を自分で持つ画面（保存のダイアログの背景色）は、これを ContentTemplate に使う
+        Color の選ぶ部分: 色見本（白・黒・灰）と、パレットのボタン。押すと 48 色のパレットが下に出て、
+        ［その他の色…］で Windows の「色の設定」を開く（設計書 5.6）
     -->
-    <DataTemplate x:Key="ColorInputTemplate" DataType="{x:Type vm:ColorParameterViewModel}">
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" MinWidth="80" />
-            </Grid.ColumnDefinitions>
+    <DataTemplate x:Key="ColorPickTemplate" DataType="{x:Type vm:ColorParameterViewModel}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <ItemsControl ItemsSource="{x:Static vm:ColorParameterViewModel.Swatches}" Focusable="False" IsEnabled="{Binding IsEditable}"
                           VerticalAlignment="Center">
                 <ItemsControl.ItemsPanel>
@@ -124,13 +119,66 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <!-- 今の色 -->
-            <Border Grid.Column="1" x:Name="ColorPreview" Width="18" Height="18" Margin="3,0,6,0" VerticalAlignment="Center"
-                    BorderBrush="#FF808080" BorderThickness="1" ToolTip="今の色">
-                <Border.Background>
-                    <SolidColorBrush Color="{Binding Color}" />
-                </Border.Background>
-            </Border>
+            <Button x:Name="PaletteButton" Height="22" MinWidth="0" Padding="6,0" Margin="3,0,0,0" IsEnabled="{Binding IsEditable}"
+                    ToolTip="パレットから選ぶ" Tag="{Binding ElementName=PalettePopup}" Click="OnPaletteButtonClick">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE790;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" />
+                    <TextBlock Text="パレット" Margin="4,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Popup x:Name="PalettePopup" PlacementTarget="{Binding ElementName=PaletteButton}" Placement="Bottom"
+                   StaysOpen="False" AllowsTransparency="True">
+                <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,2,0,0">
+                    <StackPanel>
+                        <ItemsControl x:Name="PaletteColors" ItemsSource="{x:Static vm:ColorParameterViewModel.Palette}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{x:Static vm:ColorParameterViewModel.PaletteColumns}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Width="24" Height="24" MinWidth="0" Padding="0" Margin="1" ToolTip="{Binding}"
+                                            CommandParameter="{Binding}" Click="OnPaletteColorClick"
+                                            Command="{Binding DataContext.SelectSwatchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                        <Rectangle Width="16" Height="16" Fill="{Binding}" Stroke="#FF808080" StrokeThickness="1" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button x:Name="OtherColorButton" Content="その他の色…" Margin="1,6,1,0" HorizontalAlignment="Stretch"
+                                Click="OnOtherColorClick" />
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- 今の色の見本 -->
+    <DataTemplate x:Key="ColorPreviewTemplate" DataType="{x:Type vm:ColorParameterViewModel}">
+        <Border x:Name="ColorPreview" Width="18" Height="18" VerticalAlignment="Center"
+                BorderBrush="#FF808080" BorderThickness="1" ToolTip="今の色">
+            <Border.Background>
+                <SolidColorBrush Color="{Binding Color}" />
+            </Border.Background>
+        </Border>
+    </DataTemplate>
+
+    <!--
+        Color の入力部分（名前を除く。1 行）: 色見本・パレット・今の色・#RRGGBB の入力。
+        項目名の列を自分で持つ画面（保存のダイアログの背景色）は、これを ContentTemplate に使う
+    -->
+    <DataTemplate x:Key="ColorInputTemplate" DataType="{x:Type vm:ColorParameterViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="80" />
+            </Grid.ColumnDefinitions>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ColorPickTemplate}" Focusable="False" />
+            <ContentControl Grid.Column="1" Margin="6,0,6,0" Content="{Binding}" ContentTemplate="{StaticResource ColorPreviewTemplate}"
+                            Focusable="False" />
             <!-- #RRGGBB は残りの幅いっぱいに（7 文字が欠けずに見えるように） -->
             <TextBox Grid.Column="2" x:Name="ColorInput" MaxLength="9" Text="{Binding Text}" ToolTip="#RRGGBB" IsReadOnly="{Binding IsReadOnly}"
                      TextAlignment="Right" VerticalAlignment="Center" InputMethod.IsInputMethodEnabled="False"
@@ -138,16 +186,29 @@
         </Grid>
     </DataTemplate>
 
-    <!-- Color: 名前と、上の入力部分 -->
+    <!--
+        Color（編集パネルなど、名前と並べる所）: 1 行目に名前・今の色・#RRGGBB の入力、2 行目に色見本とパレット。
+        1 行に全部を並べると、パネルの幅では #RRGGBB の入力欄が狭くなるため（実装計画書 17-1 の確認で、利用者が決めた）
+    -->
     <DataTemplate DataType="{x:Type vm:ColorParameterViewModel}">
-        <Grid Margin="0,2,0,2">
+        <Grid Margin="0,2,0,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="ParameterName" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="88" />
             </Grid.ColumnDefinitions>
             <TextBlock Style="{StaticResource ParameterNameStyle}" Text="{Binding DisplayName}" />
-            <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource ColorInputTemplate}"
+            <ContentControl Grid.Column="1" Margin="0,0,6,0" Content="{Binding}" ContentTemplate="{StaticResource ColorPreviewTemplate}"
                             Focusable="False" />
+            <TextBox Grid.Column="2" x:Name="ColorInput" MaxLength="9" Text="{Binding Text}" ToolTip="#RRGGBB" IsReadOnly="{Binding IsReadOnly}"
+                     TextAlignment="Right" VerticalAlignment="Center" InputMethod.IsInputMethodEnabled="False"
+                     KeyDown="OnInputKeyDown" GotKeyboardFocus="OnInputGotKeyboardFocus" />
+            <ContentControl Grid.Row="1" Grid.ColumnSpan="3" Margin="0,4,0,0" HorizontalAlignment="Left" Content="{Binding}"
+                            ContentTemplate="{StaticResource ColorPickTemplate}" Focusable="False" />
         </Grid>
     </DataTemplate>
 </ResourceDictionary>

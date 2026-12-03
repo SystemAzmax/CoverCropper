@@ -161,7 +161,7 @@
                 <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SizeText" Text="{Binding SizeText}" VerticalAlignment="Top" Margin="0,0,0,10"
                            ToolTip="今の画像の大きさのまま保存します（大きさは［画像］→［画像サイズ…］で変えます）" />
 
-                <!-- 背景色（色見本・今の色・#RRGGBB。入力部分は ParameterTemplates.xaml の ColorInputTemplate）。
+                <!-- 背景色（色見本・パレット・今の色・#RRGGBB。入力部分は ParameterTemplates.xaml の ColorInputTemplate）。
                      透過を保てない形式を選んでいるときは M24 を出す -->
                 <TextBlock Grid.Row="2" Style="{StaticResource LabelStyle}" Text="背景色" Margin="0,4,16,10" />
                 <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">

@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using WebDeza.Imaging.Parameters;
 using WebDeza.ViewModels;
+using WebDeza.Views.Parameters;
 
 namespace WebDeza.Tests.ViewModels;
 
@@ -232,4 +233,39 @@ public class ParameterViewModelTests
         p.ResetToDefault();
         Assert.True(p.IsDefault);
     }
+
+    [Fact]
+    public void Color_Palette()
+    {
+        // パレット（設計書 5.6）: 8 列 × 6 行の 48 色。どれも #RRGGBB（大文字）で、重ならない。色見本の 3 色も入っている
+        Assert.Equal(8, ColorParameterViewModel.PaletteColumns);
+        Assert.Equal(48, ColorParameterViewModel.Palette.Count);
+        Assert.All(ColorParameterViewModel.Palette, c => Assert.Matches("^#[0-9A-F]{6}$", c));
+        Assert.Equal(48, ColorParameterViewModel.Palette.Distinct().Count());
+        Assert.Subset(ColorParameterViewModel.Palette.ToHashSet(), ColorParameterViewModel.Swatches.ToHashSet());
+
+        // パレットの色も、色見本と同じコマンドで当てはめる
+        var p = (ColorParameterViewModel)ParameterViewModel.Create(Background);
+        p.SelectSwatchCommand.Execute("#FF8000");
+        Assert.Equal("#FF8000", p.Value);
+    }
+
+    [Theory]
+    [InlineData("#FF8000", 0x0080FF)]
+    [InlineData("#000000", 0x000000)]
+    [InlineData("#FFFFFF", 0xFFFFFF)]
+    [InlineData("#123456", 0x563412)]
+    public void SystemColorDialog_ConvertsColorRef(string color, int colorRef)
+    {
+        // Windows の「色の設定」の色（COLORREF は 0x00BBGGRR）と #RRGGBB の変換
+        Assert.Equal(colorRef, SystemColorDialog.ToColorRef(color));
+        Assert.Equal(color, SystemColorDialog.FromColorRef(colorRef));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("#12345")]
+    [InlineData("#GGGGGG")]
+    public void SystemColorDialog_UnreadableColor_IsBlack(string color)
+        => Assert.Equal(0, SystemColorDialog.ToColorRef(color));
 }
