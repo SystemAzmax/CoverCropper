@@ -22,6 +22,10 @@ namespace WebDeza.ViewModels;
 /// （確定・元に戻す・やり直し）で、どれも値を既定値に戻す。
 /// ［適用］は、フル解像度の画像に RegionFilter でかけて履歴に 1 段積む（ApplyEditAsync）。確定して画像が変わると、
 /// 上と同じくプレビューをやめて値を既定値に戻す。
+/// 既定値で画像が変わるフィルター（既定値で IsIdentity が false のもの。レンガ模様）は、選んだらすぐに既定値でプレビューする。
+/// 画像が変わった（確定・元に戻す・やり直し）後と、ほかの画像に切り替えた後は、値を 1 つ変えるか、選び直すまで休む
+/// （プレビューを出さず、［適用］も無効。IsResting）。適用した直後に、新しい画像にかけたプレビューが出て、
+/// 二重にかかったように見えるのを防ぐため（設計書 F-06）。ほかのフィルターは、既定値で何もしないので、休みは見た目に表れない。
 /// UI のスレッドだけから使う。
 /// </remarks>
 public sealed partial class FilterPanelViewModel : ObservableObject
@@ -46,6 +50,9 @@ public sealed partial class FilterPanelViewModel : ObservableObject
 
     /// <summary>値をまとめて変えている間（既定値に戻すとき）は、値ごとにプレビューを頼まない</summary>
     private bool _changingValues;
+
+    /// <summary>休んでいるか（IsResting）</summary>
+    private bool _resting;
 
     // プレビューの計算
     private volatile bool _previewRequested;
@@ -85,12 +92,30 @@ public sealed partial class FilterPanelViewModel : ObservableObject
             EndPreview();
             foreach (var parameter in _parameters) parameter.ValueChanged -= OnParameterValueChanged;
             _selectedFilter = value;
+            _resting = false; // 選んだら休まない（既定値で画像が変わるフィルターは、すぐにプレビューする）
             _parameters = ParameterViewModel.CreateAll(value.Parameters);
             foreach (var parameter in _parameters) parameter.ValueChanged += OnParameterValueChanged;
             OnPropertyChanged();
             OnPropertyChanged(nameof(Parameters));
             OnValuesChanged();
         }
+    }
+
+    /// <summary>
+    /// メニューでフィルターを選ぶ: 選んでいるものと違えば選び替え、同じなら休みをやめる（既定値で画像が変わるフィルターは、
+    /// 適用した後に休んでいても、メニューで選び直すとプレビューが出る。設計書 F-06）
+    /// </summary>
+    public void Choose(IImageFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        if (!ReferenceEquals(filter, _selectedFilter))
+        {
+            SelectedFilter = filter;
+            return;
+        }
+        if (!_resting) return;
+        _resting = false;
+        OnValuesChanged();
     }
 
     /// <summary>選んでいるフィルターのパラメーターの入力欄（画面は ParameterTemplates.xaml が作る）</summary>
@@ -105,6 +130,15 @@ public sealed partial class FilterPanelViewModel : ObservableObject
 
     /// <summary>値がすべて既定値で、画像を変えないか（プレビューをしない）</summary>
     public bool IsIdentity => _selectedFilter is null || _selectedFilter.IsIdentity(Values.Normalize(_selectedFilter.Parameters));
+
+    /// <summary>
+    /// 休んでいるか: 画像が変わった後・ほかの画像に切り替えた後で、値を変えるか選び直すまで、プレビューを出さず［適用］も無効にする。
+    /// 既定値で画像が変わるフィルターのため（ほかのフィルターは、このとき値が既定値なので、休んでいなくても何もしない）
+    /// </summary>
+    public bool IsResting => _resting;
+
+    /// <summary>今の値でプレビューし、［適用］できるか（画像を変える値で、休んでいない）</summary>
+    private bool HasEffect => !IsIdentity && !_resting;
 
     /// <summary>
     /// 対象の画像（MainViewModel が、アクティブな画像に合わせて入れる）。
@@ -123,7 +157,7 @@ public sealed partial class FilterPanelViewModel : ObservableObject
             OnPropertyChanged();
             OnPropertyChanged(nameof(TargetText));
             ApplyCommand.NotifyCanExecuteChanged();
-            ResetValues();
+            ResetValues(rest: true);
         }
     }
 
@@ -135,7 +169,7 @@ public sealed partial class FilterPanelViewModel : ObservableObject
     /// </summary>
     public Task PreviewTask => _previewTask;
 
-    private bool CanApply() => _document is { IsBusy: false } && !IsIdentity;
+    private bool CanApply() => _document is { IsBusy: false } && HasEffect;
 
     /// <summary>
     /// ［適用］（設計書 F-06）: フル解像度の画像の対象（選択範囲。無ければ画像全体）にフィルターをかけ、履歴に 1 段積む。
@@ -156,13 +190,16 @@ public sealed partial class FilterPanelViewModel : ObservableObject
 
     private bool CanReset() => _parameters.Any(p => !p.IsDefault);
 
-    /// <summary>［リセット］: すべての値を既定値に戻す（プレビューも消える）</summary>
+    /// <summary>
+    /// ［リセット］: すべての値を既定値に戻す（プレビューも消える。既定値で画像が変わるフィルターは、既定値でプレビューし直す）
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanReset))]
-    private void Reset() => ResetValues();
+    private void Reset() => ResetValues(rest: false);
 
-    /// <summary>すべての値を既定値に戻す</summary>
-    private void ResetValues()
+    /// <summary>すべての値を既定値に戻す。rest なら、値を変えるか選び直すまで休む</summary>
+    private void ResetValues(bool rest)
     {
+        _resting = rest;
         _changingValues = true;
         try
         {
@@ -177,13 +214,16 @@ public sealed partial class FilterPanelViewModel : ObservableObject
 
     private void OnParameterValueChanged(object? sender, EventArgs e)
     {
-        if (!_changingValues) OnValuesChanged();
+        if (_changingValues) return;
+        _resting = false; // 値を変えたら休みをやめる
+        OnValuesChanged();
     }
 
     private void OnValuesChanged()
     {
         OnPropertyChanged(nameof(Values));
         OnPropertyChanged(nameof(IsIdentity));
+        OnPropertyChanged(nameof(IsResting));
         ResetCommand.NotifyCanExecuteChanged();
         ApplyCommand.NotifyCanExecuteChanged();
         RequestPreview();
@@ -199,9 +239,9 @@ public sealed partial class FilterPanelViewModel : ObservableObject
                 RequestPreview();
                 break;
             case nameof(DocumentViewModel.Image):
-                // その画像を編集した（確定・元に戻す・やり直し）ら、プレビューをやめる
+                // その画像を編集した（確定・元に戻す・やり直し）ら、プレビューをやめて休む
                 EndPreview();
-                ResetValues();
+                ResetValues(rest: true);
                 break;
             case nameof(DocumentViewModel.IsBusy):
                 ApplyCommand.NotifyCanExecuteChanged();
@@ -211,10 +251,10 @@ public sealed partial class FilterPanelViewModel : ObservableObject
 
     // ---------------------------------------------------------------- プレビュー（設計書 5.8）
 
-    /// <summary>今の値と選択範囲でのプレビューを頼む。既定値なら、プレビューをやめる</summary>
+    /// <summary>今の値と選択範囲でのプレビューを頼む。既定値（か、休んでいる）なら、プレビューをやめる</summary>
     private void RequestPreview()
     {
-        if (_document is null || _selectedFilter is null || IsIdentity)
+        if (_document is null || _selectedFilter is null || !HasEffect)
         {
             EndPreview();
             return;

@@ -116,6 +116,38 @@ public sealed class MainViewModelCommandTests : IDisposable
         Assert.Equal("モザイク…", WebDeza.Views.MainWindow.FilterMenuHeader(mosaic.DisplayName));
     }
 
+    [Fact]
+    public async Task SelectFilter_Brick_PreviewsAtOnce_AndSelectingAgainEndsRest()
+    {
+        // 17-4（V48）: メニューで［レンガ模様…］を選ぶと、すぐに既定値でプレビューが出る。適用して休んだ後も、選び直すと出る
+        var formats = new FormatRegistry();
+        var filters = new WebDeza.Imaging.Filters.FilterRegistry();
+        WebDeza.Composition.AppModules.Register(formats, filters, new ToolRegistry());
+        formats.Register(new FakeFormat("fake2", ".fake2"));
+        var vm = new MainViewModel(formats, new SettingsService(formats, _temp.Combine("settings4.json")),
+            _dialogs, new AppLog(_temp.Combine("logs", "app.log")), filters: filters);
+        await vm.LoadAsync(CreateFile("a.fake2"));
+        var brick = filters.Find(WebDeza.Imaging.Filters.BrickFilter.FilterId)!;
+        var panel = vm.FilterPanel;
+
+        vm.SelectFilterCommand.Execute(brick);
+        await panel.PreviewTask;
+        Assert.Same(brick, panel.SelectedFilter);
+        Assert.True(vm.ActiveDocument!.IsPreviewing);
+        Assert.True(panel.ApplyCommand.CanExecute(null));
+        Assert.Equal("レンガ模様…", WebDeza.Views.MainWindow.FilterMenuHeader(brick.DisplayName));
+
+        await panel.ApplyCommand.ExecuteAsync(null);
+        await panel.PreviewTask;
+        Assert.True(panel.IsResting);
+        Assert.False(vm.ActiveDocument.IsPreviewing);
+
+        vm.SelectFilterCommand.Execute(brick);
+        await panel.PreviewTask;
+        Assert.False(panel.IsResting);
+        Assert.True(vm.ActiveDocument.IsPreviewing);
+    }
+
     [Theory]
     [InlineData("ぼかし", true, "ぼかし…")]
     [InlineData("a_b", true, "a__b…")] // 「_」はアクセスキーの印にしない

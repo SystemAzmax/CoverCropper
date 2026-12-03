@@ -293,6 +293,95 @@ public sealed class FilterPanelViewModelTests : IDisposable
         static byte Pixel(DisplayImage display, int channel) => display.Image.Pixels[(20 * display.Image.Width + 30) * 4 + channel];
     }
 
+    // ---------------------------------------------------------------- 既定値で画像が変わるフィルター（V48）
+
+    [Fact]
+    public async Task FilterChangingImageByDefault_PreviewsWhenChosen_AndRestsAfterEdits()
+    {
+        // V48: 既定値で IsIdentity が false のフィルター（レンガ模様）は、選んだらすぐにプレビューし、編集の後は休む
+        var filters = new FilterRegistry();
+        filters.Register(_filter);
+        filters.Register(new BrickFilter());
+        var document = CreateDocument();
+        var panel = new FilterPanelViewModel(filters, new AppLog(LogFile)) { Document = document };
+        var brick = panel.Filters[1];
+
+        // 選ぶ → すぐに（既定値で）プレビューが出て［適用］が有効
+        panel.Choose(brick);
+        await panel.PreviewTask;
+        Assert.All(panel.Parameters, p => Assert.True(p.IsDefault));
+        Assert.True(document.IsPreviewing);
+        Assert.True(panel.ApplyCommand.CanExecute(null));
+        Assert.False(panel.IsResting);
+
+        // ［適用］ → 履歴が 1 段増え、プレビューが出ず［適用］が無効（休む）
+        await panel.ApplyCommand.ExecuteAsync(null);
+        await panel.PreviewTask;
+        Assert.Equal(1, document.History.UndoCount);
+        Assert.Equal("レンガ模様", document.UndoName);
+        Assert.True(panel.IsResting);
+        Assert.False(document.IsPreviewing);
+        Assert.False(panel.ApplyCommand.CanExecute(null));
+
+        // 適用の後に値を変える → プレビューが出て［適用］が有効
+        var offset = Assert.IsType<BooleanParameterViewModel>(panel.Parameters[3]);
+        offset.IsChecked = false;
+        await panel.PreviewTask;
+        Assert.False(panel.IsResting);
+        Assert.True(document.IsPreviewing);
+        Assert.True(panel.ApplyCommand.CanExecute(null));
+
+        // ［リセット］ → 既定値に戻り、プレビューが出る
+        panel.ResetCommand.Execute(null);
+        await panel.PreviewTask;
+        Assert.True(offset.IsDefault);
+        Assert.True(document.IsPreviewing);
+        Assert.True(panel.ApplyCommand.CanExecute(null));
+
+        // 元に戻す（画像が変わる） → 休む。メニューで選び直す → プレビューが出て［適用］が有効
+        await document.UndoAsync();
+        await panel.PreviewTask;
+        Assert.True(panel.IsResting);
+        Assert.False(document.IsPreviewing);
+        panel.Choose(brick);
+        await panel.PreviewTask;
+        Assert.False(panel.IsResting);
+        Assert.True(document.IsPreviewing);
+        Assert.True(panel.ApplyCommand.CanExecute(null));
+
+        // ほかの画像に切り替える → 休む
+        var other = CreateDocument();
+        panel.Document = other;
+        await panel.PreviewTask;
+        Assert.True(panel.IsResting);
+        Assert.False(document.IsPreviewing);
+        Assert.False(other.IsPreviewing);
+        Assert.False(panel.ApplyCommand.CanExecute(null));
+
+        // ほかのフィルターを選んでから戻る → 選んだので、すぐにプレビューが出る
+        panel.SelectedFilter = _filter;
+        panel.SelectedFilter = brick;
+        await panel.PreviewTask;
+        Assert.True(other.IsPreviewing);
+    }
+
+    [Fact]
+    public async Task Choose_SameOrdinaryFilter_DoesNothing()
+    {
+        // 既定値で何もしないフィルターは、選び直しても、値が既定値のままならプレビューしない（今までの動き）
+        var document = CreateDocument();
+        var panel = CreatePanel(document);
+
+        panel.Choose(_filter);
+        await panel.PreviewTask;
+        Assert.Same(_filter, panel.SelectedFilter);
+        Assert.False(document.IsPreviewing);
+        Assert.False(panel.ApplyCommand.CanExecute(null));
+
+        panel.Choose(_other);
+        Assert.Same(_other, panel.SelectedFilter);
+    }
+
     // ---------------------------------------------------------------- プレビューの終わり
 
     [Fact]

@@ -694,7 +694,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void SelectFilter(IImageFilter? filter)
     {
         if (!CanSelectFilter(filter)) return;
-        FilterPanel.SelectedFilter = filter;
+        FilterPanel.Choose(filter!); // 同じフィルターを選び直したら、休みをやめる（既定値で画像が変わるフィルター）
         FilterPanel.IsExpanded = true;
     }
 

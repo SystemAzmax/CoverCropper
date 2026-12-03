@@ -31,5 +31,6 @@ public static class ImagingModules
         filters.Register(new ColorBlendFilter());
         filters.Register(new RasterFilter());
         filters.Register(new LineArtFilter());
+        filters.Register(new BrickFilter());
     }
 }

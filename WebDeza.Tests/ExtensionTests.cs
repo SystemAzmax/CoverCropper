@@ -121,10 +121,10 @@ public sealed class ExtensionTests : IDisposable
             GrayscaleFilter.FilterId, SepiaFilter.FilterId, BrightnessContrastFilter.FilterId, LevelsFilter.FilterId,
             HueSaturationFilter.FilterId, SharpenFilter.FilterId,
             EdgeDetectFilter.FilterId, EmbossFilter.FilterId, DenoiseFilter.FilterId, ColorBlendFilter.FilterId, RasterFilter.FilterId, LineArtFilter.FilterId,
-            "fakefilter" }, _vm.Filters.Select(f => f.Id));
+            BrickFilter.FilterId, "fakefilter" }, _vm.Filters.Select(f => f.Id));
         Assert.Equal(new[] { BlurFilter.FilterId, MosaicFilter.FilterId, BrightnessContrastFilter.FilterId,
             LevelsFilter.FilterId, HueSaturationFilter.FilterId, SharpenFilter.FilterId,
-            DenoiseFilter.FilterId, ColorBlendFilter.FilterId, RasterFilter.FilterId, "fakefilter" }, _vm.FilterPanel.Filters.Select(f => f.Id));
+            DenoiseFilter.FilterId, ColorBlendFilter.FilterId, RasterFilter.FilterId, BrickFilter.FilterId, "fakefilter" }, _vm.FilterPanel.Filters.Select(f => f.Id));
         Assert.Equal("テスト用 fakefilter…", MainWindow.FilterMenuHeader(_filter.DisplayName));
 
         // メニューの項目と同じコマンドで選ぶと、パラメーターの記述から入力欄ができる
