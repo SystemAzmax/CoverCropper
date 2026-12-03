@@ -349,17 +349,24 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
 
     // ---------------------------------------------------------------- 足したフィルターを一通りかける（実装計画書 15-6。段階 16・17 で足す）
 
-    /// <summary>一通りかけるフィルター。Parameter が null ならパラメーターが無く、メニューで選ぶとすぐにかかる</summary>
-    private sealed record FilterCase(string Name, string? Parameter = null, double Value = 0);
+    /// <summary>一通りかけるフィルターと、動かす値。値が無ければパラメーターが無く、メニューで選ぶとすぐにかかる</summary>
+    private sealed record FilterCase(string Name, params (string Parameter, double Value)[] Values);
 
-    /// <summary>段階 15 以降に足したフィルター（モザイクとネガポジ反転は、上のテストで確かめている）</summary>
+    /// <summary>
+    /// 段階 15 以降に足したフィルター（モザイクとネガポジ反転は、上のテストで確かめている）。
+    /// 前のフィルターの結果に重ねてかけるので、中がはっきり変わる順に並べる（ノイズ除去は、ほとんど黒になるエッジ抽出より前に置く）
+    /// </summary>
     private static readonly FilterCase[] AddedFilters =
     [
-        new("明度・コントラスト調整", "明度", 30),
-        new("ガンマ・レベル補正", "ガンマ", 2),
-        new("色相・彩度調整", "色相", 90),
+        new("明度・コントラスト調整", ("明度", 30)),
+        new("ガンマ・レベル補正", ("ガンマ", 2)),
+        new("色相・彩度調整", ("色相", 90)),
         new("セピア調"),
         new("グレイスケール"),
+        new("シャープ", ("量", 300), ("半径", 5)),
+        new("ノイズ除去", ("半径", 5)),
+        new("エッジ抽出"),
+        new("エンボス"),
     ];
 
     [UiFact]
@@ -383,15 +390,14 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
             var filter = AddedFilters[i];
             string what;
             app.Driver.Menu("フィルター", filter.Name);
-            if (filter.Parameter is not null)
+            if (filter.Values.Length > 0)
             {
                 Thread.Sleep(400);
                 var section = app.FilterSection();
-                var parameter = app.FilterParameter(filter.Parameter);
-                WebDezaApp.SetSlider(parameter, filter.Value);
+                foreach (var (parameter, value) in filter.Values) WebDezaApp.SetSlider(app.FilterParameter(parameter), value);
                 app.SettleAndCapture(1000);
                 AppDriver.Invoke(AppDriver.ById(section, "FilterApplyButton") ?? throw new InvalidOperationException("［適用］が無い"));
-                what = $"［{filter.Name}…］で{filter.Parameter}を {filter.Value} にして［適用］";
+                what = $"［{filter.Name}…］で{string.Join("・", filter.Values.Select(v => $"{v.Parameter}を {v.Value}"))} にして［適用］";
             }
             else
             {
