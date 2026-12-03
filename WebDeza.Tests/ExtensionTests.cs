@@ -119,9 +119,10 @@ public sealed class ExtensionTests : IDisposable
         // 選択欄には、パラメーターの無いフィルター（ネガポジ反転・グレイスケール・セピア調）は並ばない）
         Assert.Equal(new[] { BlurFilter.FilterId, MosaicFilter.FilterId, InvertFilter.FilterId,
             GrayscaleFilter.FilterId, SepiaFilter.FilterId, BrightnessContrastFilter.FilterId, LevelsFilter.FilterId,
-            HueSaturationFilter.FilterId, "fakefilter" }, _vm.Filters.Select(f => f.Id));
+            HueSaturationFilter.FilterId, SharpenFilter.FilterId, "fakefilter" }, _vm.Filters.Select(f => f.Id));
         Assert.Equal(new[] { BlurFilter.FilterId, MosaicFilter.FilterId, BrightnessContrastFilter.FilterId,
-            LevelsFilter.FilterId, HueSaturationFilter.FilterId, "fakefilter" }, _vm.FilterPanel.Filters.Select(f => f.Id));
+            LevelsFilter.FilterId, HueSaturationFilter.FilterId, SharpenFilter.FilterId,
+            "fakefilter" }, _vm.FilterPanel.Filters.Select(f => f.Id));
         Assert.Equal("テスト用 fakefilter…", MainWindow.FilterMenuHeader(_filter.DisplayName));
 
         // メニューの項目と同じコマンドで選ぶと、パラメーターの記述から入力欄ができる

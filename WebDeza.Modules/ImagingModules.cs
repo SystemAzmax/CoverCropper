@@ -24,5 +24,6 @@ public static class ImagingModules
         filters.Register(new BrightnessContrastFilter());
         filters.Register(new LevelsFilter());
         filters.Register(new HueSaturationFilter());
+        filters.Register(new SharpenFilter());
     }
 }

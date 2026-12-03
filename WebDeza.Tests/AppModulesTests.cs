@@ -25,7 +25,8 @@ public class AppModulesTests
         // フィルターは登録順（設計書 F-06・5.6）
         Assert.Equal(new[] { BlurFilter.FilterId, MosaicFilter.FilterId, InvertFilter.FilterId,
             GrayscaleFilter.FilterId, SepiaFilter.FilterId, BrightnessContrastFilter.FilterId,
-            LevelsFilter.FilterId, HueSaturationFilter.FilterId }, filters.All.Select(f => f.Id));
+            LevelsFilter.FilterId, HueSaturationFilter.FilterId,
+            SharpenFilter.FilterId }, filters.All.Select(f => f.Id));
         // 道具は 選択（既定）・手のひら の順（設計書 F-03）
         Assert.Equal(new[] { SelectToolFactory.ToolId, HandToolFactory.ToolId }, tools.All.Select(t => t.Id));
     }
