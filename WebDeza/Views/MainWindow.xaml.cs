@@ -112,20 +112,27 @@ public partial class MainWindow : Window
     // ---------------------------------------------------------------- メニュー［フィルター］（設計書 4.3・F-06）
 
     /// <summary>
-    /// メニュー［フィルター］の先頭に、登録されたフィルターを登録順に並べる（「ぼかし…」の形）。
-    /// XAML に置いてある、まだ無いフィルター（将来）の無効の項目は、その後ろに残る
+    /// メニュー［フィルター］を並べ直す（並べ方は FilterMenuLayout）。XAML の無効の項目（Tag がフィルターの ID）のうち、
+    /// 登録されたフィルターと ID が合うものは、同じ位置でそのフィルターの項目（「モザイク…」の形）に置き換える。
+    /// 利用者が挙げたものに無いフィルターは先頭に登録順に並べ、まだ無いフィルターの無効の項目はそのまま残す
     /// </summary>
     private void BuildFilterMenu()
     {
-        var filters = _vm.FilterPanel.Filters;
-        for (int i = 0; i < filters.Count; i++)
+        var placeholders = FilterMenu.Items.Cast<MenuItem>().ToList();
+        var byId = placeholders.ToDictionary(item => (string)item.Tag);
+        var entries = FilterMenuLayout.Arrange(placeholders.Select(item => (string)item.Tag).ToList(), _vm.FilterPanel.Filters);
+
+        FilterMenu.Items.Clear();
+        foreach (var entry in entries)
         {
-            FilterMenu.Items.Insert(i, new MenuItem
-            {
-                Header = FilterMenuHeader(filters[i].DisplayName),
-                Command = _vm.SelectFilterCommand,
-                CommandParameter = filters[i],
-            });
+            FilterMenu.Items.Add(entry.Filter is { } filter
+                ? new MenuItem
+                {
+                    Header = FilterMenuHeader(filter.DisplayName),
+                    Command = _vm.SelectFilterCommand,
+                    CommandParameter = filter,
+                }
+                : byId[entry.PlaceholderId!]);
         }
     }
 

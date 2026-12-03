@@ -22,8 +22,9 @@ public class AppModulesTests
         Assert.Equal(new[] { "jpeg", "png", "bmp", "tiff", "gif", "jxr", "ico", "webp", "heif", "avif" },
             formats.All.Select(f => f.Id));
         Assert.Equal(new[] { "jpeg", "png", "bmp", "tiff" }, formats.Encodable.Select(f => f.Id));
-        // フィルターは ぼかし・基本補正 の順（設計書 F-06）
-        Assert.Equal(new[] { BlurFilter.FilterId, BasicAdjustFilter.FilterId }, filters.All.Select(f => f.Id));
+        // フィルターは ぼかし・基本補正・モザイク の順（設計書 F-06）
+        Assert.Equal(new[] { BlurFilter.FilterId, BasicAdjustFilter.FilterId, MosaicFilter.FilterId },
+            filters.All.Select(f => f.Id));
         // 道具は 選択（既定）・手のひら の順（設計書 F-03）
         Assert.Equal(new[] { SelectToolFactory.ToolId, HandToolFactory.ToolId }, tools.All.Select(t => t.Id));
     }

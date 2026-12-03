@@ -93,6 +93,29 @@ public sealed class MainViewModelCommandTests : IDisposable
         Assert.False(vm.ActiveDocument!.CanUndo); // 選ぶだけで、かけない
     }
 
+    [Fact]
+    public async Task SelectFilter_Mosaic_SwitchesPanelToMosaic()
+    {
+        // 14-1: メニューで［モザイク…］を選ぶと、編集パネルの「フィルター」がモザイクになり、ブロックの大きさの入力欄ができる
+        var formats = new FormatRegistry();
+        var filters = new WebDeza.Imaging.Filters.FilterRegistry();
+        WebDeza.Composition.AppModules.Register(formats, filters, new ToolRegistry());
+        formats.Register(new FakeFormat("fake2", ".fake2"));
+        var vm = new MainViewModel(formats, new SettingsService(formats, _temp.Combine("settings3.json")),
+            _dialogs, new AppLog(_temp.Combine("logs", "app.log")), filters: filters);
+        await vm.LoadAsync(CreateFile("a.fake2"));
+        var mosaic = filters.Find(WebDeza.Imaging.Filters.MosaicFilter.FilterId)!;
+
+        Assert.True(vm.SelectFilterCommand.CanExecute(mosaic));
+        vm.SelectFilterCommand.Execute(mosaic);
+
+        Assert.Same(mosaic, vm.FilterPanel.SelectedFilter);
+        var size = Assert.IsType<NumericParameterViewModel>(Assert.Single(vm.FilterPanel.Parameters));
+        Assert.Equal(("ブロックの大きさ", true, 1.0, 200.0), (size.DisplayName, size.IsInteger, size.Minimum, size.Maximum));
+        Assert.False(vm.FilterPanel.ApplyCommand.CanExecute(null)); // 既定値（1）では［適用］できない
+        Assert.Equal("モザイク…", WebDeza.Views.MainWindow.FilterMenuHeader(mosaic.DisplayName));
+    }
+
     [Theory]
     [InlineData("ぼかし", "ぼかし…")]
     [InlineData("a_b", "a__b…")] // 「_」はアクセスキーの印にしない

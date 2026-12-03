@@ -18,5 +18,6 @@ public static class ImagingModules
         formats.AddWicFormats();                 // 標準の形式（設計書 5.4）
         filters.Register(new BlurFilter());      // 標準のフィルター（設計書 F-06。編集パネルにこの順に並ぶ）
         filters.Register(new BasicAdjustFilter());
+        filters.Register(new MosaicFilter());
     }
 }
