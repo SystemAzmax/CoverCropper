@@ -72,14 +72,16 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
 
         var thumb = AppDriver.ById(WebDezaApp.ParameterSlider(contrast), "Thumb") ?? throw new InvalidOperationException("スライダーのつまみが無い");
         Pointer.DoubleClick(Pointer.Center(thumb.BoundingRectangle));
+        Waits.Until(() => WebDezaApp.SliderValue(contrast) == 0, TimeSpan.FromSeconds(3)); // 通しで実行して重いときは、戻るのが遅れる
         Thread.Sleep(400);
-        bool onlyContrast = WebDezaApp.SliderValue(contrast) == 0 && WebDezaApp.SliderValue(brightness) == 30;
+        double contrastAfter = WebDezaApp.SliderValue(contrast), brightnessAfter = WebDezaApp.SliderValue(brightness);
+        bool onlyContrast = contrastAfter == 0 && brightnessAfter == 30;
         AppDriver.Invoke(AppDriver.ById(section, "FilterResetButton") ?? throw new InvalidOperationException("［リセット］が無い"));
         var afterReset = app.SettleAndCapture();
         double resetDiff = Pixels.PixelDiff(afterReset, applied);
         Check.That("T11 スライダーをダブルクリック → その値だけ既定値に戻る。［リセット］ → すべて既定値に戻り、プレビューが消える",
             onlyContrast && WebDezaApp.SliderValue(brightness) == 0 && WebDezaApp.SliderValue(contrast) == 0 && resetDiff < 0.3,
-            $"ダブルクリックでコントラストだけ戻る {onlyContrast} ／ リセット後の、適用後の絵との差 {resetDiff:F2}");
+            $"ダブルクリックの後 明度 {brightnessAfter}・コントラスト {contrastAfter} ／ リセット後の、適用後の絵との差 {resetDiff:F2}");
         Check.AssertAll();
     }
 
