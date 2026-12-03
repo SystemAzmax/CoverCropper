@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using WebDeza.Imaging.Filters;
 using WebDeza.ViewModels;
 
 namespace WebDeza.Views;
@@ -112,35 +113,60 @@ public partial class MainWindow : Window
     // ---------------------------------------------------------------- メニュー［フィルター］（設計書 4.3・F-06）
 
     /// <summary>
+    /// フィルターのショートカット（設計書 4.3）。フィルター（エンジン）には持たせず、ここで ID につなぐ。
+    /// そのフィルターが登録されていなければ、何もしない
+    /// </summary>
+    private static readonly (string FilterId, Key Key, ModifierKeys Modifiers, string Text)[] FilterShortcuts =
+    {
+        (InvertFilter.FilterId, Key.I, ModifierKeys.Control, "Ctrl+I"),
+    };
+
+    /// <summary>
     /// メニュー［フィルター］を並べ直す（並べ方は FilterMenuLayout）。XAML の無効の項目（Tag がフィルターの ID）のうち、
-    /// 登録されたフィルターと ID が合うものは、同じ位置でそのフィルターの項目（「モザイク…」の形）に置き換える。
-    /// 利用者が挙げたものに無いフィルターは先頭に登録順に並べ、まだ無いフィルターの無効の項目はそのまま残す
+    /// 登録されたフィルターと ID が合うものは、同じ位置でそのフィルターの項目に置き換える。
+    /// 利用者が挙げたものに無いフィルターは先頭に登録順に並べ、まだ無いフィルターの無効の項目はそのまま残す。
+    /// パラメーターのあるフィルター（「モザイク…」）は編集パネルで選ぶコマンドに、無いフィルター（「ネガポジ反転」）は
+    /// すぐにかけるコマンドにつなぐ。ショートカットのあるフィルターは、キーもここでつなぐ
     /// </summary>
     private void BuildFilterMenu()
     {
         var placeholders = FilterMenu.Items.Cast<MenuItem>().ToList();
         var byId = placeholders.ToDictionary(item => (string)item.Tag);
-        var entries = FilterMenuLayout.Arrange(placeholders.Select(item => (string)item.Tag).ToList(), _vm.FilterPanel.Filters);
+        var entries = FilterMenuLayout.Arrange(placeholders.Select(item => (string)item.Tag).ToList(), _vm.Filters);
 
         FilterMenu.Items.Clear();
         foreach (var entry in entries)
-        {
-            FilterMenu.Items.Add(entry.Filter is { } filter
-                ? new MenuItem
-                {
-                    Header = FilterMenuHeader(filter.DisplayName),
-                    Command = _vm.SelectFilterCommand,
-                    CommandParameter = filter,
-                }
-                : byId[entry.PlaceholderId!]);
-        }
+            FilterMenu.Items.Add(entry.Filter is { } filter ? CreateFilterMenuItem(filter) : byId[entry.PlaceholderId!]);
     }
 
-    /// <summary>メニュー［フィルター］の項目の文字（「ぼかし…」。「_」はアクセスキーの印と見なされないように「__」にする）</summary>
-    public static string FilterMenuHeader(string displayName)
+    private MenuItem CreateFilterMenuItem(IImageFilter filter)
+    {
+        bool hasParameters = filter.Parameters.Count > 0;
+        ICommand command = hasParameters ? _vm.SelectFilterCommand : _vm.ApplyFilterCommand;
+        var item = new MenuItem
+        {
+            Header = FilterMenuHeader(filter.DisplayName, hasParameters),
+            Command = command,
+            CommandParameter = filter,
+        };
+
+        foreach (var shortcut in FilterShortcuts.Where(s => s.FilterId == filter.Id))
+        {
+            item.InputGestureText = shortcut.Text;
+            InputBindings.Add(new KeyBinding(command, shortcut.Key, shortcut.Modifiers) { CommandParameter = filter });
+        }
+        return item;
+    }
+
+    /// <summary>
+    /// メニュー［フィルター］の項目の文字。パラメーターのあるフィルターは「ぼかし…」、無いフィルターは「ネガポジ反転」（すぐにかかるので「…」を付けない）。
+    /// 「_」はアクセスキーの印と見なされないように「__」にする
+    /// </summary>
+    public static string FilterMenuHeader(string displayName, bool hasParameters = true)
     {
         ArgumentNullException.ThrowIfNull(displayName);
-        return displayName.Replace("_", "__") + "…";
+        string text = displayName.Replace("_", "__");
+        return hasParameters ? text + "…" : text;
     }
 
     // ---------------------------------------------------------------- 編集パネルの「フィルター」の入力欄

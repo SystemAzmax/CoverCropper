@@ -13,6 +13,7 @@ using WebDeza.Imaging.Filters;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Geometry;
 using WebDeza.Imaging.Operations;
+using WebDeza.Imaging.Parameters;
 using WebDeza.Models;
 using WebDeza.Services;
 using WebDeza.Views.Canvas;
@@ -53,7 +54,9 @@ public sealed partial class MainViewModel : ObservableObject
         _log = log;
         _collector = new FileCollector(formats);
         _exporter = exporter ?? new ExportService(formats);
-        FilterPanel = new FilterPanelViewModel(filters ?? new FilterRegistry(), log, applyEdit: ApplyEditAsync);
+        filters ??= new FilterRegistry();
+        Filters = filters.All.ToList();
+        FilterPanel = new FilterPanelViewModel(filters, log, applyEdit: ApplyEditAsync);
 
         var loaded = settingsService.Load();
         Settings = loaded.Settings;
@@ -90,7 +93,7 @@ public sealed partial class MainViewModel : ObservableObject
         nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand), nameof(CropCommand),
         nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
-        nameof(ExportCommand))]
+        nameof(ApplyFilterCommand), nameof(ExportCommand))]
     private DocumentViewModel? _activeDocument;
 
     /// <summary>読み込み中・編集の確定中（このあいだは開くなどを無効にし、カーソルを待機にする）</summary>
@@ -101,7 +104,7 @@ public sealed partial class MainViewModel : ObservableObject
         nameof(SelectToolCommand), nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand),
         nameof(CropCommand), nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
-        nameof(ExportCommand))]
+        nameof(ApplyFilterCommand), nameof(ExportCommand))]
     private bool _isBusy;
 
     partial void OnIsBusyChanged(bool value) => NotifyDocumentCommandsChanged();
@@ -678,10 +681,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     // ---------------------------------------------------------------- メニュー［フィルター］（設計書 F-06）
 
-    private bool CanSelectFilter(IImageFilter? filter) => CanEditImage && filter is not null;
+    /// <summary>登録されたフィルター（登録順。メニュー［フィルター］の元。編集パネルの選択欄は FilterPanel.Filters）</summary>
+    public IReadOnlyList<IImageFilter> Filters { get; }
+
+    private bool CanSelectFilter(IImageFilter? filter) => CanEditImage && filter is { Parameters.Count: > 0 };
 
     /// <summary>
-    /// メニュー［フィルター］の項目（登録されたフィルター）: 編集パネルの「フィルター」をそのフィルターにして開く。
+    /// メニュー［フィルター］の「…」の付いた項目（パラメーターのあるフィルター）: 編集パネルの「フィルター」をそのフィルターにして開く。
     /// かけるのは、編集パネルで値を変えて［適用］したとき
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSelectFilter))]
@@ -690,6 +696,24 @@ public sealed partial class MainViewModel : ObservableObject
         if (!CanSelectFilter(filter)) return;
         FilterPanel.SelectedFilter = filter;
         FilterPanel.IsExpanded = true;
+    }
+
+    private bool CanApplyFilter(IImageFilter? filter) => CanEditImage && filter is { Parameters.Count: 0 };
+
+    /// <summary>
+    /// メニュー［フィルター］の「…」の無い項目（パラメーターの無いフィルター）と、ネガポジ反転の Ctrl+I（設計書 F-06）:
+    /// 編集パネルを通さず、すぐに対象（選択範囲。無ければ画像全体）にかけて確定する。履歴に 1 段積み、名前はフィルターの表示名。
+    /// 選択範囲はそのまま。編集パネルでプレビュー中なら、画像が変わるので、パネルがプレビューをやめて値を既定値に戻す
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanApplyFilter))]
+    private Task ApplyFilterAsync(IImageFilter? filter)
+    {
+        if (!CanApplyFilter(filter)) return Task.CompletedTask;
+        var document = ActiveDocument!;
+        var selection = document.Selection;
+        return ApplyEditAsync(document, filter!.DisplayName,
+            (image, token) => RegionFilter.Apply(image, selection, filter, ParameterValues.Empty, FilterContext.ForExport(token)),
+            changedRegion: selection, newSelection: selection, resetView: false);
     }
 
     /// <summary>

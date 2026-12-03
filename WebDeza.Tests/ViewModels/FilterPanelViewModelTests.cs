@@ -74,6 +74,24 @@ public sealed class FilterPanelViewModelTests : IDisposable
     }
 
     [Fact]
+    public void FiltersWithoutParameters_AreNotListed()
+    {
+        // V45: パラメーターのあるフィルターと無いフィルターを登録 → 選択欄には、パラメーターのあるものだけが登録順に並ぶ
+        var filters = new FilterRegistry();
+        var invert = new InvertFilter();
+        filters.Register(invert);
+        filters.Register(_filter);
+        filters.Register(new MosaicFilter());
+
+        var panel = new FilterPanelViewModel(filters, new AppLog(LogFile)) { Document = CreateDocument() };
+
+        Assert.Equal([_filter.Id, MosaicFilter.FilterId], panel.Filters.Select(f => f.Id));
+        Assert.Same(_filter, panel.SelectedFilter); // 最初に登録した、パラメーターの無いフィルターは選ばれない
+        panel.SelectedFilter = invert; // 一覧に無いものは選べない
+        Assert.Same(_filter, panel.SelectedFilter);
+    }
+
+    [Fact]
     public void TargetText_FollowsSelection()
     {
         var document = CreateDocument();

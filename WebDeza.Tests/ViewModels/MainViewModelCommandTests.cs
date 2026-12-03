@@ -117,10 +117,12 @@ public sealed class MainViewModelCommandTests : IDisposable
     }
 
     [Theory]
-    [InlineData("ぼかし", "ぼかし…")]
-    [InlineData("a_b", "a__b…")] // 「_」はアクセスキーの印にしない
-    public void FilterMenuHeader_AddsEllipsis(string name, string expected)
-        => Assert.Equal(expected, WebDeza.Views.MainWindow.FilterMenuHeader(name));
+    [InlineData("ぼかし", true, "ぼかし…")]
+    [InlineData("a_b", true, "a__b…")] // 「_」はアクセスキーの印にしない
+    [InlineData("ネガポジ反転", false, "ネガポジ反転")] // パラメーターの無いフィルターは「…」を付けない
+    [InlineData("a_b", false, "a__b")]
+    public void FilterMenuHeader_AddsEllipsisOnlyWithParameters(string name, bool hasParameters, string expected)
+        => Assert.Equal(expected, WebDeza.Views.MainWindow.FilterMenuHeader(name, hasParameters));
 
     // ---------------------------------------------------------------- 画像サイズの変更（9-4）
 

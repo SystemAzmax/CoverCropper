@@ -53,7 +53,7 @@ public sealed partial class FilterPanelViewModel : ObservableObject
     private CancellationTokenSource _previewCancellation = new();
     private Task _previewTask = Task.CompletedTask;
 
-    /// <param name="filters">登録されたフィルター（登録順に並べ、最初のものを選んでおく）</param>
+    /// <param name="filters">登録されたフィルター（パラメーターのあるものを登録順に並べ、最初のものを選んでおく）</param>
     /// <param name="log">プレビューの計算に失敗したときに書くログ</param>
     /// <param name="previewInterval">プレビューを更新する間隔（null なら DefaultPreviewInterval）</param>
     /// <param name="applyEdit">［適用］で編集を確定させる入り口（null なら DocumentViewModel.ApplyEditAsync を直に呼ぶ）</param>
@@ -65,11 +65,14 @@ public sealed partial class FilterPanelViewModel : ObservableObject
         _previewInterval = previewInterval ?? DefaultPreviewInterval;
         _applyEdit = applyEdit ?? ((document, name, edit, changedRegion, newSelection, resetView)
             => document.ApplyEditAsync(name, edit, changedRegion, newSelection, resetView));
-        Filters = filters.All.ToList();
+        Filters = filters.All.Where(f => f.Parameters.Count > 0).ToList();
         SelectedFilter = Filters.FirstOrDefault();
     }
 
-    /// <summary>フィルターの一覧（登録順）</summary>
+    /// <summary>
+    /// 選択欄のフィルターの一覧（パラメーターのあるものだけ。登録順）。
+    /// パラメーターの無いフィルターは、メニューからすぐにかけるので並べない（設計書 F-06）
+    /// </summary>
     public IReadOnlyList<IImageFilter> Filters { get; }
 
     /// <summary>選んでいるフィルター。変えると、入力欄がそのフィルターのもの（既定値）になり、プレビューをやめる</summary>
