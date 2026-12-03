@@ -7,7 +7,7 @@ namespace WebDeza.Imaging.Tests;
 public class RegionFilterTests
 {
     private static readonly ParameterValues Brighter =
-        ParameterValues.Empty.With(BasicAdjustFilter.BrightnessKey, 40L).With(BasicAdjustFilter.SaturationKey, -30L);
+        ParameterValues.Empty.With(BrightnessContrastFilter.BrightnessKey, 40L).With(BrightnessContrastFilter.ContrastKey, -30L);
 
     private static FilterContext Context => FilterContext.ForExport();
 
@@ -17,7 +17,7 @@ public class RegionFilterTests
     public void NoRegion_SameAsWholeImage()
     {
         var image = TestBuffers.Distinct(20, 15);
-        var filter = new BasicAdjustFilter();
+        var filter = new BrightnessContrastFilter();
 
         var result = RegionFilter.Apply(image, null, filter, Brighter, Context);
 
@@ -33,7 +33,7 @@ public class RegionFilterTests
     {
         var image = TestBuffers.Distinct(20, 15);
         var original = (byte[])image.Pixels.Clone();
-        var filter = new BasicAdjustFilter();
+        var filter = new BrightnessContrastFilter();
         var region = new PixelRect(x, y, width, height);
 
         var result = RegionFilter.Apply(image, region, filter, Brighter, Context);
@@ -97,10 +97,10 @@ public class RegionFilterTests
     public void Values_AreNormalizedBeforePassingToFilter()
     {
         var image = TestBuffers.Distinct(10, 8);
-        var filter = new BasicAdjustFilter();
-        // 範囲外の値は記述の範囲に丸めてから渡す（明るさ 500 → 100）
-        var tooLarge = ParameterValues.Empty.With(BasicAdjustFilter.BrightnessKey, 500L);
-        var clamped = ParameterValues.Empty.With(BasicAdjustFilter.BrightnessKey, 100L);
+        var filter = new BrightnessContrastFilter();
+        // 範囲外の値は記述の範囲に丸めてから渡す（コントラスト 500 → 100）
+        var tooLarge = ParameterValues.Empty.With(BrightnessContrastFilter.ContrastKey, 500L);
+        var clamped = ParameterValues.Empty.With(BrightnessContrastFilter.ContrastKey, 100L);
 
         var result = RegionFilter.Apply(image, null, filter, tooLarge, Context);
 
@@ -117,14 +117,14 @@ public class RegionFilterTests
 
         // 既定値（何もしない値）でも、範囲の誤りは知らせる
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            RegionFilter.Apply(image, new PixelRect(x, y, width, height), new BasicAdjustFilter(), ParameterValues.Empty, Context));
+            RegionFilter.Apply(image, new PixelRect(x, y, width, height), new BrightnessContrastFilter(), ParameterValues.Empty, Context));
     }
 
     [Fact]
     public void RegionAsLargeAsImage_SameAsNoRegion()
     {
         var image = TestBuffers.Distinct(10, 8);
-        var filter = new BasicAdjustFilter();
+        var filter = new BrightnessContrastFilter();
 
         var whole = RegionFilter.Apply(image, null, filter, Brighter, Context);
         var region = RegionFilter.Apply(image, new PixelRect(0, 0, 10, 8), filter, Brighter, Context);
@@ -139,7 +139,7 @@ public class RegionFilterTests
         cts.Cancel();
 
         Assert.Throws<OperationCanceledException>(() => RegionFilter.Apply(
-            TestBuffers.Distinct(4, 4), null, new BasicAdjustFilter(), Brighter, new FilterContext(1, cts.Token)));
+            TestBuffers.Distinct(4, 4), null, new BrightnessContrastFilter(), Brighter, new FilterContext(1, cts.Token)));
     }
 
     // ---------------------------------------------------------------- テスト用のフィルター

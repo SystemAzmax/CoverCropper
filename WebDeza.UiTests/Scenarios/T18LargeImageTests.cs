@@ -64,13 +64,13 @@ public sealed class T18LargeImageTests(ITestOutputHelper output) : UiTestBase(ou
         var radius10 = MeasureChange(app, original, () => WebDezaApp.SetSlider(app.FilterParameter("半径"), 10), 0.5, out double tBlur10);
         var radius20 = MeasureChange(app, radius10, () => WebDezaApp.SetSlider(app.FilterParameter("半径"), 20), 0.3, out double tBlur20);
         var filterCombo = AppDriver.ById(section, "FilterCombo") ?? throw new InvalidOperationException("フィルターの一覧が無い");
-        app.Driver.SelectCombo(filterCombo, "基本補正");
+        app.Driver.SelectCombo(filterCombo, "明度・コントラスト調整");
         Thread.Sleep(500);
         var plain = CaptureAway(app);
-        MeasureChange(app, plain, () => WebDezaApp.SetSlider(app.FilterParameter("明るさ"), 40), 1, out double tBrightness);
+        MeasureChange(app, plain, () => WebDezaApp.SetSlider(app.FilterParameter("明度"), 40), 1, out double tBrightness);
         AppDriver.Invoke(AppDriver.ById(section, "FilterResetButton") ?? throw new InvalidOperationException("［リセット］が無い"));
-        Check.Note($"プレビュー: ぼかし 0→10 {tBlur10:F1} 秒・10→20 {tBlur20:F1} 秒 ／ 明るさ 0→40 {tBrightness:F1} 秒");
-        Check.That("T18 ぼかしの半径・基本補正の明るさを動かす → プレビューが追いかけて変わる",
+        Check.Note($"プレビュー: ぼかし 0→10 {tBlur10:F1} 秒・10→20 {tBlur20:F1} 秒 ／ 明度 0→40 {tBrightness:F1} 秒");
+        Check.That("T18 ぼかしの半径・明度・コントラスト調整の明度を動かす → プレビューが追いかけて変わる",
             tBlur10 >= 0 && tBlur20 >= 0 && tBrightness >= 0, $"変わらなかったものは -1 秒: {tBlur10:F1} / {tBlur20:F1} / {tBrightness:F1}");
 
         // 適用（画面が固まらないかは、ステータスバーを読むのにかかった時間で見る。判定しない）

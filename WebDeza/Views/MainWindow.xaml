@@ -96,7 +96,7 @@
             </MenuItem>
             <!-- サブメニューに分けない（設計書 F-06・4.3）。ここには、利用者が挙げたフィルターを、その順に無効の項目として並べる。
                  Tag はそのフィルターの ID。MainWindow.xaml.cs の BuildFilterMenu が、登録されたフィルターと ID が合う項目を
-                 同じ位置でそのフィルターの項目に置き換え、利用者が挙げたものに無いフィルター（ぼかし・基本補正など）を先頭に登録順に入れる
+                 同じ位置でそのフィルターの項目に置き換え、利用者が挙げたものに無いフィルター（ぼかしなど）を先頭に登録順に入れる
                  （並べ方は FilterMenuLayout）。パラメーターの無いフィルターは「…」を付けない。タイリングは作らない -->
             <MenuItem x:Name="FilterMenu" Header="フィルター(_T)">
                 <MenuItem Header="明度・コントラスト調整…" Tag="brightness-contrast" IsEnabled="False" />

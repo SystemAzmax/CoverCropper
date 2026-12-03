@@ -78,9 +78,9 @@ public class BrightnessContrastFilterTests
     }
 
     [Fact]
-    public void Contrast_SameAsBasicAdjust()
+    public void ContrastExtremes()
     {
-        // +100（k = 2）で 32 → 0・224 → 255・128 → 128.5 → 129、−100（k = 0.5）で 0 → 64・255 → 191（基本補正の E10 と同じ）
+        // +100（k = 2）で 32 → 0・224 → 255・128 → 128.5 → 129、−100（k = 0.5）で 0 → 64・255 → 191
         Assert.Equal(new byte[] { 0, 255, 129 }, Reds(Apply(Grays(32, 224, 128), Values(contrast: 100))));
         Assert.Equal(new byte[] { 64, 191 }, Reds(Apply(Grays(0, 255), Values(contrast: -100))));
     }

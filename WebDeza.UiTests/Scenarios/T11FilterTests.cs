@@ -52,32 +52,34 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
             app.IsDirty() && WebDezaApp.SliderValue(radius) == 0 && toPreview < 0.5 && toOriginal > 0.3,
             $"{app.ActiveDocumentTitle()} ／ 半径 {WebDezaApp.SliderValue(radius)} ／ プレビューとの差 {toPreview:F2} ／ 元との差 {toOriginal:F2}");
 
-        app.Driver.SelectCombo(filterCombo, "基本補正");
+        app.Driver.SelectCombo(filterCombo, "色相・彩度調整");
         Thread.Sleep(400);
-        var brightness = app.FilterParameter("明るさ");
+        WebDezaApp.SetSlider(app.FilterParameter("彩度"), -100);
+        var gray = app.SettleAndCapture();
+        SaveShot(gray, "T11_saturation_minus100");
+
+        app.Driver.SelectCombo(filterCombo, "明度・コントラスト調整");
+        Thread.Sleep(400);
+        var brightness = app.FilterParameter("明度");
         var contrast = app.FilterParameter("コントラスト");
-        var saturation = app.FilterParameter("彩度");
         WebDezaApp.SetSlider(brightness, 30);
         var withBrightness = app.SettleAndCapture();
         WebDezaApp.SetSlider(contrast, 30);
         var withContrast = app.SettleAndCapture();
-        WebDezaApp.SetSlider(saturation, -100);
-        var gray = app.SettleAndCapture();
-        SaveShot(gray, "T11_saturation_minus100");
-        Check.That("T11 「基本補正」で明るさ・コントラスト・彩度を変える → プレビューが変わる。彩度 −100 で白黒になる",
-            Pixels.PixelDiff(applied, withBrightness) > 1 && Pixels.PixelDiff(withBrightness, withContrast) > 1 && gray.Chroma() < 3 && withContrast.Chroma() > 20,
-            $"差 {Pixels.PixelDiff(applied, withBrightness):F1} / {Pixels.PixelDiff(withBrightness, withContrast):F1} ／ 彩度 前 {withContrast.Chroma():F1} 後 {gray.Chroma():F1}");
+        Check.That("T11 「明度・コントラスト調整」で明度・コントラストを変える → プレビューが変わる。「色相・彩度調整」の彩度 −100 で白黒になる",
+            Pixels.PixelDiff(applied, withBrightness) > 1 && Pixels.PixelDiff(withBrightness, withContrast) > 1 && gray.Chroma() < 3 && applied.Chroma() > 20,
+            $"差 {Pixels.PixelDiff(applied, withBrightness):F1} / {Pixels.PixelDiff(withBrightness, withContrast):F1} ／ 彩度 前 {applied.Chroma():F1} 後 {gray.Chroma():F1}");
 
-        var thumb = AppDriver.ById(WebDezaApp.ParameterSlider(saturation), "Thumb") ?? throw new InvalidOperationException("スライダーのつまみが無い");
+        var thumb = AppDriver.ById(WebDezaApp.ParameterSlider(contrast), "Thumb") ?? throw new InvalidOperationException("スライダーのつまみが無い");
         Pointer.DoubleClick(Pointer.Center(thumb.BoundingRectangle));
         Thread.Sleep(400);
-        bool onlySaturation = WebDezaApp.SliderValue(saturation) == 0 && WebDezaApp.SliderValue(brightness) == 30 && WebDezaApp.SliderValue(contrast) == 30;
+        bool onlyContrast = WebDezaApp.SliderValue(contrast) == 0 && WebDezaApp.SliderValue(brightness) == 30;
         AppDriver.Invoke(AppDriver.ById(section, "FilterResetButton") ?? throw new InvalidOperationException("［リセット］が無い"));
         var afterReset = app.SettleAndCapture();
         double resetDiff = Pixels.PixelDiff(afterReset, applied);
         Check.That("T11 スライダーをダブルクリック → その値だけ既定値に戻る。［リセット］ → すべて既定値に戻り、プレビューが消える",
-            onlySaturation && WebDezaApp.SliderValue(brightness) == 0 && WebDezaApp.SliderValue(contrast) == 0 && resetDiff < 0.3,
-            $"ダブルクリックで彩度だけ戻る {onlySaturation} ／ リセット後の、適用後の絵との差 {resetDiff:F2}");
+            onlyContrast && WebDezaApp.SliderValue(brightness) == 0 && WebDezaApp.SliderValue(contrast) == 0 && resetDiff < 0.3,
+            $"ダブルクリックでコントラストだけ戻る {onlyContrast} ／ リセット後の、適用後の絵との差 {resetDiff:F2}");
         Check.AssertAll();
     }
 
@@ -144,7 +146,7 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
 
         WebDezaApp.SetSlider(app.FilterParameter("半径"), 10);
         app.SettleAndCapture();
-        app.Driver.SelectCombo(filterCombo, "基本補正");
+        app.Driver.SelectCombo(filterCombo, "明度・コントラスト調整");
         var afterOther = app.SettleAndCapture();
         bool endsOnOther = Pixels.PixelDiff(afterOther, plain) < 0.2;
 
@@ -280,10 +282,10 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
         // メニュー［フィルター］: 利用者が挙げた順。作ったものは有効で、パラメーターの無いものは「…」なし
         string[] expectedMenu =
         [
-            "ぼかし…", "基本補正…", "明度・コントラスト調整…", "ガンマ・レベル補正…", "色相・彩度調整…", "シャープ…", "セピア調", "グレイスケール",
+            "ぼかし…", "明度・コントラスト調整…", "ガンマ・レベル補正…", "色相・彩度調整…", "シャープ…", "セピア調", "グレイスケール",
             "ネガポジ反転", "エンボス", "CG原画調変換", "レンガ模様…", "ラスタ効果…", "モザイク…", "カラー合成…", "ノイズ除去…", "エッジ抽出",
         ];
-        string[] expectedEnabled = ["ぼかし…", "基本補正…", "明度・コントラスト調整…", "ガンマ・レベル補正…", "色相・彩度調整…", "セピア調", "グレイスケール", "ネガポジ反転", "モザイク…"];
+        string[] expectedEnabled = ["ぼかし…", "明度・コントラスト調整…", "ガンマ・レベル補正…", "色相・彩度調整…", "セピア調", "グレイスケール", "ネガポジ反転", "モザイク…"];
         var items = app.Driver.MenuItems("フィルター");
         Check.That("T11 メニュー［フィルター］ → 利用者が挙げた順に並び、作ったもの（パラメーターの無いものは「…」なし）が有効。タイリングは無い",
             items.Select(i => i.Name).SequenceEqual(expectedMenu) && items.Where(i => i.Enabled).Select(i => i.Name).SequenceEqual(expectedEnabled),

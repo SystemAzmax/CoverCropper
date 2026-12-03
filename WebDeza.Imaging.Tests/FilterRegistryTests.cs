@@ -10,23 +10,23 @@ public class FilterRegistryTests
     {
         var registry = new FilterRegistry();
         var first = new FakeFilter("sharpen");
-        var basic = new BasicAdjustFilter();
+        var adjust = new BrightnessContrastFilter();
         var last = new FakeFilter("mono");
 
         registry.Register(first);
-        registry.Register(basic);
+        registry.Register(adjust);
         registry.Register(last);
 
-        Assert.Equal(new IImageFilter[] { first, basic, last }, registry.All);
+        Assert.Equal(new IImageFilter[] { first, adjust, last }, registry.All);
     }
 
     [Fact]
     public void Register_SameId_Throws()
     {
         var registry = new FilterRegistry();
-        registry.Register(new BasicAdjustFilter());
+        registry.Register(new BrightnessContrastFilter());
 
-        Assert.Throws<ArgumentException>(() => registry.Register(new FakeFilter("basic")));
+        Assert.Throws<ArgumentException>(() => registry.Register(new FakeFilter("brightness-contrast")));
         Assert.Single(registry.All);
     }
 
@@ -44,11 +44,11 @@ public class FilterRegistryTests
     public void Find_ReturnsRegisteredFilterOrNull()
     {
         var registry = new FilterRegistry();
-        var basic = new BasicAdjustFilter();
-        registry.Register(basic);
+        var adjust = new BrightnessContrastFilter();
+        registry.Register(adjust);
 
-        Assert.Same(basic, registry.Find("basic"));
-        Assert.Null(registry.Find("Basic")); // 大文字小文字を区別する
+        Assert.Same(adjust, registry.Find("brightness-contrast"));
+        Assert.Null(registry.Find("Brightness-Contrast")); // 大文字小文字を区別する
         Assert.Null(registry.Find("unknown"));
     }
 

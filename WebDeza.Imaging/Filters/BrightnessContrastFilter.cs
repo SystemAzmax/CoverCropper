@@ -7,7 +7,7 @@ namespace WebDeza.Imaging.Filters;
 /// </summary>
 /// <remarks>
 /// 明度: p = 明度 ÷ 100。p ＞ 0 なら v' = v + (255 − v) × p（白に近づける）、p ＜ 0 なら v' = v × (1 + p)（黒に近づける）。
-/// コントラスト: v' = (v − 127.5) × k + 127.5、k = 2^(コントラスト ÷ 100)（基本補正と同じ式）。
+/// コントラスト: v' = (v − 127.5) × k + 127.5、k = 2^(コントラスト ÷ 100)。
 /// 明度、コントラストの順に実数のまま続けて計算し、1 回だけ四捨五入して 0〜255 に収めた 256 段の表（LUT）にする。
 /// </remarks>
 public sealed class BrightnessContrastFilter : IImageFilter

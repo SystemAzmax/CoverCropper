@@ -14,7 +14,7 @@ public class FilterMenuLayoutTests
     {
         // V47: 無効の項目の並び（mosaic・invert・まだ無いもの）と、登録されたフィルター（blur・basic・mosaic・invert）
         string[] placeholders = { "sepia", "invert", "emboss", "mosaic", "edges" };
-        IImageFilter[] filters = { new BlurFilter(), new BasicAdjustFilter(), new MosaicFilter(), new FakeFilter("invert") };
+        IImageFilter[] filters = { new BlurFilter(), new FakeFilter("basic"), new MosaicFilter(), new FakeFilter("invert") };
 
         var entries = FilterMenuLayout.Arrange(placeholders, filters);
 
