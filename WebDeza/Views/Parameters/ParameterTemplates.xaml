@@ -174,12 +174,12 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" MinWidth="80" />
+                <ColumnDefinition Width="*" MinWidth="120" />
             </Grid.ColumnDefinitions>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ColorPickTemplate}" Focusable="False" />
             <ContentControl Grid.Column="1" Margin="6,0,6,0" Content="{Binding}" ContentTemplate="{StaticResource ColorPreviewTemplate}"
                             Focusable="False" />
-            <!-- #RRGGBB は残りの幅いっぱいに（7 文字が欠けずに見えるように） -->
+            <!-- #RRGGBB は残りの幅いっぱいに（入力中に出る削除ボタン（×）を含めても、7 文字が欠けずに見えるように） -->
             <TextBox Grid.Column="2" x:Name="ColorInput" MaxLength="9" Text="{Binding Text}" ToolTip="#RRGGBB" IsReadOnly="{Binding IsReadOnly}"
                      TextAlignment="Right" VerticalAlignment="Center" InputMethod.IsInputMethodEnabled="False"
                      KeyDown="OnInputKeyDown" GotKeyboardFocus="OnInputGotKeyboardFocus" />
@@ -199,7 +199,8 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="88" />
+                <!-- 入力中はテーマが右端に削除ボタン（×）を出すので、その分も含めて #RRGGBB の 7 文字が欠けない幅にする -->
+                <ColumnDefinition Width="120" />
             </Grid.ColumnDefinitions>
             <TextBlock Style="{StaticResource ParameterNameStyle}" Text="{Binding DisplayName}" />
             <ContentControl Grid.Column="1" Margin="0,0,6,0" Content="{Binding}" ContentTemplate="{StaticResource ColorPreviewTemplate}"
