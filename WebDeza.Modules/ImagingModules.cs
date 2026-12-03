@@ -22,5 +22,6 @@ public static class ImagingModules
         filters.Register(new InvertFilter());
         filters.Register(new GrayscaleFilter());
         filters.Register(new SepiaFilter());
+        filters.Register(new BrightnessContrastFilter());
     }
 }
