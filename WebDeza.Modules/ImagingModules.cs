@@ -20,5 +20,7 @@ public static class ImagingModules
         filters.Register(new BasicAdjustFilter());
         filters.Register(new MosaicFilter());
         filters.Register(new InvertFilter());
+        filters.Register(new GrayscaleFilter());
+        filters.Register(new SepiaFilter());
     }
 }

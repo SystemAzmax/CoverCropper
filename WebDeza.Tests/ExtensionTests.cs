@@ -116,9 +116,9 @@ public sealed class ExtensionTests : IDisposable
         var document = await OpenFakeImageAsync();
 
         // メニュー［フィルター］と編集パネルの選択欄は、この一覧から作る（標準のフィルターの後ろに、登録順。
-        // 選択欄には、パラメーターの無いフィルター（ネガポジ反転）は並ばない）
-        Assert.Equal(new[] { BlurFilter.FilterId, BasicAdjustFilter.FilterId, MosaicFilter.FilterId, InvertFilter.FilterId, "fakefilter" },
-            _vm.Filters.Select(f => f.Id));
+        // 選択欄には、パラメーターの無いフィルター（ネガポジ反転・グレイスケール・セピア調）は並ばない）
+        Assert.Equal(new[] { BlurFilter.FilterId, BasicAdjustFilter.FilterId, MosaicFilter.FilterId, InvertFilter.FilterId,
+            GrayscaleFilter.FilterId, SepiaFilter.FilterId, "fakefilter" }, _vm.Filters.Select(f => f.Id));
         Assert.Equal(new[] { BlurFilter.FilterId, BasicAdjustFilter.FilterId, MosaicFilter.FilterId, "fakefilter" },
             _vm.FilterPanel.Filters.Select(f => f.Id));
         Assert.Equal("テスト用 fakefilter…", MainWindow.FilterMenuHeader(_filter.DisplayName));

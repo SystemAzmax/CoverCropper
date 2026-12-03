@@ -277,15 +277,15 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
     {
         var app = OpenInWebDeza(SamplePng);
 
-        // メニュー［フィルター］: 利用者が挙げた順。作ったもの（ネガポジ反転・モザイク）は有効で、パラメーターの無いものは「…」なし
+        // メニュー［フィルター］: 利用者が挙げた順。作ったもの（セピア調・グレイスケール・ネガポジ反転・モザイク）は有効で、パラメーターの無いものは「…」なし
         string[] expectedMenu =
         [
             "ぼかし…", "基本補正…", "明度・コントラスト調整…", "ガンマ・レベル補正…", "色相・彩度調整…", "シャープ…", "セピア調", "グレイスケール",
             "ネガポジ反転", "エンボス", "CG原画調変換", "レンガ模様…", "ラスタ効果…", "モザイク…", "カラー合成…", "ノイズ除去…", "エッジ抽出",
         ];
-        string[] expectedEnabled = ["ぼかし…", "基本補正…", "ネガポジ反転", "モザイク…"];
+        string[] expectedEnabled = ["ぼかし…", "基本補正…", "セピア調", "グレイスケール", "ネガポジ反転", "モザイク…"];
         var items = app.Driver.MenuItems("フィルター");
-        Check.That("T11 メニュー［フィルター］ → 利用者が挙げた順に並び、ネガポジ反転（「…」なし）とモザイク…が有効。タイリングは無い",
+        Check.That("T11 メニュー［フィルター］ → 利用者が挙げた順に並び、作ったもの（パラメーターの無いものは「…」なし）が有効。タイリングは無い",
             items.Select(i => i.Name).SequenceEqual(expectedMenu) && items.Where(i => i.Enabled).Select(i => i.Name).SequenceEqual(expectedEnabled),
             string.Join(" / ", items.Select(i => i.Enabled ? i.Name : $"({i.Name})")));
 
