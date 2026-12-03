@@ -201,6 +201,165 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
         Check.AssertAll();
     }
 
+    // ---------------------------------------------------------------- モザイクとネガポジ反転（実装計画書 14-3）
+
+    /// <summary>モザイクとネガポジ反転をかける選択範囲（sample.png は 1200×900）。モザイクのブロックで割り切れる大きさ</summary>
+    private static readonly Rectangle FilterRange = new(300, 180, 320, 240);
+
+    /// <summary>モザイクのブロックの大きさ（全体表示で縮んでも、ブロックの中を比べられるように大きめにする）</summary>
+    private const int MosaicBlock = 80;
+
+    /// <summary>
+    /// キャンバスで選択範囲の枠と取っ手が描かれる分（画面の px）。範囲の外を比べるときは、この分だけ広げて除き、
+    /// 範囲の中を比べるときは、この分だけ内側だけを見る
+    /// </summary>
+    private const int FrameMargin = 12;
+
+    [UiFact]
+    [Trait("No", "T11")]
+    public void T11_Mosaic_SelectionBecomesSolidBlocks_AndOutsideDoesNotChange()
+    {
+        var app = OpenInWebDeza(SamplePng);
+        app.Driver.Menu("フィルター", "モザイク");
+        Thread.Sleep(400);
+        var section = app.FilterSection();
+        var filterCombo = AppDriver.ById(section, "FilterCombo") ?? throw new InvalidOperationException("フィルターの一覧が無い");
+        string filterName = AppDriver.ComboText(filterCombo);
+        var size = app.FilterParameter("ブロックの大きさ");
+        var apply = AppDriver.ById(section, "FilterApplyButton") ?? throw new InvalidOperationException("［適用］が無い");
+        Check.That("T11 ［フィルター］→［モザイク…］ → 編集パネルの「フィルター」が「モザイク」になる。ブロックの大きさ 1（既定値）では［適用］が無効",
+            filterName == "モザイク" && WebDezaApp.SliderValue(size) == 1 && !apply.IsEnabled,
+            $"{filterName} ／ ブロックの大きさ {WebDezaApp.SliderValue(size)} ／ ［適用］ {apply.IsEnabled}");
+
+        app.SetSelection(FilterRange.X, FilterRange.Y, FilterRange.Width, FilterRange.Height);
+        var before = app.SettleAndCapture();
+        WebDezaApp.SetSlider(size, MosaicBlock);
+        var preview = app.SettleAndCapture(1000);
+        SaveShot(preview, "T11_mosaic_preview");
+        bool previewClean = !app.IsDirty();
+
+        AppDriver.Invoke(apply);
+        Waits.Until(app.IsDirty, TimeSpan.FromSeconds(10));
+        var applied = app.SettleAndCapture();
+        SaveShot(applied, "T11_mosaic_applied");
+        string undo = app.UndoHeader();
+
+        if (!Check.That("T11 キャンバスに画像が見える", before.ContentBounds() is not null))
+        {
+            Check.AssertAll();
+            return;
+        }
+        var content = before.ContentBounds()!.Value;
+        var range = Pixels.MapImageRect(content, 1200, 900, FilterRange);
+        string Describe(Pixels shot, out bool ok)
+        {
+            double outside = Pixels.OutsideDiff(before, shot, range, FrameMargin);
+            double inside = Pixels.RegionDiff(before, shot, range.Left, range.Top, range.Right, range.Bottom);
+            int spread = MosaicBlockSpread(shot, content);
+            ok = outside == 0 && inside > 1 && spread <= 2;
+            return $"外の差 {outside:F3} ／ 中の差 {inside:F2} ／ ブロックの中のばらつき {spread}";
+        }
+
+        string previewDetail = Describe(preview, out bool previewOk);
+        Check.That("T11 選択範囲で、ブロックの大きさを 80 にする → 範囲の中がブロックごとに単色のプレビューになり、範囲の外は変わらない。画像はまだ変わらない",
+            previewOk && previewClean, $"{previewDetail} ／ * なし {previewClean}");
+        string appliedDetail = Describe(applied, out bool appliedOk);
+        double toPreview = Pixels.PixelDiff(applied, preview);
+        Check.That("T11 ［適用］ → 範囲の中がブロックごとに単色になり、範囲の外は変わらない（見た目はプレビューと同じ）。「元に戻す: モザイク」",
+            appliedOk && toPreview < 0.5 && AppDriver.Norm(undo).StartsWith("元に戻す: モザイク") && WebDezaApp.SliderValue(size) == 1,
+            $"{appliedDetail} ／ プレビューとの差 {toPreview:F2} ／ {undo} ／ ブロックの大きさ {WebDezaApp.SliderValue(size)}");
+        Check.AssertAll();
+    }
+
+    [UiFact]
+    [Trait("No", "T11")]
+    public void T11_Invert_MenuAndCtrlI_ApplyImmediately()
+    {
+        var app = OpenInWebDeza(SamplePng);
+
+        // メニュー［フィルター］: 利用者が挙げた順。作ったもの（ネガポジ反転・モザイク）は有効で、パラメーターの無いものは「…」なし
+        string[] expectedMenu =
+        [
+            "ぼかし…", "基本補正…", "明度・コントラスト調整…", "ガンマ・レベル補正…", "色相・彩度調整…", "シャープ…", "セピア調", "グレイスケール",
+            "ネガポジ反転", "エンボス", "CG原画調変換", "レンガ模様…", "ラスタ効果…", "モザイク…", "カラー合成…", "ノイズ除去…", "エッジ抽出",
+        ];
+        string[] expectedEnabled = ["ぼかし…", "基本補正…", "ネガポジ反転", "モザイク…"];
+        var items = app.Driver.MenuItems("フィルター");
+        Check.That("T11 メニュー［フィルター］ → 利用者が挙げた順に並び、ネガポジ反転（「…」なし）とモザイク…が有効。タイリングは無い",
+            items.Select(i => i.Name).SequenceEqual(expectedMenu) && items.Where(i => i.Enabled).Select(i => i.Name).SequenceEqual(expectedEnabled),
+            string.Join(" / ", items.Select(i => i.Enabled ? i.Name : $"({i.Name})")));
+
+        // メニューで、選択範囲にかける
+        app.SetSelection(FilterRange.X, FilterRange.Y, FilterRange.Width, FilterRange.Height);
+        var before = app.SettleAndCapture();
+        app.Driver.Menu("フィルター", "ネガポジ反転");
+        Waits.Until(app.IsDirty, TimeSpan.FromSeconds(10));
+        var inverted = app.SettleAndCapture();
+        SaveShot(inverted, "T11_invert_selection");
+        string undo = app.UndoHeader();
+        var content = before.ContentBounds();
+        if (!Check.That("T11 キャンバスに画像が見える", content is not null))
+        {
+            Check.AssertAll();
+            return;
+        }
+        var bounds = content!.Value;
+        var range = Pixels.MapImageRect(bounds, 1200, 900, FilterRange);
+        double inside = Pixels.InvertedDiff(inverted, before, Rectangle.Inflate(range, -FrameMargin, -FrameMargin));
+        double outside = Pixels.OutsideDiff(before, inverted, range, FrameMargin);
+        Check.That("T11 選択範囲を作り、［フィルター］→［ネガポジ反転］ → すぐに範囲の中が反転し、範囲の外は変わらない。「元に戻す: ネガポジ反転」",
+            inside < 1.5 && outside == 0 && AppDriver.Norm(undo).StartsWith("元に戻す: ネガポジ反転"),
+            $"反転との差 {inside:F2} ／ 外の差 {outside:F3} ／ {undo}");
+
+        // Ctrl+I でもう一度かけると元の見た目に戻り、元に戻すで 1 段ずつ戻る
+        app.Shortcut(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_I);
+        var twice = app.SettleAndCapture(1200);
+        string undoTwice = app.UndoHeader();
+        app.Driver.Menu("編集", "元に戻す");
+        var undone = app.SettleAndCapture(1200);
+        double twiceDiff = Pixels.PixelDiff(twice, before), undoneDiff = Pixels.PixelDiff(undone, inverted);
+        Check.That("T11 Ctrl+I → もう一度反転して元の見た目に戻る（「元に戻す: ネガポジ反転」）。［元に戻す］ → 1 回反転した見た目に戻る",
+            twiceDiff < 0.3 && AppDriver.Norm(undoTwice).StartsWith("元に戻す: ネガポジ反転") && undoneDiff < 0.3,
+            $"元との差 {twiceDiff:F2} ／ {undoTwice} ／ 元に戻した後の、1 回目との差 {undoneDiff:F2}");
+
+        // 選択範囲が無いときは画像全体。編集パネルでぼかしのプレビュー中でも、プレビューをやめて反転だけをかける
+        app.Shortcut(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_D);
+        Waits.Until(() => app.SelectionInStatus() is null, TimeSpan.FromSeconds(3));
+        var plain = app.SettleAndCapture();
+        app.Driver.Menu("フィルター", "ぼかし");
+        Thread.Sleep(400);
+        var radius = app.FilterParameter("半径");
+        WebDezaApp.SetSlider(radius, 10);
+        var blurred = app.SettleAndCapture(1000);
+        app.Shortcut(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_I);
+        Waits.Until(() => WebDezaApp.SliderValue(radius) == 0, TimeSpan.FromSeconds(10));
+        var whole = app.SettleAndCapture(1000);
+        SaveShot(whole, "T11_invert_whole");
+        var area = Rectangle.Inflate(bounds, -3, -3);
+        double blurDiff = Pixels.PixelDiff(blurred, plain), wholeDiff = Pixels.InvertedDiff(whole, plain, area);
+        Check.That("T11 選択範囲なしで、ぼかしのプレビュー中に Ctrl+I → プレビューが消えて半径が 0 に戻り、画像全体が反転する（ぼかしはかからない）",
+            blurDiff > 0.3 && wholeDiff < 1.5 && WebDezaApp.SliderValue(radius) == 0,
+            $"プレビューの差 {blurDiff:F2} ／ 全体の反転との差 {wholeDiff:F2} ／ 半径 {WebDezaApp.SliderValue(radius)}");
+        Check.AssertAll();
+    }
+
+    /// <summary>
+    /// モザイクの各ブロックの中（境目から 4 分の 1 ずつ離れた所）の色のばらつきの、いちばん大きいもの。
+    /// 境目の近くは、縮小して描くときに隣のブロックと混ざるので見ない
+    /// </summary>
+    private static int MosaicBlockSpread(Pixels shot, Rectangle content)
+    {
+        int spread = 0;
+        for (int by = 0; by < FilterRange.Height / MosaicBlock; by++)
+            for (int bx = 0; bx < FilterRange.Width / MosaicBlock; bx++)
+            {
+                var block = new Rectangle(FilterRange.X + bx * MosaicBlock + MosaicBlock / 4, FilterRange.Y + by * MosaicBlock + MosaicBlock / 4,
+                    MosaicBlock / 2, MosaicBlock / 2);
+                spread = Math.Max(spread, shot.Spread(Pixels.MapImageRect(content, 1200, 900, block)));
+            }
+        return spread;
+    }
+
     private static string Target(FlaUI.Core.AutomationElements.AutomationElement section) =>
         AppDriver.ById(section, "FilterTargetText")?.Name ?? "";
 

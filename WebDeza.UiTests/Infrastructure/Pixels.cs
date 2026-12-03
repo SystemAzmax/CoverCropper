@@ -235,6 +235,107 @@ public sealed class Pixels(int width, int height, byte[] bgra)
         return Bgra.Length == 0 ? 0 : (double)sum / (Bgra.Length / 4);
     }
 
+    /// <summary>
+    /// キャンバスのキャプチャの中の、画像が描かれている範囲。背景（縁から inset px 内側を 1 周した画素で、いちばん多い色）と
+    /// 色が違う画素が 1 割以上ある列と行の範囲にする（選択範囲の枠などの細い線は、1 割に届かないので数えない）。画像が無ければ null
+    /// </summary>
+    public Rectangle? ContentBounds(int inset = 2)
+    {
+        var perimeter = new List<int>();
+        for (int x = inset; x < Width - inset; x++) { perimeter.Add(ColorAt(x, inset)); perimeter.Add(ColorAt(x, Height - 1 - inset)); }
+        for (int y = inset; y < Height - inset; y++) { perimeter.Add(ColorAt(inset, y)); perimeter.Add(ColorAt(Width - 1 - inset, y)); }
+        if (perimeter.Count == 0) return null;
+        int background = perimeter.GroupBy(c => c).MaxBy(g => g.Count())!.Key;
+
+        var columns = new int[Width];
+        var rows = new int[Height];
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+            {
+                if (IsNear(ColorAt(x, y), background)) continue;
+                columns[x]++;
+                rows[y]++;
+            }
+        int left = Array.FindIndex(columns, n => n >= Height / 10), right = Array.FindLastIndex(columns, n => n >= Height / 10);
+        int top = Array.FindIndex(rows, n => n >= Width / 10), bottom = Array.FindLastIndex(rows, n => n >= Width / 10);
+        return left < 0 || top < 0 ? null : new Rectangle(left, top, right - left + 1, bottom - top + 1);
+    }
+
+    /// <summary>
+    /// 画像（imageWidth × imageHeight）が content の範囲に描かれているとき、画像の矩形 imageRect が当たる範囲（キャプチャの座標。
+    /// 端は内側に丸める）
+    /// </summary>
+    public static Rectangle MapImageRect(Rectangle content, int imageWidth, int imageHeight, Rectangle imageRect)
+    {
+        double sx = (double)content.Width / imageWidth, sy = (double)content.Height / imageHeight;
+        int x0 = content.X + (int)Math.Ceiling(imageRect.Left * sx), y0 = content.Y + (int)Math.Ceiling(imageRect.Top * sy);
+        int x1 = content.X + (int)Math.Floor(imageRect.Right * sx), y1 = content.Y + (int)Math.Floor(imageRect.Bottom * sy);
+        return new Rectangle(x0, y0, Math.Max(0, x1 - x0), Math.Max(0, y1 - y0));
+    }
+
+    /// <summary>同じ大きさの 2 枚の、範囲 r の外（r を margin px 広げた範囲の外）の色の差の平均（0〜255）</summary>
+    public static double OutsideDiff(Pixels a, Pixels b, Rectangle r, int margin = 0)
+    {
+        if (a.Width != b.Width || a.Height != b.Height) throw new ArgumentException("大きさが違う");
+        var excluded = Rectangle.Inflate(r, margin, margin);
+        long sum = 0, n = 0;
+        for (int y = 0; y < a.Height; y++)
+            for (int x = 0; x < a.Width; x++)
+            {
+                if (excluded.Contains(x, y)) continue;
+                int i = (y * a.Width + x) * 4;
+                sum += Math.Abs(a.Bgra[i] - b.Bgra[i]) + Math.Abs(a.Bgra[i + 1] - b.Bgra[i + 1]) + Math.Abs(a.Bgra[i + 2] - b.Bgra[i + 2]);
+                n += 3;
+            }
+        return n == 0 ? 0 : (double)sum / n;
+    }
+
+    /// <summary>同じ大きさの 2 枚の、範囲 r の中の、a と「b を反転した色（255 − v）」との差の平均（0〜255。a が b のネガポジ反転なら 0 に近い）</summary>
+    public static double InvertedDiff(Pixels a, Pixels b, Rectangle r)
+    {
+        if (a.Width != b.Width || a.Height != b.Height) throw new ArgumentException("大きさが違う");
+        long sum = 0, n = 0;
+        for (int y = Math.Max(0, r.Top); y < Math.Min(a.Height, r.Bottom); y++)
+            for (int x = Math.Max(0, r.Left); x < Math.Min(a.Width, r.Right); x++)
+            {
+                int i = (y * a.Width + x) * 4;
+                for (int c = 0; c < 3; c++) sum += Math.Abs(a.Bgra[i + c] - (255 - b.Bgra[i + c]));
+                n += 3;
+            }
+        return n == 0 ? 0 : (double)sum / n;
+    }
+
+    /// <summary>範囲 r の中の色のばらつき（B・G・R それぞれの 最大 − 最小 のうち、いちばん大きいもの。単色なら 0）</summary>
+    public int Spread(Rectangle r)
+    {
+        int spread = 0;
+        for (int c = 0; c < 3; c++)
+        {
+            int min = 255, max = 0;
+            for (int y = Math.Max(0, r.Top); y < Math.Min(Height, r.Bottom); y++)
+                for (int x = Math.Max(0, r.Left); x < Math.Min(Width, r.Right); x++)
+                {
+                    int v = Bgra[(y * Width + x) * 4 + c];
+                    min = Math.Min(min, v);
+                    max = Math.Max(max, v);
+                }
+            spread = Math.Max(spread, max - min);
+        }
+        return spread;
+    }
+
+    /// <summary>(x, y) の B・G・R を 1 つの値にしたもの</summary>
+    private int ColorAt(int x, int y)
+    {
+        int i = (y * Width + x) * 4;
+        return Bgra[i] | Bgra[i + 1] << 8 | Bgra[i + 2] << 16;
+    }
+
+    /// <summary>2 つの色（ColorAt の値）が、B・G・R それぞれ 3 以内の差か</summary>
+    private static bool IsNear(int a, int b)
+        => Math.Abs((a & 0xFF) - (b & 0xFF)) <= 3 && Math.Abs((a >> 8 & 0xFF) - (b >> 8 & 0xFF)) <= 3
+            && Math.Abs((a >> 16 & 0xFF) - (b >> 16 & 0xFF)) <= 3;
+
     /// <summary>その色（BGR がそれぞれ tolerance 未満の差）の画素の数</summary>
     public int CountColor(byte r, byte g, byte b, int tolerance = 10)
     {

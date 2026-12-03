@@ -185,4 +185,74 @@ public class PixelsTests
         // 大きさは、画素を読まずに分かる（EXIF の向きでは入れ替えない）
         Assert.Equal(new Size(4, 2), Pixels.ImageSize(with6));
     }
+
+    /// <summary>灰色 (128,128,128) の width × height に、rect の範囲だけ色の付いた模様（画素ごとに違う色）を描いたもの</summary>
+    private static Pixels GrayWithContent(int width, int height, Rectangle rect)
+    {
+        var px = new byte[width * height * 4];
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                int i = (y * width + x) * 4;
+                bool inside = rect.Contains(x, y);
+                px[i] = inside ? (byte)(x * 7 % 200) : (byte)128;
+                px[i + 1] = inside ? (byte)(y * 5 % 200) : (byte)128;
+                px[i + 2] = inside ? (byte)230 : (byte)128;
+                px[i + 3] = 255;
+            }
+        return new Pixels(width, height, px);
+    }
+
+    [Fact]
+    public void ContentBounds_FindsDrawnImage_IgnoringSmallMarks()
+    {
+        var pixels = GrayWithContent(100, 80, new Rectangle(20, 10, 50, 40));
+        // 画像の外の小さな印（縦横 5 px。列・行の 1 割に届かない）は数えない
+        for (int y = 65; y < 70; y++)
+            for (int x = 80; x < 85; x++) pixels.Bgra[(y * 100 + x) * 4] = 0;
+
+        Assert.Equal(new Rectangle(20, 10, 50, 40), pixels.ContentBounds());
+        Assert.Null(GrayWithContent(30, 20, Rectangle.Empty).ContentBounds());
+    }
+
+    [Theory]
+    [InlineData(0, 0, 1200, 900, 100, 50, 600, 450)]      // 全体
+    [InlineData(300, 180, 360, 240, 250, 140, 180, 120)]  // 半分の大きさで描いたときの一部
+    [InlineData(1, 1, 3, 3, 101, 51, 1, 1)]               // 端は内側に丸める（0.5〜2 → 1〜2）
+    public void MapImageRect_ScalesIntoContent(int x, int y, int w, int h, int ex, int ey, int ew, int eh)
+    {
+        var content = new Rectangle(100, 50, 600, 450); // 1200×900 を半分で描いた
+        Assert.Equal(new Rectangle(ex, ey, ew, eh), Pixels.MapImageRect(content, 1200, 900, new Rectangle(x, y, w, h)));
+    }
+
+    [Fact]
+    public void OutsideDiff_IgnoresRangeAndMargin()
+    {
+        var a = HalfBlack();
+        var b = HalfBlack();
+        b.Bgra[(0 * 4 + 1) * 4] = 255; // (1, 0) だけ変える
+
+        Assert.Equal(0, Pixels.OutsideDiff(a, b, new Rectangle(1, 0, 1, 1)));
+        Assert.Equal(0, Pixels.OutsideDiff(a, b, new Rectangle(0, 1, 1, 1), margin: 1)); // 広げた範囲に入る
+        Assert.True(Pixels.OutsideDiff(a, b, new Rectangle(3, 1, 1, 1)) > 0);
+    }
+
+    [Fact]
+    public void InvertedDiff_IsZeroForNegative()
+    {
+        var a = HalfBlack();
+        var all = new Rectangle(0, 0, 4, 2);
+
+        Assert.Equal(0, Pixels.InvertedDiff(a, a.MirrorHorizontal(), all)); // 黒と白を入れ替えたものは反転と同じ
+        Assert.Equal(255, Pixels.InvertedDiff(a, a, all));
+    }
+
+    [Fact]
+    public void Spread_IsZeroForSolidRange()
+    {
+        var a = HalfBlack();
+
+        Assert.Equal(0, a.Spread(new Rectangle(0, 0, 2, 2)));
+        Assert.Equal(255, a.Spread(new Rectangle(1, 0, 2, 2)));
+    }
 }
