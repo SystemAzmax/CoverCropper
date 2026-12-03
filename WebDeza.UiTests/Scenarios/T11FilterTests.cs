@@ -16,7 +16,7 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
 
     [UiFact]
     [Trait("No", "T11")]
-    public void T11_WholeImage_PreviewApplyBasicCorrectionAndReset()
+    public void T11_WholeImage_PreviewApplyAdjustAndReset()
     {
         var app = OpenInWebDeza(SamplePng);
         var original = app.CaptureCanvas();
@@ -342,6 +342,71 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
         Check.That("T11 選択範囲なしで、ぼかしのプレビュー中に Ctrl+I → プレビューが消えて半径が 0 に戻り、画像全体が反転する（ぼかしはかからない）",
             blurDiff > 0.3 && wholeDiff < 1.5 && WebDezaApp.SliderValue(radius) == 0,
             $"プレビューの差 {blurDiff:F2} ／ 全体の反転との差 {wholeDiff:F2} ／ 半径 {WebDezaApp.SliderValue(radius)}");
+        Check.AssertAll();
+    }
+
+    // ---------------------------------------------------------------- 足したフィルターを一通りかける（実装計画書 15-6。段階 16・17 で足す）
+
+    /// <summary>一通りかけるフィルター。Parameter が null ならパラメーターが無く、メニューで選ぶとすぐにかかる</summary>
+    private sealed record FilterCase(string Name, string? Parameter = null, double Value = 0);
+
+    /// <summary>段階 15 以降に足したフィルター（モザイクとネガポジ反転は、上のテストで確かめている）</summary>
+    private static readonly FilterCase[] AddedFilters =
+    [
+        new("明度・コントラスト調整", "明度", 30),
+        new("ガンマ・レベル補正", "ガンマ", 2),
+        new("色相・彩度調整", "色相", 90),
+        new("セピア調"),
+        new("グレイスケール"),
+    ];
+
+    [UiFact]
+    [Trait("No", "T11")]
+    public void T11_AddedFilters_ApplyEachToSelection()
+    {
+        var app = OpenInWebDeza(SamplePng);
+        app.SetSelection(FilterRange.X, FilterRange.Y, FilterRange.Width, FilterRange.Height);
+        var before = app.SettleAndCapture();
+        var content = before.ContentBounds();
+        if (!Check.That("T11 キャンバスに画像が見える", content is not null))
+        {
+            Check.AssertAll();
+            return;
+        }
+        var range = Pixels.MapImageRect(content!.Value, 1200, 900, FilterRange);
+
+        // 前のフィルターをかけた後の見た目と比べる（かけた結果は重なっていく）
+        for (int i = 0; i < AddedFilters.Length; i++)
+        {
+            var filter = AddedFilters[i];
+            string what;
+            app.Driver.Menu("フィルター", filter.Name);
+            if (filter.Parameter is not null)
+            {
+                Thread.Sleep(400);
+                var section = app.FilterSection();
+                var parameter = app.FilterParameter(filter.Parameter);
+                WebDezaApp.SetSlider(parameter, filter.Value);
+                app.SettleAndCapture(1000);
+                AppDriver.Invoke(AppDriver.ById(section, "FilterApplyButton") ?? throw new InvalidOperationException("［適用］が無い"));
+                what = $"［{filter.Name}…］で{filter.Parameter}を {filter.Value} にして［適用］";
+            }
+            else
+            {
+                what = $"［{filter.Name}］（すぐにかかる）";
+            }
+
+            Waits.Until(() => AppDriver.Norm(app.UndoHeader()).StartsWith($"元に戻す: {filter.Name}"), TimeSpan.FromSeconds(10));
+            var after = app.SettleAndCapture(1000);
+            SaveShot(after, $"T11_added_{i + 1}");
+            string undo = app.UndoHeader();
+            double outside = Pixels.OutsideDiff(before, after, range, FrameMargin);
+            double inside = Pixels.RegionDiff(before, after, range.Left, range.Top, range.Right, range.Bottom);
+            Check.That($"T11 選択範囲に{what} → 範囲の中だけが変わる。「元に戻す: {filter.Name}」",
+                outside == 0 && inside > 1 && AppDriver.Norm(undo).StartsWith($"元に戻す: {filter.Name}"),
+                $"外の差 {outside:F3} ／ 中の差 {inside:F2} ／ {undo}");
+            before = after;
+        }
         Check.AssertAll();
     }
 
