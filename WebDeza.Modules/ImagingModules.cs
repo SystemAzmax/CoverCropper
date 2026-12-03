@@ -27,5 +27,6 @@ public static class ImagingModules
         filters.Register(new SharpenFilter());
         filters.Register(new EdgeDetectFilter());
         filters.Register(new EmbossFilter());
+        filters.Register(new DenoiseFilter());
     }
 }
