@@ -27,7 +27,7 @@ public class AppModulesTests
             GrayscaleFilter.FilterId, SepiaFilter.FilterId, BrightnessContrastFilter.FilterId,
             LevelsFilter.FilterId, HueSaturationFilter.FilterId,
             SharpenFilter.FilterId, EdgeDetectFilter.FilterId, EmbossFilter.FilterId,
-            DenoiseFilter.FilterId }, filters.All.Select(f => f.Id));
+            DenoiseFilter.FilterId, ColorBlendFilter.FilterId }, filters.All.Select(f => f.Id));
         // 道具は 選択（既定）・手のひら の順（設計書 F-03）
         Assert.Equal(new[] { SelectToolFactory.ToolId, HandToolFactory.ToolId }, tools.All.Select(t => t.Id));
     }

@@ -255,6 +255,44 @@ public sealed class FilterPanelViewModelTests : IDisposable
         Assert.Equal(40, At(document.Display, 0, 0));
     }
 
+    [Fact]
+    public async Task ColorParameter_SwatchAndHexInput_ChangePreview()
+    {
+        // 実装計画書 17-1: フィルターで Color の入力欄を使う（カラー合成）。色見本と #RRGGBB の入力で、プレビューが変わる
+        var filters = new FilterRegistry();
+        filters.Register(new ColorBlendFilter());
+        var document = CreateDocument(); // 透明な黒
+        var panel = new FilterPanelViewModel(filters, new AppLog(LogFile)) { Document = document };
+        var color = Assert.IsType<ColorParameterViewModel>(panel.Parameters[0]);
+        var opacity = Assert.IsType<NumericParameterViewModel>(panel.Parameters[1]);
+        Assert.Equal("#000000", color.ColorText);
+
+        // 色だけを変えても、不透明度 0 のままなら何もしない
+        color.SelectSwatchCommand.Execute("#FFFFFF");
+        await panel.PreviewTask;
+        Assert.Equal("#FFFFFF", color.ColorText);
+        Assert.True(panel.IsIdentity);
+        Assert.False(document.IsPreviewing);
+
+        // 不透明度 50: 黒に白を半分 → 128
+        opacity.SliderValue = 50;
+        await panel.PreviewTask;
+        Assert.True(document.IsPreviewing);
+        Assert.Equal(128, Pixel(document.Display, 2));
+
+        // #RRGGBB の入力（「#」は省いてもよい）: 黒に赤を半分 → R だけ 128
+        color.Text = "ff0000";
+        await panel.PreviewTask;
+        Assert.Equal("#FF0000", color.ColorText);
+        Assert.Equal((0, 0, 128), (Pixel(document.Display, 0), Pixel(document.Display, 1), Pixel(document.Display, 2)));
+
+        // 読めない色は、今の色のまま
+        color.Text = "#12345G";
+        Assert.Equal("#FF0000", color.ColorText);
+
+        static byte Pixel(DisplayImage display, int channel) => display.Image.Pixels[(20 * display.Image.Width + 30) * 4 + channel];
+    }
+
     // ---------------------------------------------------------------- プレビューの終わり
 
     [Fact]
