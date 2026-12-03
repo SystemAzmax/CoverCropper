@@ -28,7 +28,8 @@ public sealed class EdgeDetectFilter : IImageFilter
         return LumaKernel.Apply(source, new Sobel(), context.CancellationToken);
     }
 
-    private readonly struct Sobel : ILumaKernel
+    /// <summary>Sobel の強さ（CG原画調変換でも使う）</summary>
+    internal readonly struct Sobel : ILumaKernel
     {
         public byte Compute(int topLeft, int top, int topRight, int left, int center, int right, int bottomLeft, int bottom, int bottomRight)
         {

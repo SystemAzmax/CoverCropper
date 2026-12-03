@@ -30,5 +30,6 @@ public static class ImagingModules
         filters.Register(new DenoiseFilter());
         filters.Register(new ColorBlendFilter());
         filters.Register(new RasterFilter());
+        filters.Register(new LineArtFilter());
     }
 }
