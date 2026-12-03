@@ -349,8 +349,14 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
 
     // ---------------------------------------------------------------- 足したフィルターを一通りかける（実装計画書 15-6。段階 16・17 で足す）
 
-    /// <summary>一通りかけるフィルターと、動かす値。値が無ければパラメーターが無く、メニューで選ぶとすぐにかかる</summary>
-    private sealed record FilterCase(string Name, params (string Parameter, double Value)[] Values);
+    /// <summary>
+    /// 一通りかけるフィルターと、動かす値。値が無く、UsesPanel でもなければ、パラメーターが無く、メニューで選ぶとすぐにかかる。
+    /// UsesPanel は、値を動かさずに編集パネルの［適用］でかけるもの（既定値で画像が変わるフィルター。レンガ模様）
+    /// </summary>
+    private sealed record FilterCase(string Name, params (string Parameter, double Value)[] Values)
+    {
+        public bool UsesPanel { get; init; } = Values.Length > 0;
+    }
 
     /// <summary>
     /// 段階 15 以降に足したフィルター（モザイクとネガポジ反転は、上のテストで確かめている）。
@@ -367,6 +373,10 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
         new("ノイズ除去", ("半径", 5)),
         new("エッジ抽出"),
         new("エンボス"),
+        new("カラー合成", ("不透明度", 60)),
+        new("ラスタ効果", ("振幅", 20)),
+        new("CG原画調変換"),
+        new("レンガ模様") { UsesPanel = true },
     ];
 
     [UiFact]
@@ -390,14 +400,16 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
             var filter = AddedFilters[i];
             string what;
             app.Driver.Menu("フィルター", filter.Name);
-            if (filter.Values.Length > 0)
+            if (filter.UsesPanel)
             {
                 Thread.Sleep(400);
                 var section = app.FilterSection();
                 foreach (var (parameter, value) in filter.Values) WebDezaApp.SetSlider(app.FilterParameter(parameter), value);
                 app.SettleAndCapture(1000);
                 AppDriver.Invoke(AppDriver.ById(section, "FilterApplyButton") ?? throw new InvalidOperationException("［適用］が無い"));
-                what = $"［{filter.Name}…］で{string.Join("・", filter.Values.Select(v => $"{v.Parameter}を {v.Value}"))} にして［適用］";
+                what = filter.Values.Length > 0
+                    ? $"［{filter.Name}…］で{string.Join("・", filter.Values.Select(v => $"{v.Parameter}を {v.Value}"))} にして［適用］"
+                    : $"［{filter.Name}…］を既定値のまま［適用］";
             }
             else
             {
@@ -415,6 +427,52 @@ public sealed class T11FilterTests(ITestOutputHelper output) : UiTestBase(output
                 $"外の差 {outside:F3} ／ 中の差 {inside:F2} ／ {undo}");
             before = after;
         }
+        Check.AssertAll();
+    }
+
+    [UiFact]
+    [Trait("No", "T11")]
+    public void T11_Brick_PreviewsWhenChosen_AndRestsAfterApply()
+    {
+        // 既定値で画像が変わるフィルター（設計書 F-06。実装計画書 17-5）: 選ぶとすぐにプレビューが出て、適用の後は休む
+        var app = OpenInWebDeza(SamplePng);
+        app.SetSelection(FilterRange.X, FilterRange.Y, FilterRange.Width, FilterRange.Height);
+        var before = app.SettleAndCapture();
+        var content = before.ContentBounds();
+        if (!Check.That("T11 キャンバスに画像が見える", content is not null))
+        {
+            Check.AssertAll();
+            return;
+        }
+        var range = Pixels.MapImageRect(content!.Value, 1200, 900, FilterRange);
+
+        app.Driver.Menu("フィルター", "レンガ模様");
+        var preview = app.SettleAndCapture(1200);
+        SaveShot(preview, "T11_brick_preview");
+        var section = app.FilterSection();
+        var apply = AppDriver.ById(section, "FilterApplyButton") ?? throw new InvalidOperationException("［適用］が無い");
+        double previewInside = Pixels.RegionDiff(before, preview, range.Left, range.Top, range.Right, range.Bottom);
+        double previewOutside = Pixels.OutsideDiff(before, preview, range, FrameMargin);
+        Check.That("T11 選択範囲を作り、［フィルター］→［レンガ模様…］ → 値を変えなくても、すぐに範囲の中にプレビューが出て、［適用］が有効。画像はまだ変わらない",
+            previewInside > 1 && previewOutside == 0 && apply.IsEnabled && !app.IsDirty(),
+            $"中の差 {previewInside:F2} ／ 外の差 {previewOutside:F3} ／ ［適用］ {apply.IsEnabled} ／ {app.ActiveDocumentTitle()}");
+
+        AppDriver.Invoke(apply);
+        Waits.Until(app.IsDirty, TimeSpan.FromSeconds(10));
+        var applied = app.SettleAndCapture(1200);
+        var later = app.SettleAndCapture(1500); // 休んでいれば、適用した画像にもう一度かけたプレビューは出ない
+        SaveShot(later, "T11_brick_applied");
+        string undo = app.UndoHeader();
+        double toPreview = Pixels.PixelDiff(applied, preview), afterRest = Pixels.PixelDiff(later, applied);
+        Check.That("T11 ［適用］ → プレビューと同じ見た目で確定し（「元に戻す: レンガ模様」）、その後はプレビューが出ず［適用］が無効（休む）",
+            AppDriver.Norm(undo).StartsWith("元に戻す: レンガ模様") && toPreview < 0.5 && afterRest < 0.1 && !apply.IsEnabled,
+            $"{undo} ／ プレビューとの差 {toPreview:F2} ／ 休んでいる間の変化 {afterRest:F2} ／ ［適用］ {apply.IsEnabled}");
+
+        app.Driver.Menu("フィルター", "レンガ模様");
+        var again = app.SettleAndCapture(1200);
+        double againDiff = Pixels.PixelDiff(again, later);
+        Check.That("T11 もう一度［フィルター］→［レンガ模様…］ → 休みが終わり、［適用］が有効になる（確定した画像にかけたプレビューが出る）",
+            apply.IsEnabled, $"［適用］ {apply.IsEnabled} ／ 確定した見た目との差 {againDiff:F2}");
         Check.AssertAll();
     }
 
