@@ -1,7 +1,8 @@
 <!--
     パラメーターの入力欄（設計書 5.6「入力欄の自動生成」）。ParameterViewModel の派生の型ごとの DataTemplate で、
     ItemsControl に ParameterViewModel の並びを入れると、種類に合った入力欄が並ぶ。App.xaml で合わせる。
-    名前の列は SharedSizeGroup="ParameterName" で、並べる側が Grid.IsSharedSizeScope="True" にすると幅がそろう。
+    Choice・Color の名前の列は SharedSizeGroup="ParameterName"、Integer・Number の単位の列は "ParameterUnit" で、
+    並べる側が Grid.IsSharedSizeScope="True" にすると幅がそろう（Integer・Number はスライダーを 2 行目に置くので、名前は残りの幅を使う）。
     テンプレートの中の TextBlock には、外側の暗黙のスタイルが効かないので、ここで決める。
 -->
 <ResourceDictionary x:Class="WebDeza.Views.Parameters.ParameterTemplates"
@@ -32,11 +33,17 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Integer / Number: スライダー（ダブルクリックで既定値）と数値入力 -->
+    <!--
+        Integer / Number: 1 行目に名前・数値入力・単位、2 行目に幅いっぱいのスライダー（ダブルクリックで既定値）。
+        スライダーを名前と同じ行に置くと、名前が長いとき（「ブロックの大きさ」など）に短くなり、値を合わせにくいため
+    -->
     <DataTemplate DataType="{x:Type vm:NumericParameterViewModel}">
-        <Grid Margin="0,2,0,2">
+        <Grid Margin="0,2,0,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="ParameterName" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="72" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="ParameterUnit" />
@@ -44,7 +51,7 @@
             <TextBlock Style="{StaticResource ParameterNameStyle}" Text="{Binding DisplayName}" />
             <!-- Minimum・Maximum を Value より先に入れる（範囲が決まる前に Value が丸められて、値が書き換わらないように） -->
             <!-- 読み取り専用のとき（保存のダイアログで上限を指定したときの品質）は、スライダーを動かせず、入力欄は値を出すだけ -->
-            <Slider Grid.Column="1" x:Name="ParameterSlider" VerticalAlignment="Center" MinWidth="80" IsEnabled="{Binding IsEditable}"
+            <Slider Grid.Row="1" Grid.ColumnSpan="3" x:Name="ParameterSlider" Margin="0,2,0,0" VerticalAlignment="Center" IsEnabled="{Binding IsEditable}"
                     Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
                     SmallChange="{Binding Step}" LargeChange="{Binding LargeStep}"
                     TickFrequency="{Binding Step}" IsSnapToTickEnabled="True"
@@ -64,10 +71,10 @@
             </Slider>
             <!-- 数値と色の入力欄: Enter かフォーカスが外れたときに当てはめる（Esc で今の値に戻す）。
                  テーマのスタイルを保つため、スタイルを使わずに属性で書く -->
-            <TextBox Grid.Column="2" x:Name="ParameterInput" Margin="8,0,0,0" Text="{Binding Text}" MaxLength="12" IsReadOnly="{Binding IsReadOnly}"
+            <TextBox Grid.Column="1" x:Name="ParameterInput" Margin="8,0,0,0" Text="{Binding Text}" MaxLength="12" IsReadOnly="{Binding IsReadOnly}"
                      TextAlignment="Right" VerticalAlignment="Center" InputMethod.IsInputMethodEnabled="False"
                      KeyDown="OnInputKeyDown" GotKeyboardFocus="OnInputGotKeyboardFocus" />
-            <TextBlock Grid.Column="3" Style="{StaticResource ParameterUnitStyle}" Text="{Binding Unit}" />
+            <TextBlock Grid.Column="2" Style="{StaticResource ParameterUnitStyle}" Text="{Binding Unit}" />
         </Grid>
     </DataTemplate>
 
