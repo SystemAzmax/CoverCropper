@@ -18,6 +18,7 @@ builder.Services
     .AddMcpServer(options => options.ServerInfo = new() { Name = McpServerInfo.Name, Version = McpServerInfo.Version })
     .WithStdioServerTransport()
     .WithTools<CatalogTools>(McpJson.Options)
-    .WithTools<ImageTools>(McpJson.Options);
+    .WithTools<ImageTools>(McpJson.Options)
+    .WithTools<EditTools>(McpJson.Options);
 
 await builder.Build().RunAsync();

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using ModelContextProtocol;
 using WebDeza.Imaging.Filters;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Parameters;
@@ -85,6 +87,106 @@ public static class CatalogInfo
                 ? descriptor.Choices?.Select(c => new ChoiceInfo(c.Value, c.DisplayName)).ToArray() ?? []
                 : null);
     }
+
+    /// <summary>
+    /// ツールの引数の値（キー → JSON の値）を、記述に合わせて読む（設計書 F-14）。省略したキーは既定値にし、
+    /// 範囲外の数値は範囲に丸める（丸めた値は ToDictionary で結果に返す）。
+    /// 記述に無いキー・種類に合わない値（整数に小数など）・選択肢に無い値・色として読めない値はエラーにする
+    /// （ParameterValues.Normalize は合わない値を黙って既定値にするので、その前に確かめる）
+    /// </summary>
+    /// <param name="descriptors">パラメーターの記述</param>
+    /// <param name="values">引数の値。null なら、すべて既定値</param>
+    /// <param name="owner">エラーの文に入れる持ち主（例: 「フィルター「ぼかし」」）</param>
+    /// <exception cref="McpException">値が記述に合わない</exception>
+    public static ParameterValues ReadValues(IReadOnlyList<ParameterDescriptor> descriptors,
+        IReadOnlyDictionary<string, JsonElement>? values, string owner)
+    {
+        ArgumentNullException.ThrowIfNull(descriptors);
+        var result = ParameterValues.Empty;
+        foreach (var (key, element) in values ?? new Dictionary<string, JsonElement>())
+        {
+            var descriptor = descriptors.FirstOrDefault(d => string.Equals(d.Key, key, StringComparison.Ordinal));
+            if (descriptor is null)
+            {
+                string keys = descriptors.Count > 0 ? string.Join("・", descriptors.Select(d => d.Key)) : "（ありません）";
+                throw new McpException($"{owner}に、パラメーター「{key}」はありません。使えるキー: {keys}");
+            }
+            result = result.With(key, ReadValue(descriptor, element, owner));
+        }
+        return result.Normalize(descriptors);
+    }
+
+    /// <summary>値を、記述の順のキー → 値（long・double・bool・string）にする（結果の「使ったパラメーター」）</summary>
+    public static IReadOnlyDictionary<string, object> ToDictionary(ParameterValues values,
+        IReadOnlyList<ParameterDescriptor> descriptors)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        ArgumentNullException.ThrowIfNull(descriptors);
+        var result = new Dictionary<string, object>(StringComparer.Ordinal);
+        foreach (var descriptor in descriptors)
+        {
+            if (values.ContainsKey(descriptor.Key)) result.Add(descriptor.Key, values[descriptor.Key]);
+        }
+        return result;
+    }
+
+    private static object ReadValue(ParameterDescriptor descriptor, JsonElement element, string owner)
+    {
+        string Wrong(string expected) =>
+            $"{owner}のパラメーター「{descriptor.Key}」（{descriptor.DisplayName}）は、{expected}で指定してください"
+            + $"（指定された値: {element.GetRawText()}）。";
+
+        switch (descriptor.Kind)
+        {
+            case ParameterKind.Integer:
+            case ParameterKind.Number:
+            {
+                bool integer = descriptor.Kind == ParameterKind.Integer;
+                string expected = integer ? "整数" : "数値";
+                if (element.ValueKind != JsonValueKind.Number || !element.TryGetDouble(out double number)
+                    || !double.IsFinite(number))
+                    throw new McpException(Wrong(expected));
+                if (integer && Math.Floor(number) != number) throw new McpException(Wrong(expected));
+                // 範囲外は Normalize が範囲に丸める（整数は long にする）
+                return number;
+            }
+
+            case ParameterKind.Boolean:
+                return element.ValueKind switch
+                {
+                    JsonValueKind.True => true,
+                    JsonValueKind.False => false,
+                    _ => throw new McpException(Wrong("true か false")),
+                };
+
+            case ParameterKind.Choice:
+            {
+                var choices = descriptor.Choices ?? [];
+                string expected = "次のどれか（" + string.Join("・", choices.Select(c => $"{c.Value}: {c.DisplayName}")) + "）";
+                if (element.ValueKind != JsonValueKind.String) throw new McpException(Wrong(expected));
+                string choice = element.GetString()!;
+                if (!choices.Any(c => string.Equals(c.Value, choice, StringComparison.Ordinal)))
+                    throw new McpException(Wrong(expected));
+                return choice;
+            }
+
+            case ParameterKind.Color:
+            {
+                const string expected = "#RRGGBB の形の色（16 進 6 桁。例: #FF0000）";
+                if (element.ValueKind != JsonValueKind.String) throw new McpException(Wrong(expected));
+                string color = element.GetString()!;
+                if (color.Length != 7 || color[0] != '#' || color.AsSpan(1).ContainsAnyExcept(HexDigits))
+                    throw new McpException(Wrong(expected));
+                return color;
+            }
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(descriptor), descriptor.Kind, null);
+        }
+    }
+
+    private static readonly System.Buffers.SearchValues<char> HexDigits =
+        System.Buffers.SearchValues.Create("0123456789ABCDEFabcdef");
 
     /// <summary>種類の名前（MCP の結果に書く形）</summary>
     public static string KindName(ParameterKind kind) => kind switch

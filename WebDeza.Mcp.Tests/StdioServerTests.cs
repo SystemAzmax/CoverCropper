@@ -72,5 +72,30 @@ public class StdioServerTests
         using var viewJson = JsonDocument.Parse(Assert.IsType<TextContentBlock>(view.Content[1]).Text);
         Assert.Equal(100, viewJson.RootElement.GetProperty("width").GetInt32());
         Assert.Equal(67, viewJson.RootElement.GetProperty("height").GetInt32());
+
+        // 編集のツールは読み取り専用ではない。パラメーター（キー → 値）と範囲が、JSON の引数から読める
+        Assert.All(tools.Where(t => t.Name is "apply_filter" or "crop" or "transform" or "resize" or "undo" or "redo"),
+            t => Assert.NotEqual(true, t.ProtocolTool.Annotations?.ReadOnlyHint));
+        Assert.Equal(6, tools.Count(t => t.Name is "apply_filter" or "crop" or "transform" or "resize" or "undo" or "redo"));
+        var filtered = await client.CallToolAsync("apply_filter", new Dictionary<string, object?>
+        {
+            ["imageId"] = "img1",
+            ["filterId"] = "blur",
+            ["parameters"] = new Dictionary<string, object?> { ["radius"] = 500 },
+            ["region"] = new Dictionary<string, object?> { ["x"] = 10, ["y"] = 20, ["width"] = 100, ["height"] = 50 },
+        }, cancellationToken: cts.Token);
+        Assert.NotEqual(true, filtered.IsError);
+        using var filteredJson = JsonDocument.Parse(Assert.IsType<TextContentBlock>(Assert.Single(filtered.Content)).Text);
+        Assert.Equal(100, filteredJson.RootElement.GetProperty("parameters").GetProperty("radius").GetDouble());
+        Assert.Equal("ぼかし", filteredJson.RootElement.GetProperty("image").GetProperty("undoName").GetString());
+
+        var badKey = await client.CallToolAsync("apply_filter", new Dictionary<string, object?>
+        {
+            ["imageId"] = "img1",
+            ["filterId"] = "blur",
+            ["parameters"] = new Dictionary<string, object?> { ["strength"] = 1 },
+        }, cancellationToken: cts.Token);
+        Assert.True(badKey.IsError);
+        Assert.Contains("strength", Assert.IsType<TextContentBlock>(Assert.Single(badKey.Content)).Text);
     }
 }

@@ -5,7 +5,7 @@
 | 文書バージョン | 2.6 |
 | 作成日 | 2026-11-14 |
 | 対象 | `webDeza_設計書.md`（文書バージョン 3.21。以下「設計書」）の実装 |
-| 分け方 | 設計書 9 章の 18 段階を、機能 1 つごとの 108 ステップに分けた（段階 17 までの 103 ステップと、18-1・18-2 は済み） |
+| 分け方 | 設計書 9 章の 18 段階を、機能 1 つごとの 108 ステップに分けた（段階 17 までの 103 ステップと、18-1〜18-3 は済み） |
 
 | 版 | 日付 | 内容 |
 |---|---|---|
@@ -553,7 +553,7 @@ AI（Claude Code などの MCP クライアント）から、webDeza と同じ�
 |---|---|---|---|---|---|
 | 18-1 | MCP サーバーの土台 | `WebDeza.Modules`（`ImagingModules`。`AppModules` から形式とフィルターの登録を移し、`AppModules` から呼ぶ）。`WebDeza.Mcp`（stdio のホスト・ログは標準エラー出力・`McpJson`・`ImagingCatalog`・`list_formats`・`list_filters`）。`WebDeza.Mcp.Tests`。`CoverCropper.slnx` に 3 つ足す | S01〜S04。追加: `AppModules` が登録する形式とフィルターが `ImagingModules` と同じ | 中 | 済 |
 | 18-2 | 画像を開く・見る・閉じる | `ImageStore`（ID → 元のパス・形式・`ImageHistory`。操作は 1 つずつ）。`open_image`・`list_images`・`view_image`（PNG の画像を返す）・`close_image` | S05〜S07 | 中 | 済 |
-| 18-3 | 編集 | `apply_filter`（パラメーターの検証は設計書 F-14 のとおり厳しくする）・`crop`・`transform`・`resize`・`undo`・`redo` | S08〜S10 | 中 | 未 |
+| 18-3 | 編集 | `apply_filter`（パラメーターの検証は設計書 F-14 のとおり厳しくする）・`crop`・`transform`・`resize`・`undo`・`redo` | S08〜S10 | 中 | 済 |
 | 18-4 | 保存 | `estimate_size`・`save_image`（`ExportRenderer` → `ExportEncoder` → `SafeFileWriter`。`outputFolder` のファイル名は `OutputFileNamer`） | S11・S12 | 中 | 未 |
 | 18-5 | 仕上げ | README（MCP サーバーの説明・Claude Code への登録のしかた・ツールの一覧・フォルダ構成）。CI に配布用ビルドと成果物 `webDeza-mcp-win-x64` を足す（`.gitignore` に出力フォルダ）。手動テストの手順に T23 を足す | 手動: T23（利用者が Claude Code に登録して行う） | 小 | 未 |
 
@@ -565,6 +565,7 @@ AI（Claude Code などの MCP クライアント）から、webDeza と同じ�
 - 18-2: `view_image` の PNG は、形式レジストリの PNG のエンコーダーで作る（WIC を直接呼ばない。設計書 5.2 の依存の決まり）。
 - 18-2（結果）: 設計書に書いていなかった所は、次のように決めた。同じファイルをもう一度開くと、別の ID の画像になる（開き直さない・エラーにしない）。元ファイルのパスは `Path.GetFullPath` でそろえて持つ（`..` を含むパスも同じパスになる）。`view_image` は、PNG の画像と、JSON（`imageId`・PNG にした範囲 `region`・PNG の `width`・`height`・倍率 `scale`）を返す。縮めるときは長辺をちょうど `maxSize` にし、短辺は四捨五入する（1 px 以上）。`open_image`・`close_image` にも読み取り専用の印を付けた（ファイルを書き換えないため。設計書 F-14 の表の「書き換え: しない」）。SDK は `McpException` 以外の例外の文を返さない（決まった英語の文になる）ので、`ImageStore.RunAsync` が、ほかの例外を日本語の文の `McpException` にする（読み込みは M02 の文。メモリ不足は「メモリが不足しています」）。S04 に、`open_image` のエラーの文が日本語で返ることと、`view_image` の PNG が MCP の画像として届くことを足した。テストは 39 件を足し、`WebDeza.Mcp.Tests` は 43 件になった。
 - 18-3: 値の検証は、`ParameterValues.Normalize` の前に行う（`Normalize` は合わない値を黙って既定値にするため）。範囲外の数値は丸めてよく、丸めた値を結果に返す（設計書 F-14）。
+- 18-3（結果）: 値の検証は `CatalogInfo.ReadValues` にした（18-4 の保存のオプションでも使う）。整数のパラメーターには、小数部の無い数（`4.0` など）は受け付け、小数部のある数はエラーにする。キーは大文字小文字を区別する。`apply_filter` の結果は、画像の情報（`image`）・`filterId`・使ったパラメーター（`parameters`。記述の順に、すべてのキー）。設計書に書いていなかった所は、次のように決めた。画像が変わらない編集（既定値で何もしないフィルター・画像全体の切り抜き・今と同じ大きさへの変更）は、webDeza と同じく履歴に積まない（エラーにもしない。結果の `editCount` が増えない）。`resize` の上限は、webDeza の画像サイズのダイアログと同じ（1〜30000 px、幅 × 高さ × 4 が配列の上限以下）。編集のツールには、読み取り専用でも破壊的でもない印を付けた（メモリの画像だけを変え、元に戻せるため）。失敗の文は M28（「編集できませんでした。（…）」）。S04 に、編集のツールが並ぶことと、`apply_filter` のパラメーターと範囲が JSON の引数から読めること・誤ったキーのエラーの文を足した。テストは 50 件を足し、`WebDeza.Mcp.Tests` は 93 件になった。
 - 18-4: 保存したファイルが元画像を変えないことは、S12 と T23 で確かめる。
 - 18-5: CI では MCP サーバーを起動しない（S04 は普段のテストとして CI でも動く。画面を使わないため）。T23 は、利用者が Claude Code に登録して会話で行う。Claude Code が手で確かめるときは、自分の MCP の設定を変えずに、S04 と同じく exe を起動して確かめる。
 
