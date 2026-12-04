@@ -1,13 +1,14 @@
 # webDeza と CoverCropper
 
-Windows 用の画像ツールを 2 つ収めたリポジトリです。2 つのアプリは、同じ画像処理エンジン（`WebDeza.Imaging`）を使います。
+Windows 用の画像ツールを 2 つと、webDeza の MCP サーバーを収めたリポジトリです。どれも、同じ画像処理エンジン（`WebDeza.Imaging`）を使います。
 
 | アプリ | 内容 |
 |---|---|
 | [webDeza](#webdeza)（ウェブデザ） | Web 用の画像を編集するソフト。全体や選択範囲へのフィルター・切り抜き・回転などをして、ファイルサイズと画質を確かめながら保存する |
 | [CoverCropper](#covercropper) | ホームページの表紙（カバー）画像を作る、簡易画像切り抜きツール。1024×768 px・JPEG に固定 |
+| [webDeza MCP サーバー](#webdeza-mcp-サーバー) | Claude Code などの AI（MCP クライアント）から、webDeza と同じ画像処理（開く・見る・フィルター・切り抜き・回転・反転・画像サイズの変更・保存）を使うための、画面の無いプログラム |
 
-どちらも、元の画像ファイルは読み込むだけで、変更・上書きしません。外部とも通信しません。
+どれも、元の画像ファイルは読み込むだけで、変更・上書きしません。外部とも通信しません（MCP サーバーは、起動した MCP クライアントとだけ、標準入出力でやり取りします）。
 
 ## webDeza
 
@@ -38,7 +39,48 @@ Windows 用の画像ツールを 2 つ収めたリポジトリです。2 つの�
 
 減色（GIF・PNG8 など 256 色以下への変換）は行いません。
 
-形式・フィルター・道具は、`WebDeza/Composition/AppModules.cs` に登録を 1 行足すだけで、画面のコードを変えずに増やせます（設計書 1.3）。
+形式・フィルター・道具は、登録を 1 行足すだけで、画面のコードを変えずに増やせます（設計書 1.3）。形式とフィルターは `WebDeza.Modules/ImagingModules.cs`（webDeza と MCP サーバーで共用。足したものは MCP サーバーでも使える）、道具は `WebDeza/Composition/AppModules.cs` に登録します。
+
+## webDeza MCP サーバー
+
+Claude Code などの AI（MCP クライアント）から、webDeza と同じ画像処理を使うためのプログラム（`webDeza.Mcp.exe`）です。画面は出しません。MCP クライアントが子プロセスとして起動し、標準入出力でやり取りします（クライアントを終えると、一緒に終わります）。webDeza 本体を起動していなくても動き、webDeza の画面・設定・開いている画像とはつながりません。
+
+AI に「`D:\photos\top.jpg` を開いて、左上の 400×300 にぼかしをかけて、200 KB 以下の JPEG で `D:\out` に保存して」のように頼むと、AI が下のツールを順に呼んで行います。
+
+### Claude Code に登録する
+
+配布用ビルド（下の「ビルドとテスト」、または CI の成果物 `webDeza-mcp-win-x64`）のフォルダを置き、その中の `webDeza.Mcp.exe` のフルパスを指定して登録します。
+
+```
+claude mcp add webdeza -- "C:\Tools\webDeza-mcp\webDeza.Mcp.exe"
+```
+
+- 登録できたかは `claude mcp list` で確かめます（`webdeza` が Connected になる）。外すときは `claude mcp remove webdeza`。
+- ほかのプロジェクトでも使うときは、`--scope user` を付けて登録します。
+- .NET 10 デスクトップランタイムが要ります（webDeza と同じ）。
+
+### ツール
+
+| ツール | すること |
+|---|---|
+| `list_formats` | 開ける・保存できる形式と、形式ごとのオプション（JPEG の品質など）の一覧 |
+| `list_filters` | フィルターと、そのパラメーター（種類・範囲・既定値）の一覧 |
+| `open_image` | 画像ファイルを開いて（メモリに読むだけ）、ID（`img1`・`img2`…）と大きさなどを返す。同時に 50 枚まで |
+| `list_images` | 開いている画像の一覧 |
+| `view_image` | 今の画像を PNG で返す（AI が見る）。長辺が `maxSize`（64〜2048、既定 1024）を超えるときだけ縮める。範囲を指定できる |
+| `close_image` | 画像を閉じる（保存していない編集があっても確かめない） |
+| `apply_filter` | 画像の全体か範囲に、フィルターをかける |
+| `crop` | 範囲で切り抜く |
+| `transform` | 右・左に 90° 回転、左右反転、上下反転 |
+| `resize` | 幅と高さ（px）に変える（縦横比は保たない。Lanczos3） |
+| `undo`・`redo` | 編集を 1 段元に戻す・やり直す（画像ごとに 50 段まで） |
+| `estimate_size` | 保存したときのファイルサイズを、ファイルに書かずに計算する（保存したファイルのサイズと一致する） |
+| `save_image` | 新しいファイルに保存する。保存先はパス（`outputPath`）か、フォルダ（`outputFolder`。名前は `元ファイル名_yyyyMMdd_HHmmss.拡張子`） |
+
+- パスは絶対パスで指定します。範囲は画像のピクセル座標の `{x, y, width, height}` で、画像からはみ出すとエラーになります。
+- 編集はメモリの中だけで行い、`save_image` までファイルには書きません。サーバーが終わると、開いていた画像と編集は消えます。
+- 保存は webDeza と同じ処理で、既にあるファイルと、開いている画像の元ファイルには書きません（上書きしない）。形式・オプション・ファイルサイズの上限（`maxBytes`。JPEG だけ）・背景色（透過を保てない形式のとき）は、毎回引数で指定します（省略すると、形式の既定値・上限なし・白）。
+- パラメーターとオプションの範囲外の数値は範囲に丸め、使った値を結果に返します。無いキー・種類に合わない値はエラーにします。エラーは、理由を日本語の文で返します。
 
 ## CoverCropper
 
@@ -73,9 +115,10 @@ dotnet test CoverCropper.slnx
 ```
 dotnet publish WebDeza/WebDeza.csproj -c Release -r win-x64 --self-contained false
 dotnet publish CoverCropper/CoverCropper.csproj -c Release -r win-x64 --self-contained false
+dotnet publish WebDeza.Mcp/WebDeza.Mcp.csproj -c Release -r win-x64 --self-contained false
 ```
 
-GitHub Actions の CI（`.github/workflows/ci.yml`）は、main へのプッシュとプルリクエストで、ビルド・テスト・配布用ビルドを行い、成果物 `webDeza-win-x64`・`CoverCropper-win-x64`・`test-results` を残します。
+GitHub Actions の CI（`.github/workflows/ci.yml`）は、main へのプッシュとプルリクエストで、ビルド・テスト・配布用ビルドを行い、成果物 `webDeza-win-x64`・`CoverCropper-win-x64`・`webDeza-mcp-win-x64`・`test-results` を残します。
 
 ### UI テスト
 
@@ -103,7 +146,10 @@ dotnet test WebDeza.UiTests -c Release --no-build --filter No=T04   # 観点を 
 | `WebDeza.Imaging/` | 画像処理エンジン（画像データ・編集処理・フィルター・形式の仕組み・保存。WPF に依存しない） |
 | `WebDeza.Imaging.Wic/` | 標準の形式プラグイン（WIC で画像ファイルを読み書きする） |
 | `WebDeza.Imaging.Tests/` | エンジンと標準の形式プラグインの単体テスト（xUnit） |
-| `WebDeza.Core/` | アプリ共通の部品（設定・ログ・出力ファイル名など。2 つのアプリで使う） |
+| `WebDeza.Modules/` | 形式とフィルターの登録（webDeza と MCP サーバーで共用） |
+| `WebDeza.Mcp/` | webDeza MCP サーバー（画面なし。標準入出力で MCP クライアントとやり取りする） |
+| `WebDeza.Mcp.Tests/` | MCP サーバーの単体テスト（xUnit。1 件は exe を起動して、MCP クライアントとしてやり取りする） |
+| `WebDeza.Core/` | アプリ共通の部品（設定・ログ・出力ファイル名など。2 つのアプリと MCP サーバーで使う） |
 | `CoverCropper/` | CoverCropper 本体（WPF / MVVM） |
 | `CoverCropper/doc/` | CoverCropper の設計書 |
 | `CoverCropper.Tests/` | CoverCropper の単体テスト（xUnit） |
@@ -113,9 +159,10 @@ dotnet test WebDeza.UiTests -c Release --no-build --filter No=T04   # 観点を 
 
 ## 設定とログ
 
-2 つのアプリの設定とログは別の場所にあり、互いに読み書きしません。
+2 つのアプリの設定とログは別の場所にあり、互いに読み書きしません。MCP サーバーは設定を持たず（webDeza の設定も読まない）、ログはファイルに書きません。
 
 | アプリ | 設定 | ログ |
 |---|---|---|
 | webDeza | `%APPDATA%\webDeza\settings.json`（出力先フォルダ、保存の設定、選択範囲の比率、ウィンドウの位置など） | `%APPDATA%\webDeza\logs\app.log` |
 | CoverCropper | `%APPDATA%\CoverCropper\settings.json`（保存先フォルダ、ウィンドウ位置など） | `%APPDATA%\CoverCropper\logs\app.log` |
+| webDeza MCP サーバー | なし（保存の形式などは、ツールの引数で毎回指定する） | 標準エラー出力（警告以上。MCP クライアントのログに出る） |

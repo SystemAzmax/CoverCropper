@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 対象 | 設計書 6.4 の手動テスト（T01〜T22） |
+| 対象 | 設計書 6.4 の手動テスト（T01〜T23） |
 | 関連文書 | `webDeza_設計書.md`（2 章・4 章・6.3・6.4・7 章）、`webDeza_実装計画書.md`（6 章・7 章の Q7・12-2） |
-| 範囲 | T01〜T22（設計書 6.4）、R02（CoverCropper の回帰確認。設計書 6.3）。最後に、設計書 7 章の受け入れ基準を照らし合わせる |
-| 時期 | T07・T08・T21・T22 は段階 11 の前に済ませた。そのほかは 12-2 の通しで行う |
+| 範囲 | T01〜T23（設計書 6.4）、R02（CoverCropper の回帰確認。設計書 6.3）。最後に、設計書 7 章の受け入れ基準を照らし合わせる |
+| 時期 | T07・T08・T21・T22 は段階 11 の前に済ませた。T23（MCP サーバー）は段階 18 の後に行う。そのほかは 12-2 の通しで行う |
 
 ## 使い方
 
@@ -662,6 +662,51 @@ Compare-Object (Get-Content $env:TEMP\before.txt) (Get-Content $env:TEMP\after.t
 
 ---
 
+## T23 MCP サーバー
+
+時期: 段階 18 の後（実装計画書 18-5）。利用者が Claude Code に MCP サーバーを登録し、会話で頼んで確かめる。
+
+**準備**
+
+- 配布用ビルドを作る（または CI の成果物 `webDeza-mcp-win-x64` を展開する）:
+
+```powershell
+dotnet publish WebDeza.Mcp/WebDeza.Mcp.csproj -c Release -r win-x64 --self-contained false -o publish-webdeza-mcp
+```
+
+- Claude Code に登録する（パスは、できたフォルダの `webDeza.Mcp.exe` のフルパス）。登録したら、Claude Code を起動し直す:
+
+```
+claude mcp add webdeza -- "<リポジトリのフォルダ>\publish-webdeza-mcp\webDeza.Mcp.exe"
+```
+
+- 画像は、準備の表の `formats` の `sample.jpg`（1200×900）と、`transparent` の `transparent.png` を使う。出力先には空のフォルダ（例 `D:\webDeza-test-out\mcp`）を作る。
+- webDeza 本体は閉じておく（起動していなくても動くことを確かめるため）。
+- `formats`・`transparent` と、webDeza の設定（`%APPDATA%\webDeza\settings.json`）の記録を取る（準備の `Snap`）。
+
+**確かめること**（かっこの中は、Claude Code が呼ぶはずのツール）
+
+- [ ] `claude mcp list` → `webdeza` が Connected になっている
+- [ ] 「webDeza で使える形式とフィルターを教えて」（`list_formats`・`list_filters`） → JPEG の品質（1〜100・既定 85）や、ぼかし・モザイクなどのフィルターが答えに出る
+- [ ] 「`<フォルダ>\formats\sample.jpg` を開いて見せて」（`open_image`・`view_image`） → 1200×900 の画像として開き、Claude Code が画像の中身を説明できる
+- [ ] 「左上の 400×300 の範囲に、半径 10 のぼかしをかけて、その辺りを見せて」（`apply_filter` に範囲・`view_image`） → その範囲だけがぼけている。範囲の外は変わっていない
+- [ ] 「上限 200 KB の JPEG で、出力先フォルダに保存して」（`estimate_size`・`save_image`） → 出力先に `sample_yyyyMMdd_HHmmss.jpg` ができる。サイズが 200 KB（204,800 バイト）以下で、使った品質が答えに出る
+- [ ] 保存したファイルを webDeza で開く → 左上の範囲だけがぼけている
+- [ ] 「元に戻して、右に 90° 回転して見せて」（`undo`・`transform`・`view_image`） → ぼかしが無くなり、縦長（900×1200）になる
+- [ ] 「`<フォルダ>\transparent\transparent.png` を開いて、背景を赤にして JPEG で出力先に保存して」（`save_image` に `background`） → 保存したファイルの、透過していた所が赤い
+- [ ] 「`sample.jpg` を、元のファイルと同じパスに保存して」 → 保存されず、元ファイルには保存できないという日本語の理由が返る
+- [ ] 「`sample.jpg` を開いて」（フォルダを付けずに頼む。Claude Code が相対パスを渡したとき） → 絶対パスで指定するようにという日本語の理由が返る（Claude Code が自分でフルパスにした場合は、そのまま開けてよい）
+- [ ] 記録と比べる → `formats`・`transparent` のファイルのハッシュと更新日時が変わっていない。webDeza の `settings.json` も変わっていない
+- [ ] Claude Code を終える → タスクマネージャーに `webDeza.Mcp.exe` が残っていない
+
+**後片付け**
+
+- 使い続けないときは、`claude mcp remove webdeza` で登録を外す。
+
+結果:
+
+---
+
 ## R02 CoverCropper の回帰確認
 
 時期: 12-2 の通し。設計書 6.3 の R02（CoverCropper 設計書 5.2 の T03〜T08 を中心に）。今までの CoverCropper と同じに動くことを確かめる。
@@ -678,7 +723,7 @@ Compare-Object (Get-Content $env:TEMP\before.txt) (Get-Content $env:TEMP\after.t
 
 ## 受け入れ基準（設計書 7 章）
 
-12-2 の最後に、設計書 7 章の 16 項目を、何で確かめたかと照らし合わせる。すべて [○] になったら、計画書の 12-2 を「済」にする。
+12-2 の最後に、設計書 7 章の項目を、何で確かめたかと照らし合わせる。すべて [○] になったら、計画書の 12-2 を「済」にする。MCP サーバーの項目（下の表の 16）は、段階 18 で足したもので、T23 で確かめる（12-2 の「済」には関係しない）。
 
 暗いモードでの見た目（準備の最後の行）は、利用者が exe で確かめた（2026-11-18 OK）。
 
@@ -699,4 +744,5 @@ Compare-Object (Get-Content $env:TEMP\before.txt) (Get-Content $env:TEMP\after.t
 | 13 | JPEG でファイルサイズの上限を指定でき、保存したファイルが上限以下になる | 自動テスト E28〜E30・V11 と、T16（2026-11-18 OK） | [○] |
 | 14 | 保存の設定が保たれ、1 枚ずつの保存と一括保存（中止できる）ができる | 自動テスト V08〜V10・V18・V23 と、T13・T17（2026-11-18 OK） | [○] |
 | 15 | 元画像ファイルが一切変更されない | 自動テスト W04・E14・V01 と、12-1 のレビュー（計画書 12-1 の注意）と、T01・T02（2026-11-18 OK） | [○] |
-| 16 | 6 章の単体テストがすべて成功する | `dotnet test CoverCropper.slnx` が Debug と Release で成功（CoverCropper.Tests 62 件・WebDeza.Imaging.Tests 533 件・WebDeza.Tests 682 件。2026-11-18） | [○] |
+| 16 | MCP クライアント（Claude Code）から、F-14 のツールで画像を開き、編集し、保存できる | 自動テスト S01〜S12（WebDeza.Mcp.Tests 132 件。2026-12-04）と、T23（未） | [ ] |
+| 17 | 6 章の単体テストがすべて成功する | `dotnet test CoverCropper.slnx` が Debug と Release で成功（CoverCropper.Tests 62 件・WebDeza.Imaging.Tests 533 件・WebDeza.Tests 682 件。2026-11-18） | [○] |

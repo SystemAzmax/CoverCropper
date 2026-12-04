@@ -71,3 +71,14 @@ jobs:
           name: webDeza-win-x64
           path: publish-webdeza
           if-no-files-found: error
+
+      # MCP サーバーは起動しない（exe を起動するテストは、上の Test で済んでいる。画面を使わないため）
+      - name: Publish webDeza MCP server
+        run: dotnet publish WebDeza.Mcp/WebDeza.Mcp.csproj -c Release -r win-x64 --self-contained false -o publish-webdeza-mcp
+
+      - name: Upload webDeza MCP server
+        uses: actions/upload-artifact@v7
+        with:
+          name: webDeza-mcp-win-x64
+          path: publish-webdeza-mcp
+          if-no-files-found: error

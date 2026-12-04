@@ -4,8 +4,8 @@
 |---|---|
 | 文書バージョン | 2.6 |
 | 作成日 | 2026-11-14 |
-| 対象 | `webDeza_設計書.md`（文書バージョン 3.21。以下「設計書」）の実装 |
-| 分け方 | 設計書 9 章の 18 段階を、機能 1 つごとの 108 ステップに分けた（段階 17 までの 103 ステップと、18-1〜18-4 は済み） |
+| 対象 | `webDeza_設計書.md`（文書バージョン 3.22。以下「設計書」）の実装 |
+| 分け方 | 設計書 9 章の 18 段階を、機能 1 つごとの 108 ステップに分けた（108 ステップすべて済み） |
 
 | 版 | 日付 | 内容 |
 |---|---|---|
@@ -126,7 +126,7 @@
 | 15 | フィルターを増やす（2）色の変換 | 6 | グレイスケール・セピア調・明度・コントラスト調整・ガンマ・レベル補正・色相・彩度調整をかけられる。基本補正が無くなる | 済 |
 | 16 | フィルターを増やす（3）周りの画素を使う計算 | 4 | シャープ・エッジ抽出・エンボス・ノイズ除去をかけられる | 済 |
 | 17 | フィルターを増やす（4）効果 | 5 | カラー合成・ラスタ効果・CG原画調変換・レンガ模様をかけられる。利用者が挙げたフィルター（タイリングを除く 15 種）がそろう | 済 |
-| 18 | MCP サーバー（`WebDeza.Mcp`） | 5 | Claude Code などの MCP クライアントから、webDeza と同じ画像処理（開く・見る・フィルター・切り抜き・回転・反転・画像サイズの変更・保存）を使える | 未 |
+| 18 | MCP サーバー（`WebDeza.Mcp`） | 5 | Claude Code などの MCP クライアントから、webDeza と同じ画像処理（開く・見る・フィルター・切り抜き・回転・反転・画像サイズの変更・保存）を使える || 済 |
 
 画像を編集できるようになるのは 9-1（切り抜き）、ぼかしをかけられるのは 9-7、保存できるようになるのは 10-2 である。
 
@@ -555,7 +555,7 @@ AI（Claude Code などの MCP クライアント）から、webDeza と同じ�
 | 18-2 | 画像を開く・見る・閉じる | `ImageStore`（ID → 元のパス・形式・`ImageHistory`。操作は 1 つずつ）。`open_image`・`list_images`・`view_image`（PNG の画像を返す）・`close_image` | S05〜S07 | 中 | 済 |
 | 18-3 | 編集 | `apply_filter`（パラメーターの検証は設計書 F-14 のとおり厳しくする）・`crop`・`transform`・`resize`・`undo`・`redo` | S08〜S10 | 中 | 済 |
 | 18-4 | 保存 | `estimate_size`・`save_image`（`ExportRenderer` → `ExportEncoder` → `SafeFileWriter`。`outputFolder` のファイル名は `OutputFileNamer`） | S11・S12 | 中 | 済 |
-| 18-5 | 仕上げ | README（MCP サーバーの説明・Claude Code への登録のしかた・ツールの一覧・フォルダ構成）。CI に配布用ビルドと成果物 `webDeza-mcp-win-x64` を足す（`.gitignore` に出力フォルダ）。手動テストの手順に T23 を足す | 手動: T23（利用者が Claude Code に登録して行う） | 小 | 未 |
+| 18-5 | 仕上げ | README（MCP サーバーの説明・Claude Code への登録のしかた・ツールの一覧・フォルダ構成）。CI に配布用ビルドと成果物 `webDeza-mcp-win-x64` を足す（`.gitignore` に出力フォルダ）。手動テストの手順に T23 を足す | 手動: T23（利用者が Claude Code に登録して行う） | 小 | 済 |
 
 注意:
 
@@ -569,6 +569,7 @@ AI（Claude Code などの MCP クライアント）から、webDeza と同じ�
 - 18-4: 保存したファイルが元画像を変えないことは、S12 と T23 で確かめる。
 - 18-4（結果）: `WebDeza.Mcp` に `WebDeza.Core` の参照を足した（`OutputFileNamer`。設計書 5.2 の依存の決まりのとおり）。保存する画像とエンコードは、webDeza の `ExportService.Encode` と同じ 2 行（`ExportRenderer.Render` → `ExportEncoder.Encode`）にした（`ExportService` は画面のアプリにあり、参照できないため）。オプションの検証は 18-3 の `CatalogInfo.ReadValues` を使う。設計書に書いていなかった所は、次のように決めた。`estimate_size` の `format` は省略できない（決める元のパスが無いため）。`save_image` で `outputFolder` のときも、`format` は省略できない（エラー）。`maxBytes` は 1 以上（バイト。webDeza の KB の上限 1,000,000 は付けない）。`background` は `#RRGGBB` だけを受け付け、それ以外はエラー。保存先のフォルダが無い・既にファイルがある・開いている画像の元ファイル（大文字小文字は区別しない）は、エンコードする前に日本語の文のエラーにする（`SafeFileWriter` の確認は、そのまま最後の安全装置として残る）。`save_image` の結果には、保存した後の画像の情報（`image`。`hasUnsavedEdits` が false）も入れた。ファイル名の日時は `TimeProvider` から取る（`Program.cs` で `TimeProvider.System` を登録。テストでは日時を決めて、`photo_20261204_090807.jpg` と `_2` を確かめる）。失敗の文は M07（「保存に失敗しました。（…）」）、`estimate_size` は「保存したときのサイズを計算できませんでした。（…）」。S04 に、`estimate_size` のサイズと `save_image`（`outputFolder`）で保存したファイルのサイズが一致することを足した。テストは 39 件を足し、`WebDeza.Mcp.Tests` は 132 件になった。
 - 18-5: CI では MCP サーバーを起動しない（S04 は普段のテストとして CI でも動く。画面を使わないため）。T23 は、利用者が Claude Code に登録して会話で行う。Claude Code が手で確かめるときは、自分の MCP の設定を変えずに、S04 と同じく exe を起動して確かめる。
+- 18-5（結果）: README に「webDeza MCP サーバー」の節（説明・Claude Code への登録のしかた・ツールの一覧・注意）を足し、冒頭の表・配布用ビルド・CI の成果物・フォルダ構成（`WebDeza.Modules`・`WebDeza.Mcp`・`WebDeza.Mcp.Tests`）・設定とログを合わせた。形式とフィルターの登録先が `ImagingModules` になったこと（18-1）も、README に書いた。CI に、MCP サーバーの配布用ビルド（`publish-webdeza-mcp`）と成果物 `webDeza-mcp-win-x64` を足し、`.gitignore` に `publish-webdeza-mcp/` を足した。手動テストの手順に T23 を足し、受け入れ基準の表に MCP サーバーの行（16）を足した（T23 は未。利用者が行う）。配布用ビルドを手元で作り、できた exe を起動して、標準入出力で initialize → tools/list（14 のツール）→ ツールの呼び出しができ、標準入力を閉じるとすぐ終わることを確かめた。そのとき、ツールのエラーの文に SDK が英語の前置き（「An error occurred invoking 'open_image': 」）を付け、標準エラー出力にスタックトレースを書いていることが分かった（S04 は `Contains` で確かめていたので気づかなかった）。設計書 F-14（理由を日本語の文で返す）に合わせるため、`ToolErrorFilter`（ツールの呼び出しのフィルター）を足し、文だけの `isError` の結果にした（設計書 3.22）。S04 は、文の先頭が理由であることを確かめるようにした。
 
 ---
 

@@ -18,6 +18,7 @@ builder.Services.AddSingleton(TimeProvider.System); // save_image のファイ�
 builder.Services
     .AddMcpServer(options => options.ServerInfo = new() { Name = McpServerInfo.Name, Version = McpServerInfo.Version })
     .WithStdioServerTransport()
+    .WithRequestFilters(filters => filters.AddCallToolFilter(ToolErrorFilter.Create))
     .WithTools<CatalogTools>(McpJson.Options)
     .WithTools<ImageTools>(McpJson.Options)
     .WithTools<EditTools>(McpJson.Options)

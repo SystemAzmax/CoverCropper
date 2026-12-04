@@ -55,7 +55,9 @@ public class StdioServerTests
         var error = await client.CallToolAsync("open_image",
             new Dictionary<string, object?> { ["path"] = "photo.png" }, cancellationToken: cts.Token);
         Assert.True(error.IsError);
-        Assert.Contains("絶対パス", Assert.IsType<TextContentBlock>(Assert.Single(error.Content)).Text);
+        // 文は理由だけ（SDK の英語の前置きが付かない）
+        Assert.StartsWith("パスは絶対パスで指定してください",
+            Assert.IsType<TextContentBlock>(Assert.Single(error.Content)).Text);
 
         // view_image の PNG が、MCP の画像として届く
         using var folder = new TestImageFolder();
@@ -96,7 +98,8 @@ public class StdioServerTests
             ["parameters"] = new Dictionary<string, object?> { ["strength"] = 1 },
         }, cancellationToken: cts.Token);
         Assert.True(badKey.IsError);
-        Assert.Contains("strength", Assert.IsType<TextContentBlock>(Assert.Single(badKey.Content)).Text);
+        Assert.StartsWith("フィルター「ぼかし」に、パラメーター「strength」はありません。",
+            Assert.IsType<TextContentBlock>(Assert.Single(badKey.Content)).Text);
 
         // estimate_size は読み取り専用、save_image は違う。同じ引数なら、計算したサイズと保存したファイルのサイズが一致する
         Assert.True(tools.Single(t => t.Name == "estimate_size").ProtocolTool.Annotations?.ReadOnlyHint);

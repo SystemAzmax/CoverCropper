@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 文書バージョン | 3.21 |
+| 文書バージョン | 3.22 |
 | 作成日 | 2026-10-24 |
 | 対象 | Claude Code による実装 |
 | 対象OS | Windows 10 / 11（64bit）のみ |
@@ -39,6 +39,7 @@
 | 3.19 | 2026-12-03 | 基本補正をやめた（実装計画書の 15-5）。明るさはガンマ・レベル補正のガンマ、コントラストは明度・コントラスト調整、彩度は色相・彩度調整で同じ計算ができる（全画素で一致することをテストで確かめてから消した。彩度は、結果がちょうど 0.5 になる所だけ、基本補正が実数の計算で 1 ずれることがある）。F-06 の基本補正の表と、1.1・4.3・5.2・5.6・7 章・9 章の基本補正を消し、テストの E10・E11 を欠番にした |
 | 3.20 | 2026-12-03 | 色の入力欄に、48 色のパレットと、Windows の「色の設定」（［その他の色…］）を足した。編集パネルなど名前と並べる所では、1 行目に名前・今の色・`#RRGGBB` の入力、2 行目に色見本とパレットのボタンを置く（5.6）。保存のダイアログの背景色は 1 行のまま、パレットのボタンが付く（F-10）。1 行に全部を並べると `#RRGGBB` の入力欄が狭く、色を手で打つのも難しいため（実装計画書の 17-1 の確認で、利用者が決めた） |
 | 3.21 | 2026-12-03 | CG原画調変換を、エッジ抽出をかけてからネガポジ反転したもの（255 − Sobel の強さ）にした。周りの最大値との差をしきい値 32 で白黒にする計算と、しきい値を決める手順はやめた（F-06・E53。実装計画書の 17-3 の前に、利用者が webデザイナーの効果を伝えた） |
+| 3.22 | 2026-12-04 | MCP サーバーに `ToolErrorFilter` を足した。SDK は `McpException` の文の前に英語の前置き（「An error occurred invoking '…': 」）を付け、標準エラー出力にスタックトレースを書くので、ツールの呼び出しのフィルターで、理由の文だけのエラーの結果にする（5.12。実装計画書の 18-5 で、配布用の exe を確かめて分かった） |
 
 ---
 
@@ -1552,6 +1553,7 @@ WebDeza.Mcp/
 ├─ McpServerInfo.cs            … サーバーの名前（"webDeza"）と版（アセンブリの版）
 ├─ McpJson.cs                  … 結果の JSON の設定（SDK の既定に、日本語をエスケープしない設定を足す）
 ├─ ImagingCatalog.cs           … 形式とフィルター（ImagingModules で登録）
+├─ ToolErrorFilter.cs          … 【3.22】ツールのエラーを、理由の文だけの結果にする（ツールの呼び出しのフィルター）
 ├─ ImageStore.cs               … 【18-2】開いている画像（ID → 元のパス・読んだ形式・ImageHistory・保存した時点の StateId）
 └─ Tools/
    ├─ CatalogInfo.cs           … 形式・フィルター・パラメーターの記述を、結果の形（FormatInfo・FilterInfo・ParameterInfo）にする
@@ -1567,7 +1569,7 @@ WebDeza.Mcp/
 | ログ | `AddConsole` の `LogToStandardErrorThreshold` を `Trace` にして、すべて標準エラー出力に書く。既定の最小レベルは `Warning`。標準出力に何か書くと、クライアントが MCP の通信として読めなくなるので、`Console.WriteLine` は使わない |
 | ツール | クラスに `[McpServerToolType]`、メソッドに `[McpServerTool(Name = "list_formats", ...)]` と `[Description]` を付ける。ツールの名前は snake_case。書き換えないツールには `ReadOnly = true` を付ける。どのツールも `OpenWorld = false`（外とつながない） |
 | 結果の型 | record を返し、SDK に JSON にさせる（`McpJson.Options`）。パラメーターの値（`object`）は long・double・bool・string のまま書く |
-| 引数の検証 | ツールの中で確かめ、誤りは `McpException`（メッセージは日本語の文）を投げてツールのエラーにする。そのほかの例外は、メッセージをエラーの文にして返す（webDeza の M02 などと同じ文を使える所は使う） |
+| 引数の検証 | ツールの中で確かめ、誤りは `McpException`（メッセージは日本語の文）を投げてツールのエラーにする。そのほかの例外は、メッセージをエラーの文にして返す（webDeza の M02 などと同じ文を使える所は使う）。【3.22】SDK はエラーの文に英語の前置きを付けるので、`ToolErrorFilter`（`WithRequestFilters` の `AddCallToolFilter`）で `McpException` を受け取り、文だけの `isError` の結果にする。思いがけない例外（ほかの例外を包んだもの）は、警告として標準エラー出力に書く |
 | 同時に呼ばれたとき | `ImageStore` の操作は、1 つずつ順番に行う（`SemaphoreSlim`）。重い計算（フィルター・エンコード）も、その中で行う |
 | 編集 | 1 回のツールの呼び出しが、webDeza の 1 回の確定（`ImageHistory.Push`）に当たる。名前は webDeza の「元に戻す: …」と同じ（フィルターの表示名・「切り抜き」など）。フィルターは `RegionFilter.Apply`（`FilterContext.ForExport`）でかける |
 | 保存 | `ExportSettings` をツールの引数から作り（形式・その形式のオプションだけ・上限・背景色）、`ExportRenderer.Render` → `ExportEncoder.Encode` → `SafeFileWriter.Write`（保護するパス = 開いているすべての画像の元ファイル）。保存できたら、その画像の「保存した時点」を今の `StateId` にする |
