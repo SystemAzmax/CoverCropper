@@ -17,6 +17,9 @@ public sealed class SelectToolFactory : ICanvasToolFactory
 
     public Key Shortcut => Key.M;
 
+    /// <summary>点線の四角（Segoe Fluent Icons の EF20）</summary>
+    public string? IconGlyph => "";
+
     public ICanvasTool Create(IEditorSession session, ICanvasHost host) => new SelectTool(session, host);
 }
 

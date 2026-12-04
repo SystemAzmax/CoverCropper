@@ -46,26 +46,98 @@
                 <Setter Property="Background" Value="#203A96DD" />
             </Style>
 
-            <!-- 道具のボタン（キャンバスの左。今の道具は、アクセントの色で塗る） -->
-            <Style x:Key="ToolButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-                <Setter Property="Margin" Value="0,0,0,4" />
-                <Setter Property="MinWidth" Value="0" />
-                <Setter Property="Width" Value="32" />
-                <Setter Property="Height" Value="32" />
-                <Setter Property="Padding" Value="0" />
+            <!-- アイコンの文字のフォント（Windows 11 は Segoe Fluent Icons。Windows 10 は Segoe MDL2 Assets に代わる。設計書 4.1） -->
+            <FontFamily x:Key="IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+            <!--
+                背景の無いボタン（ツールバーと道具。Windows 11 のコマンド バーと同じ）。マウスを乗せると薄く塗り、無効のときは文字を薄くする。
+                Fluent テーマのボタン（DefaultButtonStyle）は、テンプレートの中で無効のときの背景を塗るので、背景を透明にしても
+                無効のボタンに灰色の四角が出る。そのため、テンプレートを持ち、色はスタイルのトリガーで変える
+                （派生のスタイルのトリガーが後に来て勝つので、道具の「今の道具」の色を上に重ねられる）
+            -->
+            <Style x:Key="SubtleButtonStyle" TargetType="Button">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
                 <Setter Property="Focusable" Value="False" />
+                <Setter Property="SnapsToDevicePixels" Value="True" />
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                    CornerRadius="{DynamicResource ControlCornerRadius}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  RecognizesAccessKey="True" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
                 <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                    </DataTrigger>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                    </Trigger>
                 </Style.Triggers>
             </Style>
 
-            <!-- ツールバーのボタンの区切り（縦線） -->
+            <!-- ツールバーのボタン（文字のもの。［100%］） -->
+            <Style x:Key="ToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                <Setter Property="Height" Value="32" />
+                <Setter Property="MinWidth" Value="36" />
+                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="Margin" Value="0,0,2,0" />
+            </Style>
+
+            <!-- ツールバーのアイコンのボタン。名前はツールチップに出し、UI Automation の名前は AutomationProperties.Name で付ける -->
+            <Style x:Key="ToolbarIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonStyle}">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}" />
+                <Setter Property="FontSize" Value="16" />
+            </Style>
+
+            <!-- 道具のボタン（キャンバスの左）。アイコンがあればアイコン、無ければ道具のキーの文字。今の道具は、アクセントの色で塗る -->
+            <Style x:Key="ToolButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasIcon}" Value="True">
+                        <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}" />
+                        <Setter Property="FontSize" Value="16" />
+                    </DataTrigger>
+                    <!-- 画像が無いとき（道具が無効）も、今の道具が分かるように薄く塗る -->
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding IsSelected}" Value="True" />
+                            <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding IsSelected}" Value="True" />
+                            <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- ツールバーのボタンの区切り（縦線。ボタンより短くする） -->
             <Style x:Key="ToolbarSeparatorStyle" TargetType="Border">
                 <Setter Property="Width" Value="1" />
-                <Setter Property="Margin" Value="2,2,8,2" />
+                <Setter Property="Margin" Value="4,6,6,6" />
                 <Setter Property="Background" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
             </Style>
 
@@ -92,6 +164,109 @@
                 <Setter Property="Focusable" Value="True" />
                 <Setter Property="MinWidth" Value="88" />
                 <Setter Property="Margin" Value="8,0,0,0" />
+            </Style>
+
+            <!--
+                編集パネルの余白（設計書 4.1）。余白は 4・8・12・16 DIP の段階にする。
+                パネルの外周とカードの中は 12、カードとカードの間は 12、行と行の間は 4、まとまりの間（ボタンの行の上など）は 8
+            -->
+            <Thickness x:Key="PanelMargin">12</Thickness>
+            <Thickness x:Key="SectionMargin">0,0,0,12</Thickness>
+            <Thickness x:Key="SectionHeaderPadding">12,8</Thickness>
+            <Thickness x:Key="SectionContentPadding">12,4,12,12</Thickness>
+            <Thickness x:Key="GroupMargin">0,8,0,0</Thickness>
+            <CornerRadius x:Key="SectionCornerRadius">8</CornerRadius>
+
+            <!-- 編集パネルのセクションの見出し（Expander の見出しのトグルボタン）: アイコン・名前・開閉の印。マウスを乗せると薄く塗る -->
+            <Style x:Key="SectionHeaderStyle" TargetType="ToggleButton">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
+                <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Padding" Value="{StaticResource SectionHeaderPadding}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                    CornerRadius="{StaticResource SectionCornerRadius}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- アイコンは Expander の Tag（Segoe Fluent Icons の文字） -->
+                                    <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFontFamily}" FontSize="16"
+                                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center" RecognizesAccessKey="True"
+                                                      TextElement.FontWeight="SemiBold" />
+                                    <TextBlock x:Name="Chevron" Grid.Column="2" Text="&#xE70D;" FontFamily="{StaticResource IconFontFamily}"
+                                               FontSize="12" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Chevron" Property="Text" Value="&#xE70E;" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!--
+                編集パネルのセクション（設計書 4.1）: 角丸のカード 1 枚に、見出しと中身を入れる。アイコンは Tag に書く。
+                Fluent テーマの Expander は、見出しと中身を別々の枠で描き、角の丸みもテンプレートの中で決めているので、テンプレートを持つ。
+                見出しのトグルボタンの名前は、Fluent テーマと同じ HeaderSite にする（UI テストが、入力欄の外へフォーカスを移すのに使うため）
+            -->
+            <Style x:Key="PanelSectionStyle" TargetType="Expander">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="{StaticResource SectionContentPadding}" />
+                <Setter Property="Margin" Value="{StaticResource SectionMargin}" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Expander">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource SectionCornerRadius}"
+                                    SnapsToDevicePixels="True">
+                                <DockPanel>
+                                    <ToggleButton x:Name="HeaderSite" DockPanel.Dock="Top" Style="{StaticResource SectionHeaderStyle}"
+                                                  Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                  Tag="{TemplateBinding Tag}"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                    <ContentPresenter x:Name="ExpandSite" Margin="{TemplateBinding Padding}" Visibility="Collapsed"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsExpanded" Value="True">
+                                    <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- 編集パネルの主な操作（［切り抜き］［適用］）: アクセントの色で目立たせる。ほかのボタンと同じく、フォーカスを取らない -->
+            <Style x:Key="PanelPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="Margin" Value="0,0,8,0" />
+                <Setter Property="MinWidth" Value="64" />
+                <Setter Property="Focusable" Value="False" />
             </Style>
 
             <!--
@@ -140,7 +315,7 @@
                 <Setter Property="VerticalAlignment" Value="Stretch" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}" />
                 <Setter Property="FontSize" Value="10" />
                 <Setter Property="Focusable" Value="False" />
             </Style>

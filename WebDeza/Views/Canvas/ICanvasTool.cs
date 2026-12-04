@@ -50,6 +50,12 @@ public interface ICanvasToolFactory
     /// <summary>道具を選ぶキー（修飾キーなし。例: H）</summary>
     Key Shortcut { get; }
 
+    /// <summary>
+    /// 道具のボタンに出すアイコン（Segoe Fluent Icons の文字 1 つ。例: ""）。
+    /// 省略できる。null か空なら、ボタンには道具のキーの文字を出す（設計書 5.6）
+    /// </summary>
+    string? IconGlyph => null;
+
     /// <summary>キャンバス 1 つ分の道具の実体を作る</summary>
     ICanvasTool Create(IEditorSession session, ICanvasHost host);
 }

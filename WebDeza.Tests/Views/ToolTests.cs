@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using WebDeza.ViewModels;
 using WebDeza.Views;
 using WebDeza.Views.Canvas;
 
@@ -44,6 +45,57 @@ public class ToolTests
 
         Assert.Throws<ArgumentException>(() => tools.Register(new FakeToolFactory("", "名無し", Key.N)));
         Assert.Throws<ArgumentNullException>(() => tools.Register(null!));
+    }
+
+    // ---------------------------------------------------------------- 道具のボタンのアイコン（実装計画書 19-1）
+
+    [Fact]
+    public void ToolItem_IconOmitted_ShowsShortcutKey()
+    {
+        // FakeToolFactory は IconGlyph を実装しない（インターフェイスの既定の null）
+        var item = new ToolItemViewModel(new FakeToolFactory("fake", "偽の道具", Key.J));
+
+        Assert.Null(item.IconGlyph);
+        Assert.False(item.HasIcon);
+        Assert.Equal("J", item.ButtonContent);
+        Assert.Equal("偽の道具 (J)", item.ToolTip);
+    }
+
+    [Fact]
+    public void ToolItem_EmptyIcon_ShowsShortcutKey()
+    {
+        var item = new ToolItemViewModel(new IconToolFactory(""));
+
+        Assert.False(item.HasIcon);
+        Assert.Equal("K", item.ButtonContent);
+    }
+
+    [Fact]
+    public void ToolItem_WithIcon_ShowsIcon()
+    {
+        var item = new ToolItemViewModel(new IconToolFactory(""));
+
+        Assert.True(item.HasIcon);
+        Assert.Equal("", item.ButtonContent);
+        Assert.Equal("アイコンの道具 (K)", item.ToolTip); // ツールチップはアイコンがあっても名前とキー
+    }
+
+    [Fact]
+    public void StandardTools_HaveIcons()
+    {
+        Assert.Equal("", ((ICanvasToolFactory)new SelectToolFactory()).IconGlyph);
+        Assert.Equal("", ((ICanvasToolFactory)new HandToolFactory()).IconGlyph);
+    }
+
+    /// <summary>アイコンを指定した道具の種類</summary>
+    private sealed class IconToolFactory(string icon) : ICanvasToolFactory
+    {
+        public string Id => "icon";
+        public string DisplayName => "アイコンの道具";
+        public Key Shortcut => Key.K;
+        public string? IconGlyph => icon;
+
+        public ICanvasTool Create(IEditorSession session, ICanvasHost host) => new HandTool(host);
     }
 
     // ---------------------------------------------------------------- 手のひら

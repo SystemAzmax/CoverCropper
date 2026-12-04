@@ -18,8 +18,17 @@ public sealed partial class ToolItemViewModel : ObservableObject
     /// <summary>道具の名前（例: 手のひら）</summary>
     public string DisplayName => Factory.DisplayName;
 
-    /// <summary>ボタンに出す文字（道具のキー。例: H）</summary>
+    /// <summary>道具のキーの文字（例: H）</summary>
     public string ShortcutText => Factory.Shortcut.ToString();
+
+    /// <summary>ボタンに出すアイコン（Segoe Fluent Icons の文字）。登録で省いた道具は null</summary>
+    public string? IconGlyph => string.IsNullOrEmpty(Factory.IconGlyph) ? null : Factory.IconGlyph;
+
+    /// <summary>ボタンにアイコンを出すか（出さない道具は、キーの文字を出す）</summary>
+    public bool HasIcon => IconGlyph is not null;
+
+    /// <summary>ボタンの中身: アイコン。無ければ道具のキーの文字（設計書 4.2）</summary>
+    public string ButtonContent => IconGlyph ?? ShortcutText;
 
     /// <summary>ツールチップ（例: 手のひら (H)）</summary>
     public string ToolTip => $"{DisplayName} ({ShortcutText})";

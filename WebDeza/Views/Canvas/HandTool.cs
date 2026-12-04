@@ -14,6 +14,9 @@ public sealed class HandToolFactory : ICanvasToolFactory
 
     public Key Shortcut => Key.H;
 
+    /// <summary>上下左右の矢印（Segoe Fluent Icons の E7C2。表示を動かす道具なので）</summary>
+    public string? IconGlyph => "";
+
     public ICanvasTool Create(IEditorSession session, ICanvasHost host) => new HandTool(host);
 }
 

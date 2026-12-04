@@ -225,7 +225,7 @@ WPF には MDI が無いので自作している。
 | `ViewTransform`（record struct） | 表示倍率と位置。`Fit`・`ZoomAt`・`ClampPan`・`ImageToView`・`ViewToImage`。100% は「画像 1 px = 画面の 1 物理ピクセル」なので DPI を考える |
 | `IEditorSession` | 道具から見た画像（大きさ・選択範囲・規則・変更通知）。`DocumentViewModel` が実装 |
 | `ICanvasHost` | 道具から見たキャンバス（今の表示・DPI・描き直し・パン・キャプチャ） |
-| `ICanvasToolFactory` / `ICanvasTool` | 道具の種類（Id・名前・キー。全画像で共通）/ 道具の実体（キャンバスごと） |
+| `ICanvasToolFactory` / `ICanvasTool` | 道具の種類（Id・名前・キー・ボタンのアイコン（省略できる）。全画像で共通）/ 道具の実体（キャンバスごと） |
 | `SelectTool` | 選択範囲を作る・動かす・ハンドルで大きさを変える・矢印で動かす。計算は `CropFrameCalculator` |
 | `HandTool` | 左ドラッグでパン（`host.BeginPan` を呼ぶだけ） |
 
@@ -241,7 +241,7 @@ WPF には MDI が無いので自作している。
 | フィルター | `WebDeza.Imaging/Filters/` に実装 → `WebDeza.Modules/ImagingModules.cs` に登録 → メニューの位置を決めるなら `MainWindow.xaml` の［フィルター］の無効の項目（`Tag`）を合わせる。入力欄は自動。ショートカットは `MainWindow.xaml.cs` の `FilterShortcuts` |
 | フィルターの専用の入力欄 | フィルターの Id を `x:Key` にした `DataTemplate` をリソースに足す |
 | 形式 | `IImageFormat` を実装して `ImagingModules` に登録。「開く」の種類・D&D・保存の形式・オプションの入力欄は自動 |
-| 道具 | `ICanvasToolFactory` と `ICanvasTool` を実装し、`Composition/AppModules.cs` に `tools.Register(...)` を 1 行。ボタンとキーは自動 |
+| 道具 | `ICanvasToolFactory` と `ICanvasTool` を実装し、`Composition/AppModules.cs` に `tools.Register(...)` を 1 行。ボタンとキーは自動。ボタンのアイコンは `IconGlyph` に Segoe Fluent Icons の文字を返す（省くとキーの文字） |
 | 画像を変えるメニューの操作 | `MainViewModel` に `[RelayCommand]` を足し、中で `ApplyEditAsync(document, 名前, (image, token) => ..., ...)` を呼ぶ。`IsBusy` の `[NotifyCanExecuteChangedFor]` にもコマンドを足す |
 | メッセージ | `Messages.cs` に定数か関数を足す（設計書 4.7 の番号を付ける） |
 | 設定の項目 | `Models/AppSettings.cs` にプロパティを足し、`SettingsService.Load` で検証する（古い設定との互換は不要という方針） |

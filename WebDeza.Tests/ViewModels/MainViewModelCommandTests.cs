@@ -721,6 +721,9 @@ public sealed class MainViewModelCommandTests : IDisposable
 
         Assert.Equal(new[] { "M", "H" }, vm.ToolItems.Select(t => t.ShortcutText));
         Assert.Equal(new[] { "選択 (M)", "手のひら (H)" }, vm.ToolItems.Select(t => t.ToolTip));
+        // 標準の道具は、ボタンにアイコンを出す（実装計画書 19-1）
+        Assert.Equal(new[] { "", "" }, vm.ToolItems.Select(t => t.ButtonContent));
+        Assert.All(vm.ToolItems, t => Assert.True(t.HasIcon));
         Assert.Same(tools.All[0], vm.CurrentTool);
         Assert.Equal(new[] { true, false }, vm.ToolItems.Select(t => t.IsSelected));
     }
