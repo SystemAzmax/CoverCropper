@@ -18,7 +18,8 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 |---|---|
 | `App.xaml(.cs)` | 起動。例外ハンドラー、登録、ViewModel とウィンドウの組み立て。`App.xaml` に色・スタイルのリソースをまとめてある |
 | `AppInfo.cs` | 製品名 `"webDeza"`（データフォルダ名などの識別子に使う。画面に出すアプリ名は `Services/AppInfoProvider`） |
-| `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M29） |
+| `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M30） |
+| `ThirdPartyNotices.txt` | ［ヘルプ］→［ライセンス情報］で開くライセンス表示。手で直さず、`tools/notices/build-notices.sh` で作る（`doc/BuildGuide.md`） |
 | `Composition/AppModules.cs` | 登録の入口。形式・フィルターは `ImagingModules` に任せ、道具（選択・手のひら）をここで登録 |
 | `Models/AppSettings.cs` | 設定ファイルの形（`ExportSettingsData`・`SelectionAspectData`・`ColorText` も） |
 | `Services/` | 保存・一括保存・プレビュー計算・ファイル収集・設定・ダイアログ・アプリの情報 |
@@ -198,7 +199,7 @@ ExportDialogViewModel
 | `NaturalStringComparer` | エクスプローラーと同じ自然順（`img2` < `img10`） |
 | `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25） |
 | `ParameterValuesJsonConverter` | `ParameterValues` ⇔ `{ "quality": 85 }` の JSON。小数部の無い数値は long、ある数値は double |
-| `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズのダイアログ。テストでは偽物に差し替える |
+| `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズのダイアログ・既定のアプリで開く（`OpenWithDefaultApp`）。テストでは偽物に差し替える |
 | `AppAboutInfo`・`AppDisplayName`・`AppInfoProvider` | メニュー［ヘルプ］の「アプリの情報」（設計書 F-15）。StoreReleaseKit のひな形をコピーしたもので、キットと見比べやすいように、名前の付け方（`USER_GUIDE_BASE_URL` など）・コメント・テストのメソッド名（日本語）はひな形のまま。`AppInfoProvider.GetProductName()` が、ウィンドウとメッセージのタイトルに出すアプリ名（表示言語に合わせる）。バージョンは csproj の `<Version>`、著作権表記は `<Copyright>` から取る |
 
 ## 6. View

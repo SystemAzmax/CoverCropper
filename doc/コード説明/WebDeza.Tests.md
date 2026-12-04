@@ -14,9 +14,9 @@ webDeza 本体（ViewModel・サービス・View の計算）と、アプリ共�
 | フォルダ | 対象 | 主なファイル |
 |---|---|---|
 | `Core/` | WebDeza.Core | `AppLogTests`・`AppPathsTests`・`FileSizeFormatterTests`・`JsonSettingsServiceTests`・`OutputFileNamerTests` |
-| `Services/` | webDeza のサービス | `ExportServiceTests`・`ExportPreviewServiceTests`・`BatchExporterTests`・`FileCollectorTests`・`SettingsServiceTests`・`ParameterValuesJsonConverterTests`・`OpenFileFilterTests` |
+| `Services/` | webDeza のサービス | `ExportServiceTests`・`ExportPreviewServiceTests`・`BatchExporterTests`・`FileCollectorTests`・`SettingsServiceTests`・`ParameterValuesJsonConverterTests`・`OpenFileFilterTests`・`AppAboutInfoTests`・`AppDisplayNameTests`・`AppInfoProviderTests`（この 3 つは StoreReleaseKit のひな形のまま）・`ThirdPartyNoticesTests`（ライセンス表示のファイルと csproj のパッケージ） |
 | `ViewModels/` | ViewModel | `MainViewModel*Tests`（開く・コマンド・画像の一覧・比率・保存・一括保存・すぐかけるフィルターに分割）・`DocumentViewModelTests`・`FilterPanelViewModelTests`・`ExportDialog*Tests`・`ParameterViewModelTests` など |
-| `Views/` | View の計算（純粋関数） | `ViewTransformTests`・`WindowLayoutTests`・`SelectToolTests`・`ToolTests`・`EditorCanvasTests`・`FilterMenuLayoutTests`・`PreviewViewportTests`・`WindowPlacementTests` |
+| `Views/` | View の計算（純粋関数） | `ViewTransformTests`・`WindowLayoutTests`・`SelectToolTests`・`ToolTests`・`EditorCanvasTests`・`FilterMenuLayoutTests`・`PreviewViewportTests`・`WindowPlacementTests`・`MainWindowXamlTests`（MainWindow.xaml と App.xaml を XML として読み、UI テストが頼る名前やスタイルの決まりを確かめる） |
 | 直下 | 登録と拡張 | `AppModulesTests`（標準の登録）・`ExtensionTests`（足すだけで画面に出ること） |
 | 直下 | 補助 | `Fakes.cs`・`TestSupport.cs` |
 

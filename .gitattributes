@@ -8,6 +8,11 @@
 *.md      text
 *.manifest text
 
+# Git Bash で実行するシェルスクリプトは、Windows でも改行を LF のまま取り出す（CRLF になると bash が実行できない）
+*.sh      text eol=lf
+# メモ帳で開くライセンス表示は CRLF（tools/notices/build-notices.sh が作る。StoreReleaseKit の決まり）
+WebDeza/ThirdPartyNotices.txt text eol=crlf
+
 *.ico     binary
 *.png     binary
 *.jpg     binary

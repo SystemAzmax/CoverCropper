@@ -32,6 +32,10 @@ public static class Messages
     public const string M27_CannotDecodeResult = "この形式は読み直せないため、圧縮後の画像を表示できません（サイズは表示します）。";
     public static string M28_EditFailed(string detail) => $"編集できませんでした。（{detail}）";
 
+    /// <summary>M30: ［ヘルプ］→［ライセンス情報］で、ライセンス表示のファイルを開けなかったとき（タイトル「ライセンス情報」。StoreReleaseKit の文）</summary>
+    public static string M30_LicenseOpenFailed(string path, string detail)
+        => $"ライセンス情報のファイルを開けませんでした。\n\nファイル: {path}\n詳細: {detail}";
+
     /// <summary>M29: 開けなかった画像（1 行目に件数、続けてファイル名と理由を 1 行ずつ）</summary>
     public static string M29_OpenFailed(IReadOnlyList<(string FileName, string Reason)> failures)
     {

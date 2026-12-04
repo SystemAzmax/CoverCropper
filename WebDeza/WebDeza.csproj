@@ -34,4 +34,10 @@
     <None Remove="doc\**" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 「ライセンス情報」で開く、使用しているソフトウェアのライセンス表示（設計書 F-15）。
+         パッケージを更新したときの作り直し方は doc\BuildGuide.md を参照 -->
+    <Content Include="ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

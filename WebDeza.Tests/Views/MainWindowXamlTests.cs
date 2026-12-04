@@ -94,7 +94,7 @@ public class MainWindowXamlTests
     public void HelpMenu_IsLastAndListsAppInfoInKitOrder()
     {
         // 実装計画書 20-1（Q19）: メニューバーの最後に［ヘルプ］。StoreReleaseKit の「アプリの情報」の順に並べる。
-        // ［ライセンス情報］［使い方］は 20-2・20-3 で作るまで無効の項目
+        // ［使い方］は 20-3 で作るまで無効の項目
         var menu = ByName(Load(), "MainMenu");
         var help = menu.Elements(Presentation + "MenuItem").Last();
 
@@ -103,7 +103,8 @@ public class MainWindowXamlTests
         var items = help.Elements(Presentation + "MenuItem").ToList();
         Assert.Equal(new[] { "このアプリについて(_A)", "ライセンス情報(_L)", "使い方(_U)" }, items.Select(i => (string?)i.Attribute("Header")));
         Assert.Equal("{Binding ShowAboutCommand}", (string?)items[0].Attribute("Command"));
-        Assert.All(items.Skip(1), i => Assert.Equal("False", (string?)i.Attribute("IsEnabled")));
+        Assert.Equal("{Binding OpenThirdPartyNoticesCommand}", (string?)items[1].Attribute("Command"));
+        Assert.Equal("False", (string?)items[2].Attribute("IsEnabled"));
     }
 
     private static XElement ByName(XContainer root, string name) =>

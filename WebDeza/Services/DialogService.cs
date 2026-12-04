@@ -36,6 +36,12 @@ public interface IDialogService
     /// <summary>フォルダをエクスプローラーで開く（フォルダがあること）</summary>
     void OpenFolder(string folder);
 
+    /// <summary>
+    /// ファイルを既定のアプリで、URL を既定のブラウザーで開く（［ヘルプ］の「ライセンス情報」「使い方」。設計書 F-15）。
+    /// 開けなければ例外（呼ぶ側でメッセージを出し、ログに書く）
+    /// </summary>
+    void OpenWithDefaultApp(string target);
+
     /// <summary>「開く」のダイアログ（複数選択可）。選んだファイルのパス、やめたときは null</summary>
     /// <param name="initialDirectory">最初に開くフォルダ（無ければ既定）</param>
     /// <param name="filter">種類の一覧（OpenFileDialog.Filter の書き方）</param>
@@ -92,6 +98,12 @@ public sealed class DialogService : IDialogService
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+    }
+
+    public void OpenWithDefaultApp(string target)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(target);
+        Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
     }
 
     public IReadOnlyList<string>? ShowOpenImageDialog(string? initialDirectory, string filter)

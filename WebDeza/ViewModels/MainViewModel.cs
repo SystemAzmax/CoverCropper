@@ -1085,6 +1085,25 @@ public sealed partial class MainViewModel : ObservableObject
     private void ShowAbout()
         => _dialogs.ShowMessage(AppInfoProvider.CreateAboutMessage(), $"{AppInfoProvider.GetProductName()} について");
 
+    /// <summary>
+    /// メニュー［ヘルプ］→［ライセンス情報］: アプリと同じフォルダの ThirdPartyNotices.txt を既定のアプリ（メモ帳など）で開く。
+    /// 開けなければ M30（タイトル「ライセンス情報」）を出し、ログに書く（StoreReleaseKit の 3.3）
+    /// </summary>
+    [RelayCommand]
+    private void OpenThirdPartyNotices()
+    {
+        var path = AppInfoProvider.ThirdPartyNoticesPath;
+        try
+        {
+            _dialogs.OpenWithDefaultApp(path);
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Open third-party notices: {path}", ex);
+            _dialogs.ShowMessage(Messages.M30_LicenseOpenFailed(path, ex.Message), "ライセンス情報");
+        }
+    }
+
     // ---------------------------------------------------------------- 設定
 
     /// <summary>設定を保存する。失敗してもアプリは止めず、ログに書く</summary>

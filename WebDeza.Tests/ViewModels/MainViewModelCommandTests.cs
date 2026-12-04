@@ -992,4 +992,27 @@ public sealed class MainViewModelCommandTests : IDisposable
         Assert.Equal("webDeza\nバージョン 1.0.0（exe 版）\n\n© 2026 SystemAzmax", message);
         Assert.Empty(_dialogs.Errors);
     }
+
+    [Fact]
+    public void OpenThirdPartyNotices_OpensFileBesideApp()
+    {
+        _vm.OpenThirdPartyNoticesCommand.Execute(null);
+
+        Assert.Equal(new[] { AppInfoProvider.ThirdPartyNoticesPath }, _dialogs.OpenedWithDefaultApp);
+        Assert.Empty(_dialogs.TitledMessages);
+    }
+
+    [Fact]
+    public void OpenThirdPartyNotices_Failed_ShowsM30AndWritesLog()
+    {
+        // 開けなかったときは、タイトル「ライセンス情報」で、ファイルのパスと理由を出す（StoreReleaseKit の文）
+        _dialogs.OpenWithDefaultAppFailure = new System.ComponentModel.Win32Exception("指定されたファイルが見つかりません。");
+
+        _vm.OpenThirdPartyNoticesCommand.Execute(null);
+
+        var (message, title) = Assert.Single(_dialogs.TitledMessages);
+        Assert.Equal("ライセンス情報", title);
+        Assert.Equal($"ライセンス情報のファイルを開けませんでした。\n\nファイル: {AppInfoProvider.ThirdPartyNoticesPath}\n詳細: 指定されたファイルが見つかりません。", message);
+        Assert.Contains("Open third-party notices", File.ReadAllText(_temp.Combine("logs", "app.log")));
+    }
 }

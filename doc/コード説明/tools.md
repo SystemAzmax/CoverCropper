@@ -1,13 +1,14 @@
 # tools（開発用ツール）のコード説明
 
-ソリューション（`CoverCropper.slnx`）には入っていない、手で実行する開発用のコンソールアプリ 2 つ。CI は IconGenerator だけをビルドする（実行はしない）。
+ソリューション（`CoverCropper.slnx`）には入っていない、手で実行する開発用のコンソールアプリ 2 つと、シェルスクリプト 1 つ。CI は IconGenerator だけをビルドする（実行はしない）。
 
 | ツール | 内容 | 実行（リポジトリ直下で） |
 |---|---|---|
 | `tools/IconGenerator` | CoverCropper のアイコン（`CoverCropper/Assets/AppIcon.ico`）を描いて作る | `dotnet run --project tools/IconGenerator -- CoverCropper/Assets` |
 | `tools/BaselineGenerator` | CoverCropper の回帰テストの基準ファイル（`CoverCropper.Tests/Baseline`）を作る | `dotnet run --project tools/BaselineGenerator -c Release -- CoverCropper.Tests/Baseline` |
+| `tools/notices/build-notices.sh` | webDeza のライセンス表示（`WebDeza/ThirdPartyNotices.txt`）を作る | Git Bash で `bash tools/notices/build-notices.sh` |
 
-どちらも `Program.cs` 1 つだけで、`static int Main(string[] args)` から始まる（トップレベルステートメントではない）。
+2 つのアプリは、どちらも `Program.cs` 1 つだけで、`static int Main(string[] args)` から始まる（トップレベルステートメントではない）。
 
 ## 1. IconGenerator
 
@@ -25,3 +26,9 @@
 - 出力先に既に基準ファイルがあるときは `--force` が無いと止まる。**載せ替えた後の今は、実行しない**（`CoverCropper.Tests/Baseline/README.md`）。
 
 「変更の前に今の出力を保存しておき、変更の後に一致を確かめる」という回帰テストの作り方の参考になる。
+
+## 3. notices（build-notices.sh）
+
+- StoreReleaseKit のひな形（`templates/tools/notices/build-notices.sh`）から、webDeza の配布物に入るもの（CommunityToolkit.Mvvm の `License.md` と、付録の `ThirdPartyNotices.txt`）の節だけを残したもの。パッケージのファイルは `%USERPROFILE%\.nuget\packages` から読むので、先に一度ビルドしておく。
+- 先頭に BOM を付け、最後に `sed` で改行を CRLF にして書く（メモ帳で開くため）。スクリプト自身は LF でないと bash で動かないので、`.gitattributes` で `*.sh` を `eol=lf` にしている。
+- パッケージを足したり更新したりしたら、一覧・見出し・パッケージのフォルダのバージョンを書き換えて実行し直す（`WebDeza/doc/BuildGuide.md`）。`WebDeza.Tests` の `ThirdPartyNoticesTests` が、csproj の `PackageReference` とファイルの中身を見比べる。

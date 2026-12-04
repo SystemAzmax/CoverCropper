@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Reflection;
 using WebDeza.Services;
 
@@ -58,6 +59,22 @@ public class AppInfoProviderTests
         {
             CultureInfo.CurrentUICulture = originalCulture;
         }
+    }
+
+    /// <summary>
+    /// ライセンス表示のファイルが、アプリと同じフォルダーに出力されていることを検証します。
+    /// </summary>
+    [Fact]
+    public void ThirdPartyNoticesPath_ビルド出力_ライセンス表示のファイルがある()
+    {
+        // Act
+        var path = AppInfoProvider.ThirdPartyNoticesPath;
+
+        // Assert
+        Assert.True(File.Exists(path), $"ファイルがありません: {path}");
+        Assert.Contains(
+            "webDeza サードパーティ ソフトウェアのライセンス情報",
+            File.ReadAllText(path));
     }
 
     /// <summary>

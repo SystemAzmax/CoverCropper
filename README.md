@@ -120,6 +120,8 @@ dotnet publish WebDeza.Mcp/WebDeza.Mcp.csproj -c Release -r win-x64 --self-conta
 
 GitHub Actions の CI（`.github/workflows/ci.yml`）は、main へのプッシュとプルリクエストで、ビルド・テスト・配布用ビルドを行い、成果物 `webDeza-win-x64`・`CoverCropper-win-x64`・`webDeza-mcp-win-x64`・`test-results` を残します。
 
+webDeza のバージョンの上げ方と、ライセンス表示（`WebDeza/ThirdPartyNotices.txt`）の更新のしかたは、[webDeza のビルド方法](WebDeza/doc/BuildGuide.md) を参照してください。
+
 ### UI テスト
 
 `WebDeza.UiTests` は、ビルドした 2 つのアプリの exe を起動し、マウスとキーボードを実際に動かして画面を操作するテストです（FlaUI）。PC を使っている間は実行できないので、環境変数 `WEBDEZA_UITEST=1` があるときだけ実行し、無いとき（普段の `dotnet test` と CI）はスキップされます。
@@ -140,7 +142,7 @@ dotnet test WebDeza.UiTests -c Release --no-build --filter No=T04   # 観点を 
 | パス | 内容 |
 |---|---|
 | `WebDeza/` | webDeza 本体（WPF / MVVM） |
-| `WebDeza/doc/` | webDeza の設計書・実装計画書・手動テスト手順 |
+| `WebDeza/doc/` | webDeza の設計書・実装計画書・手動テスト手順・ビルド方法 |
 | `WebDeza.Tests/` | webDeza と WebDeza.Core の単体テスト（xUnit） |
 | `WebDeza.UiTests/` | webDeza と CoverCropper の UI テスト（xUnit / FlaUI。exe を起動して画面を操作する） |
 | `WebDeza.Imaging/` | 画像処理エンジン（画像データ・編集処理・フィルター・形式の仕組み・保存。WPF に依存しない） |
@@ -154,6 +156,7 @@ dotnet test WebDeza.UiTests -c Release --no-build --filter No=T04   # 観点を 
 | `CoverCropper/doc/` | CoverCropper の設計書 |
 | `CoverCropper.Tests/` | CoverCropper の単体テスト（xUnit） |
 | `tools/IconGenerator/` | アプリアイコンの生成ツール |
+| `tools/notices/` | webDeza のライセンス表示（`WebDeza/ThirdPartyNotices.txt`）を作るスクリプト |
 | `tools/BaselineGenerator/` | CoverCropper の画像処理を共通エンジンへ置き換える前の基準ファイル（`CoverCropper.Tests/Baseline`）を作るツール |
 | `.github/workflows/` | GitHub Actions の CI |
 

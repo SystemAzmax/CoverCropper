@@ -24,7 +24,7 @@ CoverCropper ソリューション（`CoverCropper.slnx`）のコードを、プ
 | [CoverCropper.Tests.md](CoverCropper.Tests.md) | CoverCropper.Tests | テスト | CoverCropper の単体テストと回帰テスト |
 | [WebDeza.Mcp.Tests.md](WebDeza.Mcp.Tests.md) | WebDeza.Mcp.Tests | テスト | MCP サーバーのテスト |
 | [WebDeza.UiTests.md](WebDeza.UiTests.md) | WebDeza.UiTests | テスト | 2 つのアプリの UI テスト（FlaUI。普段はスキップ） |
-| [tools.md](tools.md) | tools/IconGenerator・tools/BaselineGenerator | コンソール | アイコンと回帰テストの基準ファイルを作る開発用ツール（ソリューション外） |
+| [tools.md](tools.md) | tools/IconGenerator・tools/BaselineGenerator・tools/notices | コンソール・Git Bash | アイコン・回帰テストの基準ファイル・webDeza のライセンス表示を作る開発用ツール（ソリューション外） |
 
 ## 参照の関係
 

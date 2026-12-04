@@ -137,6 +137,18 @@ internal sealed class FakeDialogs : IDialogService
 
     public void OpenFolder(string folder) => OpenedFolders.Add(folder);
 
+    /// <summary>既定のアプリで開いたファイルや URL（順に）</summary>
+    public List<string> OpenedWithDefaultApp { get; } = new();
+
+    /// <summary>既定のアプリで開くときに投げる例外（null なら開ける）</summary>
+    public Exception? OpenWithDefaultAppFailure { get; set; }
+
+    public void OpenWithDefaultApp(string target)
+    {
+        if (OpenWithDefaultAppFailure is { } failure) throw failure;
+        OpenedWithDefaultApp.Add(target);
+    }
+
     /// <summary>出した保存のダイアログ（中で保存するときは、テストが SaveCommand を実行する）</summary>
     public List<ExportDialogViewModel> ExportDialogs { get; } = new();
 
