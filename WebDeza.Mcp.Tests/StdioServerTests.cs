@@ -48,5 +48,29 @@ public class StdioServerTests
         var ids = json.RootElement.EnumerateArray().Select(e => e.GetProperty("id").GetString()).ToArray();
         Assert.Equal("jpeg", ids[0]);
         Assert.Contains("png", ids);
+
+        // 画像のツールも並び、ツールのエラーは日本語の文で返る（SDK の決まった英語の文にならない）
+        Assert.Contains(tools, t => t.Name == "open_image");
+        Assert.Contains(tools, t => t.Name == "view_image");
+        var error = await client.CallToolAsync("open_image",
+            new Dictionary<string, object?> { ["path"] = "photo.png" }, cancellationToken: cts.Token);
+        Assert.True(error.IsError);
+        Assert.Contains("絶対パス", Assert.IsType<TextContentBlock>(Assert.Single(error.Content)).Text);
+
+        // view_image の PNG が、MCP の画像として届く
+        using var folder = new TestImageFolder();
+        string path = folder.Write(new ImagingCatalog(), "photo.png", TestImageFolder.Pattern(300, 200));
+        var opened = await client.CallToolAsync("open_image",
+            new Dictionary<string, object?> { ["path"] = path }, cancellationToken: cts.Token);
+        Assert.NotEqual(true, opened.IsError);
+        var view = await client.CallToolAsync("view_image",
+            new Dictionary<string, object?> { ["imageId"] = "img1", ["maxSize"] = 100 }, cancellationToken: cts.Token);
+        Assert.NotEqual(true, view.IsError);
+        var image = Assert.IsType<ImageContentBlock>(view.Content[0]);
+        Assert.Equal("image/png", image.MimeType);
+        Assert.Equal(new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G' }, image.DecodedData.ToArray()[..4]);
+        using var viewJson = JsonDocument.Parse(Assert.IsType<TextContentBlock>(view.Content[1]).Text);
+        Assert.Equal(100, viewJson.RootElement.GetProperty("width").GetInt32());
+        Assert.Equal(67, viewJson.RootElement.GetProperty("height").GetInt32());
     }
 }

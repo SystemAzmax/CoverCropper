@@ -13,9 +13,11 @@ builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogL
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
 builder.Services.AddSingleton(_ => new ImagingCatalog());
+builder.Services.AddSingleton(services => new ImageStore(services.GetRequiredService<ImagingCatalog>().Formats));
 builder.Services
     .AddMcpServer(options => options.ServerInfo = new() { Name = McpServerInfo.Name, Version = McpServerInfo.Version })
     .WithStdioServerTransport()
-    .WithTools<CatalogTools>(McpJson.Options);
+    .WithTools<CatalogTools>(McpJson.Options)
+    .WithTools<ImageTools>(McpJson.Options);
 
 await builder.Build().RunAsync();
