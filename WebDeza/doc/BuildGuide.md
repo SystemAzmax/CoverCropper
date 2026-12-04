@@ -45,3 +45,17 @@ webDeza の配布物は .NET のランタイムを含まない形（`--self-cont
   `webDeza*.dll`・`WebDeza.*.dll` のほかの DLL は、どれもこのファイルに節が要ります。
 - テストの `ThirdPartyNoticesTests` は、`WebDeza.csproj` の `PackageReference` のパッケージとバージョンが、
   このファイルに載っているかを確かめます。パッケージを更新してファイルを作り直し忘れると、テストが失敗します。
+
+## アイコンの作り直し
+
+exe とウィンドウのアイコン（`WebDeza\Assets\AppIcon.ico`）は、`tools\IconGenerator` で描いて作っています。
+絵を変えるときは、`tools\IconGenerator\Program.cs` の `DrawWebDeza` を直してから、リポジトリのフォルダーで次を実行します。
+
+```powershell
+dotnet run --project tools/IconGenerator -- WebDeza/Assets $env:TEMP\webDezaIcon_preview.png --app webdeza
+```
+
+- `WebDeza\Assets\AppIcon.ico`（16〜256 px の 10 サイズ）と `AppIcon_256.png` が上書きされます。
+- 2 つ目の引数は、確認用のプレビュー（明るい背景と暗い背景に全サイズを並べ、小さいサイズは 4 倍に拡大したもの）の出力先です。
+- `--app` を省くと CoverCropper のアイコンになります。
+- webDeza には、まだストア版がありません。ストア版を作るときは、パッケージ画像の作り方もこの節に足します。

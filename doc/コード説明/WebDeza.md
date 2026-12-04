@@ -17,6 +17,7 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 | パス | 内容 |
 |---|---|
 | `App.xaml(.cs)` | 起動。例外ハンドラー、登録、ViewModel とウィンドウの組み立て。`App.xaml` に色・スタイルのリソースをまとめてある |
+| `Assets/AppIcon.ico` | アイコン（`tools/IconGenerator` の `--app webdeza` で作る。`doc/BuildGuide.md`） |
 | `AppInfo.cs` | 製品名 `"webDeza"`（データフォルダ名などの識別子に使う。画面に出すアプリ名は `Services/AppInfoProvider`） |
 | `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M30） |
 | `ThirdPartyNotices.txt` | ［ヘルプ］→［ライセンス情報］で開くライセンス表示。手で直さず、`tools/notices/build-notices.sh` で作る（`doc/BuildGuide.md`） |

@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- アプリアイコン (CoverCropper/Assets/AppIcon.ico) の生成ツール。
-       実行方法はリポジトリ直下で: dotnet run (project: tools/IconGenerator, 引数: CoverCropper/Assets) -->
+  <!-- アプリアイコン（CoverCropper/Assets/AppIcon.ico・WebDeza/Assets/AppIcon.ico）の生成ツール。
+       実行方法はリポジトリ直下で: dotnet run (project: tools/IconGenerator, 引数: 出力先のフォルダ と、app の指定)。
+       CoverCropper は 引数 CoverCropper/Assets、webDeza は 引数 WebDeza/Assets と app に webdeza（doc/コード説明/tools.md） -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>

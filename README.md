@@ -157,7 +157,7 @@ dotnet test WebDeza.UiTests -c Release --no-build --filter No=T04   # 観点を 
 | `CoverCropper/` | CoverCropper 本体（WPF / MVVM） |
 | `CoverCropper/doc/` | CoverCropper の設計書 |
 | `CoverCropper.Tests/` | CoverCropper の単体テスト（xUnit） |
-| `tools/IconGenerator/` | アプリアイコンの生成ツール |
+| `tools/IconGenerator/` | アプリアイコン（CoverCropper・webDeza）の生成ツール |
 | `tools/notices/` | webDeza のライセンス表示（`WebDeza/ThirdPartyNotices.txt`）を作るスクリプト |
 | `tools/BaselineGenerator/` | CoverCropper の画像処理を共通エンジンへ置き換える前の基準ファイル（`CoverCropper.Tests/Baseline`）を作るツール |
 | `.github/workflows/` | GitHub Actions の CI |

@@ -106,6 +106,18 @@ public class MainWindowXamlTests
         Assert.Equal("{Binding OpenUserGuideCommand}", (string?)items[2].Attribute("Command"));
     }
 
+    [Fact]
+    public void AppIcon_IsUsedByExeAndMainWindow()
+    {
+        // アイコンは tools/IconGenerator の --app webdeza で作る。exe（ApplicationIcon）とメインウィンドウ（Icon）の両方につなぐ
+        Assert.True(File.Exists(FindRepoFile("WebDeza", "Assets", "AppIcon.ico")));
+        Assert.Equal("/Assets/AppIcon.ico", (string?)Load().Root!.Attribute("Icon"));
+
+        var csproj = XDocument.Load(FindRepoFile("WebDeza", "WebDeza.csproj"));
+        Assert.Equal(@"Assets\AppIcon.ico", (string?)csproj.Descendants("ApplicationIcon").Single());
+        Assert.Single(csproj.Descendants("Resource"), e => (string?)e.Attribute("Include") == @"Assets\AppIcon.ico");
+    }
+
     private static XElement ByName(XContainer root, string name) =>
         root.Descendants().Single(e => (string?)e.Attribute(Xaml + "Name") == name);
 
