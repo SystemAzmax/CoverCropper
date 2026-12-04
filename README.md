@@ -39,6 +39,8 @@ Windows 用の画像ツールを 2 つと、webDeza の MCP サーバーを収�
 
 減色（GIF・PNG8 など 256 色以下への変換）は行いません。
 
+画面の説明や困ったときの対処は、[使い方ガイド](https://github.com/SystemAzmax/webDeza/blob/main/docs/UserGuide_ja.md) にまとめています（利用者向けのガイドとお問い合わせの窓口は、公開リポジトリ [SystemAzmax/webDeza](https://github.com/SystemAzmax/webDeza) に置いています）。
+
 形式・フィルター・道具は、登録を 1 行足すだけで、画面のコードを変えずに増やせます（設計書 1.3）。形式とフィルターは `WebDeza.Modules/ImagingModules.cs`（webDeza と MCP サーバーで共用。足したものは MCP サーバーでも使える）、道具は `WebDeza/Composition/AppModules.cs` に登録します。
 
 ## webDeza MCP サーバー

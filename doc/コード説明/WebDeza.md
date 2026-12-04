@@ -200,7 +200,7 @@ ExportDialogViewModel
 | `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25） |
 | `ParameterValuesJsonConverter` | `ParameterValues` ⇔ `{ "quality": 85 }` の JSON。小数部の無い数値は long、ある数値は double |
 | `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズのダイアログ・既定のアプリで開く（`OpenWithDefaultApp`）。テストでは偽物に差し替える |
-| `AppAboutInfo`・`AppDisplayName`・`AppInfoProvider` | メニュー［ヘルプ］の「アプリの情報」（設計書 F-15）。StoreReleaseKit のひな形をコピーしたもので、キットと見比べやすいように、名前の付け方（`USER_GUIDE_BASE_URL` など）・コメント・テストのメソッド名（日本語）はひな形のまま。`AppInfoProvider.GetProductName()` が、ウィンドウとメッセージのタイトルに出すアプリ名（表示言語に合わせる）。バージョンは csproj の `<Version>`、著作権表記は `<Copyright>` から取る |
+| `AppAboutInfo`・`AppDisplayName`・`AppInfoProvider` | メニュー［ヘルプ］の「アプリの情報」（設計書 F-15）。StoreReleaseKit のひな形をコピーしたもので、キットと見比べやすいように、名前の付け方（`USER_GUIDE_BASE_URL` など）・コメント・テストのメソッド名（日本語）はひな形のまま。`AppInfoProvider.GetProductName()` が、ウィンドウとメッセージのタイトルに出すアプリ名（表示言語に合わせる）。バージョンは csproj の `<Version>`、著作権表記は `<Copyright>` から取る。使い方ガイドの URL（`USER_GUIDE_BASE_URL`）は、このリポジトリではなく公開リポジトリ `SystemAzmax/webDeza` の `docs`（このリポジトリは完成後にプライベートにするため） |
 
 ## 6. View
 

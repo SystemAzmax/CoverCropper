@@ -36,6 +36,10 @@ public static class Messages
     public static string M30_LicenseOpenFailed(string path, string detail)
         => $"ライセンス情報のファイルを開けませんでした。\n\nファイル: {path}\n詳細: {detail}";
 
+    /// <summary>M31: ［ヘルプ］→［使い方］で、使い方ガイドを開けなかったとき（タイトル「使い方」。StoreReleaseKit の文）</summary>
+    public static string M31_UserGuideOpenFailed(string url, string detail)
+        => $"使い方ガイドを開けませんでした。\n\nURL: {url}\n詳細: {detail}";
+
     /// <summary>M29: 開けなかった画像（1 行目に件数、続けてファイル名と理由を 1 行ずつ）</summary>
     public static string M29_OpenFailed(IReadOnlyList<(string FileName, string Reason)> failures)
     {

@@ -1104,6 +1104,25 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// メニュー［ヘルプ］→［使い方］: 表示言語の使い方ガイド（日本語なら UserGuide_ja.md、それ以外は UserGuide.md）を既定のブラウザーで開く。
+    /// 開けなければ M31（タイトル「使い方」）を出し、ログに書く（StoreReleaseKit の 3.3）
+    /// </summary>
+    [RelayCommand]
+    private void OpenUserGuide()
+    {
+        var url = AppInfoProvider.UserGuideUrl;
+        try
+        {
+            _dialogs.OpenWithDefaultApp(url);
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Open user guide: {url}", ex);
+            _dialogs.ShowMessage(Messages.M31_UserGuideOpenFailed(url, ex.Message), "使い方");
+        }
+    }
+
     // ---------------------------------------------------------------- 設定
 
     /// <summary>設定を保存する。失敗してもアプリは止めず、ログに書く</summary>

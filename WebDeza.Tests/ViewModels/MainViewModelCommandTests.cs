@@ -1015,4 +1015,36 @@ public sealed class MainViewModelCommandTests : IDisposable
         Assert.Equal($"ライセンス情報のファイルを開けませんでした。\n\nファイル: {AppInfoProvider.ThirdPartyNoticesPath}\n詳細: 指定されたファイルが見つかりません。", message);
         Assert.Contains("Open third-party notices", File.ReadAllText(_temp.Combine("logs", "app.log")));
     }
+
+    [Fact]
+    public void OpenUserGuide_OpensGuideOfDisplayLanguage()
+    {
+        // 表示言語が日本語なら日本語版（AppAboutInfoTests で言語ごとに確かめている）。ガイドは公開リポジトリ SystemAzmax/webDeza に置く
+        var original = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("ja-JP");
+        try
+        {
+            _vm.OpenUserGuideCommand.Execute(null);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = original;
+        }
+
+        Assert.Equal(new[] { "https://github.com/SystemAzmax/webDeza/blob/main/docs/UserGuide_ja.md" }, _dialogs.OpenedWithDefaultApp);
+        Assert.Empty(_dialogs.TitledMessages);
+    }
+
+    [Fact]
+    public void OpenUserGuide_Failed_ShowsM31AndWritesLog()
+    {
+        _dialogs.OpenWithDefaultAppFailure = new System.ComponentModel.Win32Exception("既定のブラウザーがありません。");
+
+        _vm.OpenUserGuideCommand.Execute(null);
+
+        var (message, title) = Assert.Single(_dialogs.TitledMessages);
+        Assert.Equal("使い方", title);
+        Assert.Equal($"使い方ガイドを開けませんでした。\n\nURL: {AppInfoProvider.UserGuideUrl}\n詳細: 既定のブラウザーがありません。", message);
+        Assert.Contains("Open user guide", File.ReadAllText(_temp.Combine("logs", "app.log")));
+    }
 }

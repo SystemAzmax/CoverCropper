@@ -134,12 +134,11 @@
                 <MenuItem Header="並べて表示(_T)" Command="{Binding TileWindowsCommand}" />
                 <Separator x:Name="WindowListSeparator" />
             </MenuItem>
-            <!-- アプリの情報（設計書 F-15。StoreReleaseKit の「アプリの情報」の 3 つを、この順に並べる）。
-                 ［使い方］は、作るまでは無効の項目（実装計画書 20-3） -->
+            <!-- アプリの情報（設計書 F-15。StoreReleaseKit の「アプリの情報」の 3 つを、この順に並べる） -->
             <MenuItem x:Name="HelpMenu" Header="ヘルプ(_H)">
                 <MenuItem Header="このアプリについて(_A)" Command="{Binding ShowAboutCommand}" />
                 <MenuItem Header="ライセンス情報(_L)" Command="{Binding OpenThirdPartyNoticesCommand}" />
-                <MenuItem Header="使い方(_U)" IsEnabled="False" />                                   <!-- 20-3 -->
+                <MenuItem Header="使い方(_U)" Command="{Binding OpenUserGuideCommand}" />
             </MenuItem>
         </Menu>
 

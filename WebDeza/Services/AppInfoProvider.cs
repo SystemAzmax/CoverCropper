@@ -14,8 +14,12 @@ namespace WebDeza.Services
         /// <summary>使用しているソフトウェアのライセンス表示のファイル名。</summary>
         private const string THIRD_PARTY_NOTICES_FILE_NAME = "ThirdPartyNotices.txt";
 
-        /// <summary>使い方ガイド（WebDeza/doc/UserGuide.md、WebDeza/doc/UserGuide_ja.md）のあるフォルダーの URL。</summary>
-        private const string USER_GUIDE_BASE_URL = "https://github.com/SystemAzmax/CoverCropper/blob/main/WebDeza/doc";
+        /// <summary>使い方ガイド（docs/UserGuide.md、docs/UserGuide_ja.md）のあるフォルダーの URL。</summary>
+        /// <remarks>
+        /// ガイドは、ソースコードのリポジトリ（CoverCropper。完成後にプライベートにする）ではなく、
+        /// ガイド用の公開リポジトリ SystemAzmax/webDeza に置く（設計書 F-15）。
+        /// </remarks>
+        private const string USER_GUIDE_BASE_URL = "https://github.com/SystemAzmax/webDeza/blob/main/docs";
 
         /// <summary>GetCurrentPackageFullName が成功したときの戻り値。</summary>
         private const int ERROR_SUCCESS = 0;
