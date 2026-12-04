@@ -1,0 +1,256 @@
+# WebDeza（webDeza 本体）のコード説明
+
+Web 用の画像を編集する WPF アプリ。複数の画像を子ウィンドウで並べ、選択範囲・切り抜き・回転・フィルターで編集し、ファイルサイズと画質を確かめながら保存する。画像処理はすべて共通エンジン（WebDeza.Imaging）で行い、このプロジェクトは画面・状態・操作の流れを受け持つ。
+
+| 項目 | 内容 |
+|---|---|
+| 種類 | WPF アプリ（`WinExe`・`net10.0-windows`・x64）。プロジェクト名・名前空間は `WebDeza`、製品名・exe 名は `webDeza` |
+| 参照 | WebDeza.Imaging・WebDeza.Imaging.Wic・WebDeza.Core・WebDeza.Modules、NuGet: CommunityToolkit.Mvvm |
+| 見た目 | WPF 組み込みの Fluent テーマ（`App.xaml` の `ThemeMode="System"`。明暗は Windows の設定に合わせる） |
+| 設定・ログ | `%APPDATA%\webDeza\settings.json`・`logs\app.log` |
+| 関連する設計書 | `WebDeza/doc/webDeza_設計書.md`（特に 4 章の画面、5.6 の構成、5.7 の座標系、5.8 の処理の順序、5.10 の注意点） |
+
+設計書 5.6 にクラスの役割の表があるので、この文書は「コードを読む順番」と「処理の流れ」と「足し方」に重点を置く。
+
+## 1. フォルダとファイル
+
+| パス | 内容 |
+|---|---|
+| `App.xaml(.cs)` | 起動。例外ハンドラー、登録、ViewModel とウィンドウの組み立て。`App.xaml` に色・スタイルのリソースをまとめてある |
+| `AppInfo.cs` | 製品名 `"webDeza"`（データフォルダ名にも使う） |
+| `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M29） |
+| `Composition/AppModules.cs` | 登録の入口。形式・フィルターは `ImagingModules` に任せ、道具（選択・手のひら）をここで登録 |
+| `Models/AppSettings.cs` | 設定ファイルの形（`ExportSettingsData`・`SelectionAspectData`・`ColorText` も） |
+| `Services/` | 保存・一括保存・プレビュー計算・ファイル収集・設定・ダイアログ |
+| `ViewModels/` | 画面の状態とコマンド |
+| `Views/MainWindow.xaml(.cs)` | メインウィンドウ（メニュー・ツールバー・ワークスペース・編集パネル・ステータスバー） |
+| `Views/Workspace/` | 自前の MDI（子ウィンドウ）: `DocumentWorkspace`・`DocumentWindow`・`WindowLayout` |
+| `Views/Canvas/` | キャンバスと道具: `EditorCanvas`・`ViewTransform`・`ICanvasTool` など・`SelectTool`・`HandTool`・`ToolRegistry` |
+| `Views/Parameters/` | パラメーターの入力欄の自動生成（`ParameterTemplates.xaml`）、Windows の色の設定ダイアログ |
+| `Views/Dialogs/` | 保存のダイアログ（`ExportDialog`・`ExportPreviewCanvas`）、画像サイズのダイアログ |
+| `Views/`（直下） | `KeyRouting`（キーの振り分け）・`FilterMenuLayout`（メニューの並び）・`NumberInput`・`WindowPlacement` |
+
+## 2. 全体の構造
+
+```
+MainWindow ──DataContext──▶ MainViewModel
+ ├ メニュー・ツールバー ─────▶ 各 Command（アクティブな画像に取り次ぐ）
+ ├ 編集パネル ──────────────▶ SelectionPanel（SelectionPanelViewModel）
+ │                            FilterPanel（FilterPanelViewModel → ParameterViewModel[]）
+ ├ DocumentWorkspace ───────▶ Documents（ObservableCollection<DocumentViewModel>）
+ │   └ DocumentWindow × n ──▶ DocumentViewModel（画像 1 枚）
+ │       └ EditorCanvas ────▶ IEditorSession（= DocumentViewModel）＋ 今の道具（ICanvasTool）
+ └ ステータスバー ──────────▶ StatusText
+
+保存のダイアログ（ExportDialog）──▶ ExportDialogViewModel ──▶ ExportPreviewService / ExportService / BatchExporter
+```
+
+- **`MainViewModel`** はアプリ全体（開いている画像の一覧、アクティブな画像、メニューのコマンド、道具、選択範囲の比率、ステータスバー）。
+- **`DocumentViewModel`** は画像 1 枚（今の画像・履歴・選択範囲・表示用画像・子ウィンドウの位置）。キャンバスと道具の窓口 `IEditorSession` を実装する。
+- **ズームの状態は ViewModel に持たせない**（表示だけの関心事なので `EditorCanvas` が持つ）。ViewModel から View への依頼（ズーム・並べ方・終了）は、ViewModel のイベント（`ZoomRequested`・`ArrangeWindowsRequested`・`ExitRequested`）を `MainWindow` が受けて伝える。
+- DI コンテナーは使わず、`App.OnStartup` で手で組み立てる。
+
+## 3. 起動（App.xaml.cs）
+
+1. ログ（`AppLog`）を作り、未処理例外のハンドラーを 3 つ登録（CoverCropper と同じ形）
+2. `FormatRegistry`・`FilterRegistry`・`ToolRegistry` を作り、`AppModules.Register` で登録
+3. 設定は**形式の登録の後に**読む（形式 Id とオプションの検証に使うため）
+4. `new MainViewModel(formats, new SettingsService(formats), new DialogService(), log, tools, filters)`
+5. `new MainWindow(viewModel).Show()`、コマンドライン引数があれば `OpenPathsAsync`
+
+## 4. ViewModel
+
+### 4.1 CommunityToolkit.Mvvm の使い方
+
+webDeza はフィールドに `[ObservableProperty]` を付ける書き方（CoverCropper は partial プロパティの書き方。どちらも同じパッケージで使える）。
+
+```csharp
+[ObservableProperty]
+[NotifyPropertyChangedFor(nameof(HasImage), nameof(WindowTitle), nameof(StatusText))]
+[NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(CropCommand) /* … */)]
+private DocumentViewModel? _activeDocument;        // → ActiveDocument プロパティが生成される
+
+partial void OnActiveDocumentChanged(DocumentViewModel? oldValue, DocumentViewModel? newValue) { … }
+
+[RelayCommand(CanExecute = nameof(CanCrop))]
+private Task CropAsync() { … }                     // → CropCommand（非同期）が生成される
+```
+
+- `IsBusy`（読み込み中・どれかの画像が編集の確定中）が変わると、ほとんどのコマンドの有効・無効が変わる。`[NotifyCanExecuteChangedFor]` にまとめて並べてある。
+- `CanExecute` の条件はコマンドの中でももう一度確かめる（ショートカットから呼ばれたときのため）。
+
+### 4.2 MainViewModel の区画
+
+`MainViewModel.cs` は `// ---- 区画名` のコメントで区切ってある。主な区画:
+
+| 区画 | 主なメンバー |
+|---|---|
+| 開く | `OpenCommand`・`OpenPathsAsync(paths)`（D&D・引数もここ）・`LoadDocumentAsync` |
+| 切り替え・並べ方・ズーム | `NextDocumentCommand`・`CascadeWindowsCommand`・`ZoomInCommand` など（View へのイベントを出すだけ） |
+| 道具 | `ToolItems`・`CurrentTool`・`SelectToolByShortcut(key)` |
+| 選択範囲 | `SelectAllCommand`・`DeselectCommand` |
+| 元に戻す・やり直し | `UndoCommand`・`RedoCommand`・`UndoHeader`（「元に戻す: ぼかし」） |
+| 画像の編集 | `CropCommand`・`RotateRightCommand`・`FlipHorizontalCommand`・`ResizeImageCommand` |
+| フィルター | `SelectFilterCommand`（パラメーターあり → 編集パネルで選ぶ）・`ApplyFilterCommand`（パラメーターなし → すぐかける） |
+| 選択範囲の比率 | `AspectOptions`・`SelectedAspect`・`SwapAspectCommand` |
+| 保存 | `ExportCommand`・`ExportAllCommand`（保存のダイアログを開く） |
+| 閉じる・終了 | `CloseCommand`・`CloseAllCommand`・`ExitCommand`・`ConfirmExit()` |
+
+### 4.3 画像を開く流れ
+
+```
+OpenPathsAsync(paths)
+  ├ Task.Run: FileCollector.Collect … フォルダの展開・対応拡張子・重複・既に開いている・自然順・50 枚の上限
+  ├ 1 枚ずつ LoadDocumentAsync
+  │    Task.Run: FormatRegistry.Decode → DisplayImage.Create（長辺 4096 px に縮小した表示用画像）
+  │    → new DocumentViewModel(...)。失敗は例外の種類でメッセージを変える（M01・M21・M02）
+  ├ Documents.Add（DocumentWorkspace が子ウィンドウを作る）
+  └ 最後のものをアクティブに。結果をステータスバー（M09・M14・M15）かダイアログ（M29）に出す
+```
+
+### 4.4 編集の確定（いちばん大事な流れ）
+
+**画像を変える編集は、すべて `DocumentViewModel.ApplyEditAsync` を通る。**
+
+```csharp
+public Task ApplyEditAsync(string name,
+    Func<ImageBuffer, CancellationToken, ImageBuffer> edit,  // 今の画像 → 新しい画像（バックグラウンドで呼ぶ）
+    PixelRect? changedRegion,   // 一部だけ変わるときの範囲（履歴が範囲だけを持つ）
+    PixelRect? newSelection,    // 編集の後の選択範囲
+    bool resetView);            // 全体表示に戻すか（大きさが変わる編集）
+```
+
+1. `IsBusy = true`（`MainViewModel` がこれを見て、アプリ全体を確定中にする）
+2. `Task.Run` の中で `edit(image)` と `DisplayImage.Create(edited)`（表示用画像もバックグラウンドで作る）
+3. UI スレッドで `History.Push(name, next, changedRegion)`
+4. 選択範囲・`ResetViewRequest`・表示用画像を更新し、変更を通知
+5. 失敗（例外・メモリ不足）したら、画像も履歴も変えずにログに書き、M28 を出す（フィルターのバグでアプリを落とさない）
+
+呼び出し例（`MainViewModel`）:
+
+| 操作 | edit | changedRegion | newSelection | resetView |
+|---|---|---|---|---|
+| 切り抜き | `Crop.Apply(image, selection)` | null | null | true |
+| 回転 | `Orientation.Apply(image, orientation)` | null | null | true |
+| 反転 | `Orientation.Apply(...)` | null | 反転した位置 | false |
+| 画像サイズ | `Resize.Apply(image, w, h)` | null | null | true |
+| フィルター | `RegionFilter.Apply(image, selection, filter, values, ForExport)` | selection | selection | false |
+
+元に戻す・やり直し（`UndoAsync`・`RedoAsync`）も、表示用画像を作り直すので同じく確定中になる。表示用画像を作れなかったときは、履歴を逆に 1 段動かして元に戻す。
+
+### 4.5 表示用画像（DisplayImage）とプレビュー
+
+- 大きな画像をそのまま描くと重いので、キャンバスには長辺 4096 px 以下に縮小した**表示用画像**を描く（`DisplayImage`）。`ImageWidth`/`ImageHeight` はフル解像度の大きさで、キャンバスはその大きさとして描く。
+- フィルターのプレビューは、表示用画像にフィルターをかけたもの。選択範囲は `ToDisplayRect` で表示用画像の座標に換算し、`FilterContext(PixelScale)` で半径などを換算する（確定後と見た目をそろえる）。
+- `DocumentViewModel` は `BaseDisplay`（今の画像の表示用画像）と `Display`（プレビュー中はプレビュー）を持つ。`SetPreview(preview)` でプレビューを出し、`null` で戻す。**プレビューは画像も履歴も変えない。**
+
+### 4.6 FilterPanelViewModel（編集パネルの「フィルター」）
+
+- 一覧はパラメーターのあるフィルターだけ（無いものはメニューからすぐかける）。
+- フィルターを選ぶと `ParameterViewModel.CreateAll(filter.Parameters)` で入力欄を作り、値の変化（`ValueChanged`）でプレビューを頼む。
+- プレビューの計算（`RunPreviewsAsync`）は 1 つずつバックグラウンドで行い、計算中に値が変わったら、前の計算の開始から 50 ms 以上空けて最後の値でやり直す（スライダーの操作中は間引かれ、止まったら必ず最後の値になる）。
+- 古い結果を捨てる判定に `_previewEpoch`（世代番号）と `ReferenceEquals(document.BaseDisplay, baseDisplay)` を使う。**非同期の結果を反映する前に「まだ同じ状況か」を確かめる**、という書き方の参考になる。
+- ［適用］はフル解像度の画像に `RegionFilter.Apply` をかけて `ApplyEditAsync`。
+- レンガ模様のように既定値で画像が変わるフィルターは、適用した直後などに「休む」（`IsResting`）。二重にかかったように見えるのを防ぐため（設計書 F-06）。
+
+### 4.7 ParameterViewModel（入力欄の自動生成）
+
+- 抽象クラス `ParameterViewModel` と、種類ごとの派生 `NumericParameterViewModel`・`BooleanParameterViewModel`・`ChoiceParameterViewModel`・`ColorParameterViewModel`。`Create(descriptor)` が種類で派生を選ぶ。
+- 値はいつも `ParameterDescriptor.Coerce` した形で持つ。入力は範囲に丸め、読めなければ受け付けずに今の値を出し直す。
+- 画面は `Views/Parameters/ParameterTemplates.xaml` の、**派生の型ごとの `DataTemplate`（`DataType="{x:Type vm:...}"`）**で作られる。`App.xaml` でマージしてあるので、`ContentControl`/`ItemsControl` に ViewModel を置くだけで入力欄になる。
+- フィルターのパラメーターと、保存のダイアログの形式のオプションの両方で使う。
+
+### 4.8 ほかの ViewModel
+
+| クラス | 役割 |
+|---|---|
+| `SelectionPanelViewModel` | 選択範囲の X・Y・幅・高さの入力欄。Enter かフォーカスが外れたときに当てはめる |
+| `AspectOptionViewModel` | 比率の選択欄の項目（自由 / 元画像と同じ / 1:1・4:3・3:2・16:9 / カスタム） |
+| `ExportDialogViewModel` | 保存のダイアログ（814 行と大きい）。形式・オプション・品質の決め方と上限・背景色・出力先・保存サイズ・プレビュー・保存と一括保存 |
+| `ImageSizeDialogViewModel` | 画像サイズのダイアログ（縦横比を保つ） |
+| `ToolItemViewModel` | 道具のボタン 1 つ |
+| `WindowArrangement`・`ZoomAction` | View へのイベントで渡す列挙型 |
+
+## 5. 保存（Services）
+
+```
+ExportDialogViewModel
+  ├ 設定を変えるたびに（200 ms 間引き）ExportPreviewService.RequestAsync(image, settings)
+  │     Task.Run: ExportRenderer.Render → ExportEncoder.Encode → 同じ形式で Decode（圧縮後の見た目）
+  │     「保存する画像」は条件が同じなら作り直さない（品質を変えただけならエンコードだけやり直す）
+  │     新しい依頼が来たら前の計算を取り消す
+  │     → ExportPreviewResult（バイト列・圧縮前・圧縮後・元にした画像と設定）
+  ├ ［保存］ExportService.Export(image, sourcePath, folder, settings, ct, precomputed)
+  │     precomputed.Matches(image, settings) なら、そのバイト列をそのまま書く（表示したサイズ = ファイルのサイズ）
+  │     そうでなければその場でエンコード。OutputFileNamer → SafeFileWriter（元画像のパスは守る）
+  └ ［すべて保存］BatchExporter … 1 件ずつ同じ流れ。IProgress<BatchProgress> で進捗、1 件ごとに取り消しを確かめる
+```
+
+- `ExportPreviewResult.Matches` は「画像は参照で、設定は中身で」比べる（`ImageBuffer` が不変なので、参照が同じなら中身も同じ）。
+- 保存できたら `DocumentViewModel.MarkExported(stateId)` でタイトルの「*」を消す。
+- 出力先と設定は、保存できたときだけ設定ファイルに記録する（［キャンセル］では記録しない）。
+
+### そのほかのサービス
+
+| クラス | 内容 |
+|---|---|
+| `FileCollector` | 開くパスの整理（フォルダは直下だけ・自然順・重複除去・上限） |
+| `NaturalStringComparer` | エクスプローラーと同じ自然順（`img2` < `img10`） |
+| `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25） |
+| `ParameterValuesJsonConverter` | `ParameterValues` ⇔ `{ "quality": 85 }` の JSON。小数部の無い数値は long、ある数値は double |
+| `DialogService`（`IDialogService`） | エラー・確認・ファイルとフォルダの選択・保存と画像サイズのダイアログ。テストでは偽物に差し替える |
+
+## 6. View
+
+### 6.1 MainWindow
+
+- コードビハインドは「ViewModel で表せないこと」だけ: D&D、キーの振り分け、ViewModel のイベントを受けてワークスペース・キャンバスに伝える、メニュー［フィルター］と［ウィンドウ］の項目を作る、ウィンドウ位置の保存と復元。
+- **キーの振り分け（`KeyRouting`）**: `PreviewKeyDown` で、修飾キーなし（または Shift だけ）のキーを、まずアクティブな画像の道具に渡し（矢印で選択範囲を動かすなど）、使われなければ道具の切り替え（M / H）にする。入力欄・スライダー・コンボボックス・メニューにフォーカスがあるときは渡さない。Ctrl・Alt つきは XAML の `InputBindings` に任せる。
+- **メニュー［フィルター］（`FilterMenuLayout`）**: XAML に、利用者が決めた順に**無効の項目**を `Tag="フィルターの Id"` で並べておき、起動時に登録されたフィルターと Id が合う項目を本物の項目に置き換える。どこにも無いフィルターは先頭に登録順で入る。パラメーターのあるものは「…」付きで `SelectFilterCommand`、無いものは `ApplyFilterCommand` につなぐ。
+- **専用の入力欄**: フィルターの Id をキーにした `DataTemplate` をリソースに足すと、自動生成の入力欄の代わりにそれが使われる（`UpdateFilterInputsTemplate`）。
+
+### 6.2 ワークスペース（自前の MDI）
+
+WPF には MDI が無いので自作している。
+
+- `DocumentWorkspace`（`Panel` の派生）: `Documents` の 1 件ごとに `DocumentWindow` を作り、`DocumentViewModel.WindowBounds` の位置に置く。手前・奥、最大化（全体で 1 つの状態）、ワークスペースの大きさが変わったときの寄せ直し。
+- `DocumentWindow`（`UserControl`）: タイトルバーと `EditorCanvas`。ドラッグで移動・縁で大きさ変更。
+- `WindowLayout`（static・純粋関数）: 新しく開く位置、重ねて表示、並べて表示、内側へ寄せる、移動とリサイズの計算。**画面を使わずにテストできるよう、計算を純粋関数に切り出す**のがこのリポジトリの定番。
+
+### 6.3 キャンバスと道具
+
+| 型 | 役割 |
+|---|---|
+| `EditorCanvas`（`FrameworkElement`、`ICanvasHost`） | 市松模様・表示用画像・選択範囲の縁を `OnRender` で描く。ホイールのズーム、中ボタン・Space+ドラッグのパンはキャンバスが処理し、それ以外のマウスとキーは今の道具に渡す |
+| `ViewTransform`（record struct） | 表示倍率と位置。`Fit`・`ZoomAt`・`ClampPan`・`ImageToView`・`ViewToImage`。100% は「画像 1 px = 画面の 1 物理ピクセル」なので DPI を考える |
+| `IEditorSession` | 道具から見た画像（大きさ・選択範囲・規則・変更通知）。`DocumentViewModel` が実装 |
+| `ICanvasHost` | 道具から見たキャンバス（今の表示・DPI・描き直し・パン・キャプチャ） |
+| `ICanvasToolFactory` / `ICanvasTool` | 道具の種類（Id・名前・キー。全画像で共通）/ 道具の実体（キャンバスごと） |
+| `SelectTool` | 選択範囲を作る・動かす・ハンドルで大きさを変える・矢印で動かす。計算は `CropFrameCalculator` |
+| `HandTool` | 左ドラッグでパン（`host.BeginPan` を呼ぶだけ） |
+
+### 6.4 ダイアログ
+
+- `ExportDialog`: 左右に圧縮前・圧縮後を並べる `ExportPreviewCanvas`。左右のズームとパンは `PreviewViewport`（`ViewTransform` を共有）で連動させる。
+- `ImageSizeDialog`: 幅・高さ・縦横比を保つ。
+
+## 7. 足し方
+
+| 足すもの | すること |
+|---|---|
+| フィルター | `WebDeza.Imaging/Filters/` に実装 → `WebDeza.Modules/ImagingModules.cs` に登録 → メニューの位置を決めるなら `MainWindow.xaml` の［フィルター］の無効の項目（`Tag`）を合わせる。入力欄は自動。ショートカットは `MainWindow.xaml.cs` の `FilterShortcuts` |
+| フィルターの専用の入力欄 | フィルターの Id を `x:Key` にした `DataTemplate` をリソースに足す |
+| 形式 | `IImageFormat` を実装して `ImagingModules` に登録。「開く」の種類・D&D・保存の形式・オプションの入力欄は自動 |
+| 道具 | `ICanvasToolFactory` と `ICanvasTool` を実装し、`Composition/AppModules.cs` に `tools.Register(...)` を 1 行。ボタンとキーは自動 |
+| 画像を変えるメニューの操作 | `MainViewModel` に `[RelayCommand]` を足し、中で `ApplyEditAsync(document, 名前, (image, token) => ..., ...)` を呼ぶ。`IsBusy` の `[NotifyCanExecuteChangedFor]` にもコマンドを足す |
+| メッセージ | `Messages.cs` に定数か関数を足す（設計書 4.7 の番号を付ける） |
+| 設定の項目 | `Models/AppSettings.cs` にプロパティを足し、`SettingsService.Load` で検証する（古い設定との互換は不要という方針） |
+
+## 8. 注意点
+
+- **UI スレッドとバックグラウンドの分担**: 重い計算（デコード・フィルター・リサイズ・エンコード・表示用画像）は `Task.Run`、`ImageHistory` と ViewModel の状態は UI スレッドだけで触る。`BitmapSource` は `Freeze` 済みのものをバックグラウンドで作って渡す。
+- **非同期の結果の捨て方**: プレビュー・保存サイズの計算は、新しい依頼で前を取り消し、結果を反映する前に「同じ画像・同じ条件か」を確かめる。
+- **閉じた画像への参照を残さない**（設計書 5.10-11）。イベントの購読を外す（`OnDocumentsChanged`・`CloseAll`）。大きな画像はメモリを多く使うため。
+- **Ctrl+Z の扱い**: 入力欄にフォーカスがあるときは、入力欄の文字の元に戻すになる（WPF の標準の動き。設計書 4.4）。
+- **設定は書き換えてよい**（開発中）。exe を起動すると本物の `%APPDATA%\webDeza\settings.json` が変わる。
+- UI の変更は `WebDeza.UiTests`（FlaUI）にも影響する。UI テストはコントロールを `x:Name`（UI Automation の AutomationId になる）・表示名・コントロールの種類で探しているので、これらを変えたら UI テストも直す。
