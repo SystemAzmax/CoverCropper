@@ -97,5 +97,28 @@ public class StdioServerTests
         }, cancellationToken: cts.Token);
         Assert.True(badKey.IsError);
         Assert.Contains("strength", Assert.IsType<TextContentBlock>(Assert.Single(badKey.Content)).Text);
+
+        // estimate_size は読み取り専用、save_image は違う。同じ引数なら、計算したサイズと保存したファイルのサイズが一致する
+        Assert.True(tools.Single(t => t.Name == "estimate_size").ProtocolTool.Annotations?.ReadOnlyHint);
+        Assert.NotEqual(true, tools.Single(t => t.Name == "save_image").ProtocolTool.Annotations?.ReadOnlyHint);
+        var saveArguments = new Dictionary<string, object?>
+        {
+            ["imageId"] = "img1",
+            ["format"] = "jpeg",
+            ["options"] = new Dictionary<string, object?> { ["quality"] = 60 },
+        };
+        var estimate = await client.CallToolAsync("estimate_size", saveArguments, cancellationToken: cts.Token);
+        Assert.NotEqual(true, estimate.IsError);
+        using var estimateJson = JsonDocument.Parse(Assert.IsType<TextContentBlock>(Assert.Single(estimate.Content)).Text);
+
+        saveArguments["outputFolder"] = folder.Path;
+        var saved = await client.CallToolAsync("save_image", saveArguments, cancellationToken: cts.Token);
+        Assert.NotEqual(true, saved.IsError);
+        using var savedJson = JsonDocument.Parse(Assert.IsType<TextContentBlock>(Assert.Single(saved.Content)).Text);
+        string savedPath = savedJson.RootElement.GetProperty("path").GetString()!;
+        Assert.StartsWith(Path.Combine(folder.Path, "photo_"), savedPath);
+        Assert.Equal(estimateJson.RootElement.GetProperty("bytes").GetInt64(), new FileInfo(savedPath).Length);
+        Assert.Equal(60, savedJson.RootElement.GetProperty("options").GetProperty("quality").GetInt64());
+        Assert.False(savedJson.RootElement.GetProperty("image").GetProperty("hasUnsavedEdits").GetBoolean());
     }
 }

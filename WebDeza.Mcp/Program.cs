@@ -14,11 +14,13 @@ builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
 builder.Services.AddSingleton(_ => new ImagingCatalog());
 builder.Services.AddSingleton(services => new ImageStore(services.GetRequiredService<ImagingCatalog>().Formats));
+builder.Services.AddSingleton(TimeProvider.System); // save_image のファイル名の日時
 builder.Services
     .AddMcpServer(options => options.ServerInfo = new() { Name = McpServerInfo.Name, Version = McpServerInfo.Version })
     .WithStdioServerTransport()
     .WithTools<CatalogTools>(McpJson.Options)
     .WithTools<ImageTools>(McpJson.Options)
-    .WithTools<EditTools>(McpJson.Options);
+    .WithTools<EditTools>(McpJson.Options)
+    .WithTools<SaveTools>(McpJson.Options);
 
 await builder.Build().RunAsync();

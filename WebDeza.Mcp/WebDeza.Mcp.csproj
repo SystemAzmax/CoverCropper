@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\WebDeza.Core\WebDeza.Core.csproj" />
     <ProjectReference Include="..\WebDeza.Imaging\WebDeza.Imaging.csproj" />
     <ProjectReference Include="..\WebDeza.Modules\WebDeza.Modules.csproj" />
   </ItemGroup>
