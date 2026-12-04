@@ -96,6 +96,11 @@ internal sealed class FakeDialogs : IDialogService
     /// <summary>出した知らせ（情報）</summary>
     public List<string> Infos { get; } = new();
 
+    /// <summary>タイトルを指定して出したメッセージ（順に）</summary>
+    public List<(string Message, string Title)> TitledMessages { get; } = new();
+
+    public void ShowMessage(string message, string title) => TitledMessages.Add((message, title));
+
     /// <summary>出した注意（警告）</summary>
     public List<string> Warnings { get; } = new();
 

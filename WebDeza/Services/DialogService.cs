@@ -23,6 +23,9 @@ public interface IDialogService
     /// <summary>確認する（［はい］［いいえ］。既定のボタンは［いいえ］）。［はい］なら true</summary>
     bool Confirm(string message);
 
+    /// <summary>タイトルを指定して、アイコンの無いメッセージを出す（［OK］。「このアプリについて」など。設計書 F-15）</summary>
+    void ShowMessage(string message, string title);
+
     /// <summary>確認する（［OK］［キャンセル］）。［OK］なら true（M05 など、続けて何かを選ばせるとき）</summary>
     bool ConfirmOkCancel(string message);
 
@@ -73,6 +76,9 @@ public sealed class DialogService : IDialogService
     public bool ConfirmOkCancel(string message)
         => Show(message, MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK;
 
+    public void ShowMessage(string message, string title)
+        => Show(message, MessageBoxButton.OK, MessageBoxImage.None, title: title);
+
     public string? ShowFolderDialog(string? initialDirectory)
     {
         var dialog = new OpenFolderDialog { Title = "出力先フォルダを選択", Multiselect = false };
@@ -117,13 +123,15 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true;
     }
 
+    /// <summary>メッセージを出す。タイトルは、指定が無ければ表示言語に合ったアプリ名（StoreReleaseKit の 3.9）</summary>
     private static MessageBoxResult Show(string message, MessageBoxButton button, MessageBoxImage image,
-        MessageBoxResult defaultResult = MessageBoxResult.None)
+        MessageBoxResult defaultResult = MessageBoxResult.None, string? title = null)
     {
+        title ??= AppInfoProvider.GetProductName();
         var owner = Owner;
         return owner is { IsLoaded: true }
-            ? MessageBox.Show(owner, message, AppInfo.ProductName, button, image, defaultResult)
-            : MessageBox.Show(message, AppInfo.ProductName, button, image, defaultResult);
+            ? MessageBox.Show(owner, message, title, button, image, defaultResult)
+            : MessageBox.Show(message, title, button, image, defaultResult);
     }
 }
 

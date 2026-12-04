@@ -42,6 +42,7 @@ public sealed class T17BatchExportTests(ITestOutputHelper output) : UiTestBase(o
         AppDriver.InvokeNow(save);
         var progress = new List<string>();
         bool locked = true, cancelShown = false, bar = false;
+        int lockChecks = 0;
         for (int round = 0; dialog.IsOpen && watch.Elapsed < TimeSpan.FromMinutes(5); round++)
         {
             try
@@ -53,9 +54,17 @@ public sealed class T17BatchExportTests(ITestOutputHelper output) : UiTestBase(o
                 {
                     cancelBatch ??= dialog.Find("CancelBatchButton");
                     progressBar ??= dialog.Find("BatchProgressBar");
-                    locked &= !format.IsEnabled && (cancel is null || !cancel.IsEnabled || cancel.IsOffscreen)
-                              && !save.IsEnabled && !app.Driver.IsMainEnabled();
-                    cancelShown |= cancelBatch is { } c && c.IsEnabled && !c.IsOffscreen;
+                    // 一括保存が終わると、アプリはボタンを有効に戻してからダイアログを閉じる。読んでいる間に終わると、
+                    // 終わった後の状態を拾うので、読む前と後の両方で実行中（［中止］が見えて押せる）だったときだけ判定に使う
+                    bool runningBefore = IsBatchRunning(cancelBatch);
+                    bool lockedNow = !format.IsEnabled && (cancel is null || !cancel.IsEnabled || cancel.IsOffscreen)
+                                     && !save.IsEnabled && !app.Driver.IsMainEnabled();
+                    if (runningBefore && IsBatchRunning(cancelBatch))
+                    {
+                        locked &= lockedNow;
+                        lockChecks++;
+                    }
+                    cancelShown |= runningBefore;
                     bar |= progressBar is { } b && b.Patterns.RangeValue.Pattern.Value.Value > 0;
                 }
             }
@@ -70,8 +79,8 @@ public sealed class T17BatchExportTests(ITestOutputHelper output) : UiTestBase(o
         var m = Regex.Match(app.Status(), @"一括保存が終わりました。成功 (\d+) 件 ／ 失敗 (\d+) 件 ／ 合計 (.+)$");
         string sum = ExportDialog.FormatSize(files.Sum(f => new FileInfo(f).Length));
         Check.That("T17 ［10 件を保存］ → プログレスバーと「3 / 10: photo_03.jpg」のような進捗。実行中は［中止］のほかは押せず、メインウィンドウも操作できない",
-            progress.Count(p => Regex.IsMatch(p, @"^\d+ / 10: photo_\d\d\.jpg$")) >= 3 && bar && locked && cancelShown,
-            $"進捗 {string.Join(" | ", progress.Take(4))} …（{progress.Count} 種） ／ バー {bar} ／ 押せない {locked} ／ 中止 {cancelShown}");
+            progress.Count(p => Regex.IsMatch(p, @"^\d+ / 10: photo_\d\d\.jpg$")) >= 3 && bar && locked && lockChecks > 0 && cancelShown,
+            $"進捗 {string.Join(" | ", progress.Take(4))} …（{progress.Count} 種） ／ バー {bar} ／ 押せない {locked}（{lockChecks} 回） ／ 中止 {cancelShown}");
         app.ActivateDocument("photo_03.jpg");
         Check.That("T17 終わると閉じ、M11「成功 10 件 ／ 失敗 0 件 ／ 合計 {サイズ}」。合計は 10 ファイルの合計と合う。編集した画像の * が消える",
             m.Success && m.Groups[1].Value == "10" && m.Groups[2].Value == "0" && m.Groups[3].Value == sum && files.Count == 10
@@ -163,4 +172,8 @@ public sealed class T17BatchExportTests(ITestOutputHelper output) : UiTestBase(o
         AppDriver.InvokeNow(dialog.Element("SaveButton"));
         return dialog;
     }
+
+    /// <summary>一括保存の実行中か（［中止］は実行中だけ見えて押せる）</summary>
+    private static bool IsBatchRunning(FlaUI.Core.AutomationElements.AutomationElement? cancelBatch) =>
+        cancelBatch is { } c && c.IsEnabled && !c.IsOffscreen;
 }

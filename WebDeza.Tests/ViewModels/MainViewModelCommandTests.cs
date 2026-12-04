@@ -976,4 +976,20 @@ public sealed class MainViewModelCommandTests : IDisposable
         Assert.True(_vm.ExitCommand.CanExecute(null));
         Assert.Equal(2, canExecuteChanged); // 読み込みの始めと終わりに、メニューへ知らせる
     }
+
+    // ---------------------------------------------------------------- アプリの情報（設計書 F-15。実装計画書 20-1）
+
+    [Fact]
+    public void ShowAbout_ShowsNameVersionAndCopyright()
+    {
+        // テストはパッケージなしで動くので exe 版。バージョンと著作権表記は WebDeza.csproj の <Version>・<Copyright>
+        Assert.True(_vm.ShowAboutCommand.CanExecute(null));
+
+        _vm.ShowAboutCommand.Execute(null);
+
+        var (message, title) = Assert.Single(_dialogs.TitledMessages);
+        Assert.Equal("webDeza について", title);
+        Assert.Equal("webDeza\nバージョン 1.0.0（exe 版）\n\n© 2026 SystemAzmax", message);
+        Assert.Empty(_dialogs.Errors);
+    }
 }

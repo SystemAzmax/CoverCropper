@@ -13,7 +13,10 @@
     <RootNamespace>WebDeza</RootNamespace>
     <AssemblyTitle>webDeza</AssemblyTitle>
     <Product>webDeza</Product>
+    <!-- 「このアプリについて」に出すバージョンと著作権表記（設計書 F-15。StoreReleaseKit の 3.1）。
+         画面に出すアプリ名は Services\AppDisplayName.cs で決める -->
     <Version>1.0.0</Version>
+    <Copyright>© 2026 SystemAzmax</Copyright>
   </PropertyGroup>
 
   <ItemGroup>

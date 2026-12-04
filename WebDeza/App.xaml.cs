@@ -59,7 +59,7 @@ public partial class App : Application
         Mouse.OverrideCursor = null;
         MessageBox.Show(
             Messages.UnexpectedError(e.Exception.Message, _log?.LogFile ?? ""),
-            AppInfo.ProductName, MessageBoxButton.OK, MessageBoxImage.Error);
+            AppInfoProvider.GetProductName(), MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }

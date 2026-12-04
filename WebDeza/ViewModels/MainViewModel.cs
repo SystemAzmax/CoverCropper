@@ -161,10 +161,13 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>編集パネルの「フィルター」（アクティブな画像が対象。設計書 F-06）</summary>
     public FilterPanelViewModel FilterPanel { get; }
 
-    /// <summary>ウィンドウのタイトル: 「{アクティブな画像のファイル名} - webDeza」（画像が無いときは「webDeza」）</summary>
+    /// <summary>
+    /// ウィンドウのタイトル: 「{アクティブな画像のファイル名} - webDeza」（画像が無いときは「webDeza」）。
+    /// アプリ名は表示言語に合ったもの（StoreReleaseKit の 3.9。データの保存先は AppInfo.ProductName のまま）
+    /// </summary>
     public string WindowTitle => ActiveDocument is { } document
-        ? $"{document.FileName} - {AppInfo.ProductName}"
-        : AppInfo.ProductName;
+        ? $"{document.FileName} - {AppInfoProvider.GetProductName()}"
+        : AppInfoProvider.GetProductName();
 
     /// <summary>
     /// ステータスバー（設計書 4.2）: 「画像: {幅}×{高さ} ／ 選択範囲: ({X}, {Y}) {幅}×{高さ} ／ {倍率}% ／ {メッセージ}」。
@@ -1071,6 +1074,16 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     public bool ConfirmExit()
         => !Documents.Any(d => d.HasUnexportedEdits) || _dialogs.Confirm(Messages.M17_ConfirmExit);
+
+    // ---------------------------------------------------------------- アプリの情報（メニュー［ヘルプ］。設計書 F-15）
+
+    /// <summary>
+    /// メニュー［ヘルプ］→［このアプリについて］: アプリ名・バージョン・著作権表記を、タイトル「webDeza について」のメッセージで出す
+    /// （StoreReleaseKit の 3.3。読み込み中でも出せる）
+    /// </summary>
+    [RelayCommand]
+    private void ShowAbout()
+        => _dialogs.ShowMessage(AppInfoProvider.CreateAboutMessage(), $"{AppInfoProvider.GetProductName()} について");
 
     // ---------------------------------------------------------------- 設定
 
