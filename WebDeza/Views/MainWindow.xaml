@@ -325,23 +325,32 @@
                                          CurrentTool="{Binding CurrentTool}"
                                          CloseCommand="{Binding CloseCommand}" />
 
-            <!-- 案内文はワークスペースの中央に出し、画像があるときは隠す -->
-            <TextBlock x:Name="PlaceholderText"
-                       Text="{x:Static root:Messages.Placeholder}"
-                       Foreground="{StaticResource CanvasPlaceholderBrush}" FontSize="18"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       TextWrapping="Wrap" TextAlignment="Center" Margin="16"
-                       IsHitTestVisible="False">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
+            <!-- 画像が無いときの案内（設計書 4.1・F-02。実装計画書 19-3）。ワークスペースの中央に出し、画像があるときは隠す。
+                 角丸の点線の枠に、画像のアイコン・案内文・［開く］を入れる（見た目は App.xaml の EmptyState*Style） -->
+            <Grid x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440" Margin="24">
+                <Grid.Style>
+                    <Style TargetType="Grid">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding HasImage}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </TextBlock.Style>
-            </TextBlock>
+                </Grid.Style>
+                <Rectangle Style="{StaticResource EmptyStateFrameStyle}" IsHitTestVisible="False" />
+                <StackPanel Margin="40,32">
+                    <TextBlock Text="&#xEB9F;" Style="{StaticResource EmptyStateIconStyle}" IsHitTestVisible="False" />
+                    <TextBlock x:Name="PlaceholderText" Text="{x:Static root:Messages.Placeholder}"
+                               Style="{StaticResource EmptyStateTextStyle}" IsHitTestVisible="False" />
+                    <Button x:Name="EmptyStateOpenButton" Style="{StaticResource EmptyStateButtonStyle}"
+                            Command="{Binding OpenCommand}" ToolTip="画像を開く (Ctrl+O)" AutomationProperties.Name="開く">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE838;" FontFamily="{StaticResource IconFontFamily}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="開く" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
 
             <!-- D&D 中のハイライト（受け入れるものを含むときだけ。設計書 F-01）。子ウィンドウより手前に重ねる -->
             <Border x:Name="DropHighlight" Style="{StaticResource DropHighlightStyle}" />

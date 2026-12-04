@@ -253,4 +253,4 @@ WPF には MDI が無いので自作している。
 - **閉じた画像への参照を残さない**（設計書 5.10-11）。イベントの購読を外す（`OnDocumentsChanged`・`CloseAll`）。大きな画像はメモリを多く使うため。
 - **Ctrl+Z の扱い**: 入力欄にフォーカスがあるときは、入力欄の文字の元に戻すになる（WPF の標準の動き。設計書 4.4）。
 - **設定は書き換えてよい**（開発中）。exe を起動すると本物の `%APPDATA%\webDeza\settings.json` が変わる。
-- UI の変更は `WebDeza.UiTests`（FlaUI）にも影響する。UI テストはコントロールを `x:Name`（UI Automation の AutomationId になる）・表示名・コントロールの種類で探しているので、これらを変えたら UI テストも直す。
+- UI の変更は `WebDeza.UiTests`（FlaUI）にも影響する。UI テストはコントロールを `x:Name`（UI Automation の AutomationId になる）・表示名・コントロールの種類で探しているので、これらを変えたら UI テストも直す。D&D 中のハイライトは、色（`#3A96DD`）の画素を数えて確かめている（T03）ので、ハイライトの色を変えるときと、ワークスペースにこの色のものを足すとき（画像が無いときの案内など）は、`WebDezaApp.DropHighlightPixels` と合わせる。

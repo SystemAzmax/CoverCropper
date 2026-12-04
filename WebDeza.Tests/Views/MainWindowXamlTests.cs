@@ -4,7 +4,7 @@ using System.Xml.Linq;
 namespace WebDeza.Tests.Views;
 
 /// <summary>
-/// MainWindow.xaml の決まり（実装計画書 19-1・19-2）。MainWindow はアプリのリソースが無いと作れないので、XAML を XML として読んで確かめる
+/// MainWindow.xaml と App.xaml の決まり（実装計画書 19-1〜19-3）。MainWindow はアプリのリソースが無いと作れないので、XAML を XML として読んで確かめる
 /// </summary>
 public class MainWindowXamlTests
 {
@@ -59,10 +59,51 @@ public class MainWindowXamlTests
         Assert.Equal(new[] { "CropButton", "FilterApplyButton" }, primary);
     }
 
+    [Fact]
+    public void EmptyState_HasIconTextAndOpenButton()
+    {
+        // 実装計画書 19-3: 画像が無いときの案内は、点線の枠・アイコン・案内文・［開く］。［開く］は OpenCommand で、名前はツールバーと同じ「開く」
+        var empty = ByName(Load(), "EmptyState");
+
+        Assert.Single(empty.Descendants(Presentation + "Rectangle"), r => (string?)r.Attribute("Style") == "{StaticResource EmptyStateFrameStyle}");
+        Assert.Single(empty.Descendants(Presentation + "TextBlock"), t => (string?)t.Attribute("Style") == "{StaticResource EmptyStateIconStyle}"
+            && !string.IsNullOrEmpty((string?)t.Attribute("Text")));
+        Assert.Equal("{x:Static root:Messages.Placeholder}", (string?)ByName(empty, "PlaceholderText").Attribute("Text"));
+
+        var open = ByName(empty, "EmptyStateOpenButton");
+        Assert.Equal("{Binding OpenCommand}", (string?)open.Attribute("Command"));
+        Assert.Equal("開く", (string?)open.Attribute("AutomationProperties.Name"));
+        Assert.Equal("{StaticResource EmptyStateButtonStyle}", (string?)open.Attribute("Style"));
+    }
+
+    [Fact]
+    public void EmptyState_FrameSharesCornerWithDropHighlightButNotItsColor()
+    {
+        // 角の丸みは D&D 中のハイライトとそろえる。色はハイライトの青にしない（UI テストの T03 は、D&D していないときに青の画素が無いことを確かめる）
+        var app = XDocument.Load(FindRepoFile("WebDeza", "App.xaml"));
+
+        Assert.Equal("{StaticResource DropAreaCornerRadius}", Setter(app, "DropHighlightStyle", "CornerRadius"));
+        Assert.Equal("{StaticResource DropAreaRadius}", Setter(app, "EmptyStateFrameStyle", "RadiusX"));
+        Assert.Equal("{StaticResource DropAreaRadius}", Setter(app, "EmptyStateFrameStyle", "RadiusY"));
+        Assert.Equal(ResourceValue(app, "DropAreaCornerRadius"), ResourceValue(app, "DropAreaRadius"));
+        Assert.NotEqual(Setter(app, "DropHighlightStyle", "BorderBrush"), Setter(app, "EmptyStateFrameStyle", "Stroke"));
+        Assert.Equal("False", Setter(app, "EmptyStateButtonStyle", "Focusable"));
+    }
+
+    private static XElement ByName(XContainer root, string name) =>
+        root.Descendants().Single(e => (string?)e.Attribute(Xaml + "Name") == name);
+
+    private static string? Setter(XDocument app, string styleKey, string property) =>
+        (string?)app.Descendants(Presentation + "Style").Single(e => (string?)e.Attribute(Xaml + "Key") == styleKey)
+            .Elements(Presentation + "Setter").Single(e => (string?)e.Attribute("Property") == property).Attribute("Value");
+
+    private static string ResourceValue(XDocument app, string key) =>
+        app.Descendants().Single(e => (string?)e.Attribute(Xaml + "Key") == key).Value.Trim();
+
     private static string? AutomationName(XElement button) =>
         (string?)button.Attribute("AutomationProperties.Name") ?? (string?)button.Attribute("Content");
 
-    private static XDocument Load() => XDocument.Load(FindMainWindowXaml());
+    private static XDocument Load() => XDocument.Load(FindRepoFile("WebDeza", "Views", "MainWindow.xaml"));
 
     private static List<XElement> ToolbarButtons()
     {
@@ -71,13 +112,13 @@ public class MainWindowXamlTests
         return toolbar.Elements(Presentation + "Button").ToList();
     }
 
-    /// <summary>テストの出力フォルダから上へたどって、リポジトリの WebDeza/Views/MainWindow.xaml を探す</summary>
-    private static string FindMainWindowXaml()
+    /// <summary>テストの出力フォルダから上へたどって、リポジトリのファイル（WebDeza/Views/MainWindow.xaml など）を探す</summary>
+    private static string FindRepoFile(params string[] parts)
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
             if (File.Exists(Path.Combine(dir.FullName, "CoverCropper.slnx")))
-                return Path.Combine(dir.FullName, "WebDeza", "Views", "MainWindow.xaml");
+                return Path.Combine([dir.FullName, .. parts]);
         }
         throw new InvalidOperationException("リポジトリのフォルダ（CoverCropper.slnx）が見つからない");
     }

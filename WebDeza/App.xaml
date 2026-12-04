@@ -3,6 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:parameters="clr-namespace:WebDeza.Views.Parameters"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              ShutdownMode="OnMainWindowClose"
              ThemeMode="System">
     <Application.Resources>
@@ -35,13 +36,17 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
             </Style>
 
-            <!-- D&D 中のハイライト（ワークスペースに重ねる枠） -->
+            <!-- ワークスペースに出す枠（D&D 中のハイライトと、画像が無いときの案内の点線）の角の丸み。2 つをそろえる（実装計画書 19-3） -->
+            <CornerRadius x:Key="DropAreaCornerRadius">8</CornerRadius>
+            <sys:Double x:Key="DropAreaRadius">8</sys:Double>
+
+            <!-- D&D 中のハイライト（ワークスペースに重ねる枠）。色は UI テストの T03 が画素で数えるので、変えるときは WebDezaApp.DropHighlightPixels も直す -->
             <Style x:Key="DropHighlightStyle" TargetType="Border">
                 <Setter Property="Visibility" Value="Collapsed" />
                 <Setter Property="IsHitTestVisible" Value="False" />
                 <Setter Property="Margin" Value="6" />
                 <Setter Property="BorderThickness" Value="3" />
-                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="CornerRadius" Value="{StaticResource DropAreaCornerRadius}" />
                 <Setter Property="BorderBrush" Value="#FF3A96DD" />
                 <Setter Property="Background" Value="#203A96DD" />
             </Style>
@@ -267,6 +272,42 @@
                 <Setter Property="Margin" Value="0,0,8,0" />
                 <Setter Property="MinWidth" Value="64" />
                 <Setter Property="Focusable" Value="False" />
+            </Style>
+
+            <!--
+                画像が無いときの案内（ワークスペースの中央。設計書 4.1・F-02。実装計画書 19-3）: 角丸の点線の枠に、大きな画像のアイコン・案内文・［開く］。
+                ワークスペースは明暗によらず無彩色の灰色なので、枠と文字は案内文と同じ固定の灰色にする。
+                枠の色は D&D 中のハイライトの青にしない（ハイライトが出たことが分かりにくくなり、UI テストの T03 も D&D していないときに青の画素が無いことを確かめている）。
+                角の丸みはハイライトとそろえる（DropAreaRadius）
+            -->
+            <Style x:Key="EmptyStateFrameStyle" TargetType="Rectangle">
+                <Setter Property="Stroke" Value="{StaticResource CanvasPlaceholderBrush}" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="StrokeDashArray" Value="4 3" />
+                <Setter Property="RadiusX" Value="{StaticResource DropAreaRadius}" />
+                <Setter Property="RadiusY" Value="{StaticResource DropAreaRadius}" />
+                <Setter Property="Fill" Value="#0FFFFFFF" />
+                <Setter Property="SnapsToDevicePixels" Value="True" />
+            </Style>
+            <Style x:Key="EmptyStateIconStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}" />
+                <Setter Property="FontSize" Value="48" />
+                <Setter Property="Foreground" Value="{StaticResource CanvasPlaceholderBrush}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="EmptyStateTextStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="{StaticResource CanvasPlaceholderBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="TextAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,12,0,16" />
+            </Style>
+            <!-- ［開く］（アクセントの色。ほかのボタンと同じくフォーカスを取らない） -->
+            <Style x:Key="EmptyStateButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="MinWidth" Value="120" />
+                <Setter Property="Padding" Value="16,6" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
             </Style>
 
             <!--
