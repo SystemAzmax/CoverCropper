@@ -686,24 +686,24 @@ claude mcp add webdeza -- "<リポジトリのフォルダ>\publish-webdeza-mcp\
 
 **確かめること**（かっこの中は、Claude Code が呼ぶはずのツール）
 
-- [ ] `claude mcp list` → `webdeza` が Connected になっている
-- [ ] 「webDeza で使える形式とフィルターを教えて」（`list_formats`・`list_filters`） → JPEG の品質（1〜100・既定 85）や、ぼかし・モザイクなどのフィルターが答えに出る
-- [ ] 「`<フォルダ>\formats\sample.jpg` を開いて見せて」（`open_image`・`view_image`） → 1200×900 の画像として開き、Claude Code が画像の中身を説明できる
-- [ ] 「左上の 400×300 の範囲に、半径 10 のぼかしをかけて、その辺りを見せて」（`apply_filter` に範囲・`view_image`） → その範囲だけがぼけている。範囲の外は変わっていない
-- [ ] 「上限 200 KB の JPEG で、出力先フォルダに保存して」（`estimate_size`・`save_image`） → 出力先に `sample_yyyyMMdd_HHmmss.jpg` ができる。サイズが 200 KB（204,800 バイト）以下で、使った品質が答えに出る
-- [ ] 保存したファイルを webDeza で開く → 左上の範囲だけがぼけている
-- [ ] 「元に戻して、右に 90° 回転して見せて」（`undo`・`transform`・`view_image`） → ぼかしが無くなり、縦長（900×1200）になる
-- [ ] 「`<フォルダ>\transparent\transparent.png` を開いて、背景を赤にして JPEG で出力先に保存して」（`save_image` に `background`） → 保存したファイルの、透過していた所が赤い
-- [ ] 「`sample.jpg` を、元のファイルと同じパスに保存して」 → 保存されず、元ファイルには保存できないという日本語の理由が返る
-- [ ] 「`sample.jpg` を開いて」（フォルダを付けずに頼む。Claude Code が相対パスを渡したとき） → 絶対パスで指定するようにという日本語の理由が返る（Claude Code が自分でフルパスにした場合は、そのまま開けてよい）
-- [ ] 記録と比べる → `formats`・`transparent` のファイルのハッシュと更新日時が変わっていない。webDeza の `settings.json` も変わっていない
-- [ ] Claude Code を終える → タスクマネージャーに `webDeza.Mcp.exe` が残っていない
+- [○] `claude mcp list` → `webdeza` が Connected になっている
+- [○] 「webDeza で使える形式とフィルターを教えて」（`list_formats`・`list_filters`） → JPEG の品質（1〜100・既定 85）や、ぼかし・モザイクなどのフィルターが答えに出る
+- [○] 「`<フォルダ>\formats\sample.jpg` を開いて見せて」（`open_image`・`view_image`） → 1200×900 の画像として開き、Claude Code が画像の中身を説明できる
+- [○] 「左上の 400×300 の範囲に、半径 10 のぼかしをかけて、その辺りを見せて」（`apply_filter` に範囲・`view_image`） → その範囲だけがぼけている。範囲の外は変わっていない
+- [○] 「上限 200 KB の JPEG で、出力先フォルダに保存して」（`estimate_size`・`save_image`） → 出力先に `sample_yyyyMMdd_HHmmss.jpg` ができる。サイズが 200 KB（204,800 バイト）以下で、使った品質が答えに出る
+- [○] 保存したファイルを webDeza で開く → 左上の範囲だけがぼけている
+- [○] 「元に戻して、右に 90° 回転して見せて」（`undo`・`transform`・`view_image`） → ぼかしが無くなり、縦長（900×1200）になる
+- [○] 「`<フォルダ>\transparent\transparent.png` を開いて、背景を赤にして JPEG で出力先に保存して」（`save_image` に `background`） → 保存したファイルの、透過していた所が赤い
+- [○] 「`sample.jpg` を、元のファイルと同じパスに保存して」 → 保存されず、元ファイルには保存できないという日本語の理由が返る
+- [○] 「`sample.jpg` を開いて」（フォルダを付けずに頼む。Claude Code が相対パスを渡したとき） → 絶対パスで指定するようにという日本語の理由が返る（Claude Code が自分でフルパスにした場合は、そのまま開けてよい）
+- [○] 記録と比べる → `formats`・`transparent` のファイルのハッシュと更新日時が変わっていない。webDeza の `settings.json` も変わっていない
+- [○] Claude Code を終える → タスクマネージャーに `webDeza.Mcp.exe` が残っていない
 
 **後片付け**
 
 - 使い続けないときは、`claude mcp remove webdeza` で登録を外す。
 
-結果:
+結果: 2026-12-04 Claude Code（VS Code の拡張機能）が、user スコープで登録した MCP サーバー（`WebDeza.Mcp/bin/Release` の exe）のツールを呼んで確かめた。テスト画像は `%TEMP%\webDeza-uitest\images`、出力先は `%TEMP%\webDeza-mcp-t23\saved`。webDeza 本体は起動していない。ぼかしの後、上限 204,800 バイトで計算したサイズと保存したファイル（`sample_20261204_111134.jpg`）は、どちらも 137,939 バイト（品質 74）。WIC の JPEG は品質 75 を境にサイズが跳ねる（74: 137,939・75: 310,141・85: 281,773 バイト）ので、上限に収まるいちばん高い品質は 74 だった。保存したファイルは、MCP サーバーで開き直して、左上の範囲だけがぼけていることを確かめた。`transparent.png` を背景 #FF0000 の JPEG にすると、透過していた所が赤、半透明の青は紫になった。エラーは 2 つとも、理由の日本語の文だけが返った。記録との差は無く（`formats`・`transparent`・`settings.json`）、一時ファイルも残っていない。webDeza で開く行と、Claude Code を終えた後に `webDeza.Mcp.exe` が残らない行は、利用者が確かめた（2026-12-04 OK）。なお、VS Code の拡張機能は `.claude.json` のプロジェクトのキーが小文字の `c:` で、ターミナルの `claude mcp add`（local）が書く大文字の `C:` のキーを読まないので、`--scope user` で登録した
 
 ---
 
@@ -744,5 +744,5 @@ claude mcp add webdeza -- "<リポジトリのフォルダ>\publish-webdeza-mcp\
 | 13 | JPEG でファイルサイズの上限を指定でき、保存したファイルが上限以下になる | 自動テスト E28〜E30・V11 と、T16（2026-11-18 OK） | [○] |
 | 14 | 保存の設定が保たれ、1 枚ずつの保存と一括保存（中止できる）ができる | 自動テスト V08〜V10・V18・V23 と、T13・T17（2026-11-18 OK） | [○] |
 | 15 | 元画像ファイルが一切変更されない | 自動テスト W04・E14・V01 と、12-1 のレビュー（計画書 12-1 の注意）と、T01・T02（2026-11-18 OK） | [○] |
-| 16 | MCP クライアント（Claude Code）から、F-14 のツールで画像を開き、編集し、保存できる | 自動テスト S01〜S12（WebDeza.Mcp.Tests 132 件。2026-12-04）と、T23（未） | [ ] |
+| 16 | MCP クライアント（Claude Code）から、F-14 のツールで画像を開き、編集し、保存できる | 自動テスト S01〜S12（WebDeza.Mcp.Tests 132 件。2026-12-04）と、T23（2026-12-04 OK） | [○] |
 | 17 | 6 章の単体テストがすべて成功する | `dotnet test CoverCropper.slnx` が Debug と Release で成功（CoverCropper.Tests 62 件・WebDeza.Imaging.Tests 533 件・WebDeza.Tests 682 件。2026-11-18） | [○] |
