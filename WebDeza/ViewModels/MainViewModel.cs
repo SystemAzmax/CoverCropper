@@ -983,7 +983,8 @@ public sealed partial class MainViewModel : ObservableObject
     private ExportDialogViewModel CreateExportDialog(DocumentViewModel document, IReadOnlyList<DocumentViewModel>? batchDocuments = null)
     {
         var dialog = new ExportDialogViewModel(document, Settings.OutputFolder, Settings.Export.ToExportSettings(),
-            _exporter, _dialogs, _log, rememberedSizeLimitKB: Settings.Export.SizeLimitKB, batchDocuments: batchDocuments)
+            _exporter, _dialogs, _log, rememberedSizeLimitKB: Settings.Export.SizeLimitKB, batchDocuments: batchDocuments,
+            presets: Settings.ExportPresets, presetsChanged: SaveSettingsQuietly)
         {
             DialogWidth = Settings.ExportDialogWidth,
             DialogHeight = Settings.ExportDialogHeight,

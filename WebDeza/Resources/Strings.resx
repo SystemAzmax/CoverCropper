@@ -828,4 +828,46 @@ The display language is not reset.</value>
     <value>Enter a name of 1 to {0} characters without line breaks or tabs.</value>
     <comment>名前を入れるダイアログ（設計書 F-17）。{0} は名前の長さの上限</comment>
   </data>
+  <data name="Export_Preset" xml:space="preserve">
+    <value>Preset</value>
+    <comment>保存のダイアログのプリセットの行（設計書 F-17）</comment>
+  </data>
+  <data name="Export_Preset_ToolTip" xml:space="preserve">
+    <value>Saved settings (format, options, quality or size limit, and background color). Select one to use its values</value>
+  </data>
+  <data name="Export_SavePreset" xml:space="preserve">
+    <value>Save…</value>
+  </data>
+  <data name="Export_SavePreset_ToolTip" xml:space="preserve">
+    <value>Save the current settings as a preset (the output folder is not included)</value>
+  </data>
+  <data name="Export_DeletePreset" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Export_DeletePreset_ToolTip" xml:space="preserve">
+    <value>Delete the selected preset</value>
+  </data>
+  <data name="ExportPreset_SaveTitle" xml:space="preserve">
+    <value>Save Export Preset</value>
+    <comment>名前を入れるダイアログのタイトル</comment>
+  </data>
+  <data name="Preset_NameLabel" xml:space="preserve">
+    <value>Preset name</value>
+    <comment>名前を入れるダイアログの項目名（保存とフィルターのプリセットで共通）</comment>
+  </data>
+  <data name="M34_ConfirmOverwritePreset" xml:space="preserve">
+    <value>A preset named "{0}" already exists. Overwrite it?</value>
+  </data>
+  <data name="M35_ConfirmDeletePreset" xml:space="preserve">
+    <value>Delete the preset "{0}"?</value>
+  </data>
+  <data name="M39_TooManyPresets" xml:space="preserve">
+    <value>You can save up to {0} presets. Delete presets you no longer use, and then save again.</value>
+  </data>
+  <data name="SettingsCategory_ExportPresets" xml:space="preserve">
+    <value>Export presets</value>
+  </data>
+  <data name="SettingsCategory_ExportPresets_Description" xml:space="preserve">
+    <value>Presets saved in the Export dialog (all of them are deleted)</value>
+  </data>
 </root>

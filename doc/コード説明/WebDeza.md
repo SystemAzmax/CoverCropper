@@ -173,7 +173,7 @@ public Task ApplyEditAsync(string name,
 |---|---|
 | `SelectionPanelViewModel` | 選択範囲の X・Y・幅・高さの入力欄。Enter かフォーカスが外れたときに当てはめる |
 | `AspectOptionViewModel` | 比率の選択欄の項目（自由 / 元画像と同じ / 1:1・4:3・3:2・16:9 / カスタム） |
-| `ExportDialogViewModel` | 保存のダイアログ（814 行と大きい）。形式・オプション・品質の決め方と上限・背景色・出力先・保存サイズ・プレビュー・保存と一括保存 |
+| `ExportDialogViewModel` | 保存のダイアログ（977 行と大きい）。形式・オプション・品質の決め方と上限・背景色・出力先・保存サイズ・プレビュー・保存と一括保存・保存のプリセット（設定の `ExportPresets` をそのまま受け取って書き換え、書き換えたら `MainViewModel` に設定を保存してもらう） |
 | `ImageSizeDialogViewModel` | 画像サイズのダイアログ（縦横比を保つ） |
 | `SettingsCategoryDialogViewModel` | 設定の項目のまとまりを選ぶダイアログ（チェックボックス。1 つも選ばないと押せない）。タイトル・説明・ボタンの文字を変えて、既定値に戻す（`ForReset`）と読み込みで使う |
 | `NameInputDialogViewModel` | 名前を入れるダイアログ（プリセットの名前。`PresetName` の規則に合わないと［OK］が無効で、理由を出す） |
@@ -198,6 +198,7 @@ ExportDialogViewModel
 - `ExportPreviewResult.Matches` は「画像は参照で、設定は中身で」比べる（`ImageBuffer` が不変なので、参照が同じなら中身も同じ）。
 - 保存できたら `DocumentViewModel.MarkExported(stateId)` でタイトルの「*」を消す。
 - 出力先と設定は、保存できたときだけ設定ファイルに記録する（［キャンセル］では記録しない）。
+- 保存のプリセットは例外で、ダイアログで保存・削除したときにすぐ書く。プリセットを選んで値を入れている間（`_applyingPreset`）は、値の変更で選択欄を空にしない。
 
 ### そのほかのサービス
 

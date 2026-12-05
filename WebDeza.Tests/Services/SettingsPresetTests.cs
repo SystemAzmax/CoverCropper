@@ -73,7 +73,7 @@ public sealed class SettingsPresetTests : IDisposable
         Assert.Equal(("jpeg", Quality(72), true, 200L, "#336699"), (e[0].FormatId, e[0].Options, e[0].UseSizeLimit, e[0].SizeLimitKB, e[0].Background));
         Assert.Equal(("png", ParameterValues.Empty.With("interlace", true), false), (e[1].FormatId, e[1].Options, e[1].UseSizeLimit));
         var f = result.Settings.FilterPresets;
-        Assert.Equal(new[] { ("弱め", "fake", Amount(10)), ("強め", "fake", Amount(200)) }, f.Select(p => (p.Name, p.FilterId, p.Values)));
+        Assert.Equal(new[] { ("弱め", "fake", Amount(10)), ("強め", "fake", Amount(200)) }, f.Select(p => (p.Name, p.FilterId, p.Values!)));
     }
 
     [Fact]
@@ -267,15 +267,17 @@ public sealed class SettingsPresetTests : IDisposable
     }
 
     [Fact]
-    public void Reset_DoesNotTouchPresets()
+    public void Reset_ExportPresets_DeletesAllIncludingUnregisteredFormats()
     {
-        // 22-1 のまとまりには、プリセットは入っていない（22-3・22-4 で足す）
+        // 「保存のプリセット」を戻すと、画面に出ない（登録されていない形式の）ものも含めて、すべて消える（22-3）
         var service = Service();
-        var settings = new AppSettings { ExportPresets = [Export("a")], FilterPresets = [Filter("b")] };
+        var settings = new AppSettings { ExportPresets = [Export("a"), Export("b", "avif-plugin")], FilterPresets = [Filter("c")] };
 
-        service.Reset(settings, SettingsCategories.All.Aggregate((a, b) => a | b));
+        service.Reset(settings, SettingsCategory.Window);
+        Assert.Equal(2, settings.ExportPresets.Count); // 選ばなければ消えない
 
-        Assert.Single(settings.ExportPresets);
-        Assert.Single(settings.FilterPresets);
+        service.Reset(settings, SettingsCategory.ExportPresets);
+        Assert.Empty(settings.ExportPresets);
+        Assert.Single(settings.FilterPresets);         // フィルターのプリセットは 22-4 で足す
     }
 }

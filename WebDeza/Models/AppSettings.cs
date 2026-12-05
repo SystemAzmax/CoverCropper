@@ -74,6 +74,9 @@ public sealed class ExportPresetData
 
     /// <summary>背景色（#RRGGBB）</summary>
     public string Background { get; set; } = "#FFFFFF";
+
+    /// <summary>名前（選択欄の項目を、スクリーンリーダーや UI テストが名前で読めるように）</summary>
+    public override string ToString() => Name;
 }
 
 /// <summary>フィルターのプリセット（設計書 F-17）: 名前・フィルターの Id・パラメーターの値</summary>

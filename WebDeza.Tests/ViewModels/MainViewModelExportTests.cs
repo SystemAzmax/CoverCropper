@@ -276,6 +276,30 @@ public sealed class MainViewModelExportTests : IDisposable
     }
 
     [Fact]
+    public async Task ExportPresets_AreSharedWithSettings_AndWrittenWhenSavedInDialog()
+    {
+        // V53: ダイアログで保存・削除したプリセットは、ダイアログを［キャンセル］で閉じても設定ファイルに書く（設計書 F-17）
+        await OpenAsync();
+        _dialogs.OnNameInputDialog = input => { input.Name = "Web 用"; return true; };
+        _dialogs.OnExportDialogShown = d => d.SavePresetCommand.Execute(null);
+        OpenDialog();
+
+        Assert.Equal(new[] { "Web 用" }, _vm.Settings.ExportPresets.Select(p => p.Name));
+        Assert.Equal(new[] { "Web 用" }, new SettingsService(_formats, _settingsPath).Load().Settings.ExportPresets.Select(p => p.Name));
+
+        _dialogs.OnExportDialogShown = d =>
+        {
+            Assert.Equal(new[] { "Web 用" }, d.Presets.Select(p => p.Name)); // 次に開いたダイアログにも出る
+            d.SelectedPreset = d.Presets[0];
+            d.DeletePresetCommand.Execute(null);
+        };
+        OpenDialog();
+
+        Assert.Empty(_vm.Settings.ExportPresets);
+        Assert.Empty(new SettingsService(_formats, _settingsPath).Load().Settings.ExportPresets);
+    }
+
+    [Fact]
     public async Task HasUnexportedEdits_FollowsSave()
     {
         // V32: 開いた直後 → 編集 → 保存 → 元に戻す → やり直し: false → true → false → true → false

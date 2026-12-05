@@ -129,11 +129,27 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
+                <!-- 保存のプリセット（設計書 F-17）: 選ぶと、下の形式・オプション・品質の決め方と上限・背景色がその値になる（出力先は変えない）。
+                     値を変えると、選択欄は空になる。［保存…］［削除］は、［保存］を押さなくても、その時に設定に書く -->
+                <TextBlock Grid.Row="0" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Preset}" Margin="0,6,16,14" />
+                <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,14">
+                    <ComboBox x:Name="PresetCombo" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
+                              DisplayMemberPath="Name" ToolTip="{x:Static res:Strings.Export_Preset_ToolTip}"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Preset}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button x:Name="SavePresetButton" Content="{x:Static res:Strings.Export_SavePreset}" Command="{Binding SavePresetCommand}" Margin="0"
+                                ToolTip="{x:Static res:Strings.Export_SavePreset_ToolTip}" />
+                        <Button x:Name="DeletePresetButton" Content="{x:Static res:Strings.Export_DeletePreset}" Command="{Binding DeletePresetCommand}"
+                                ToolTip="{x:Static res:Strings.Export_DeletePreset_ToolTip}" />
+                    </StackPanel>
+                </StackPanel>
+
                 <!-- 形式（保存できる形式の一覧）と、形式ごとのオプションの入力欄（記述から自動で作る。ParameterTemplates.xaml） -->
-                <TextBlock Grid.Row="0" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Format}" Margin="0,6,16,10" />
-                <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+                <TextBlock Grid.Row="1" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Format}" Margin="0,6,16,10" />
+                <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,10">
                     <ComboBox x:Name="FormatCombo" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
                               DisplayMemberPath="DisplayName" ToolTip="{x:Static res:Strings.Export_Format_ToolTip}" />
                     <!-- 品質の決め方（形式がサイズを調整できるときだけ。設計書 F-08・F-09）。上限のときは、品質の入力欄が読み取り専用になり、
@@ -158,14 +174,14 @@
                                Visibility="{Binding HasNoOptions, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
 
-                <TextBlock Grid.Row="1" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Size}" />
-                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SizeText" Text="{Binding SizeText}" VerticalAlignment="Top" Margin="0,0,0,10"
+                <TextBlock Grid.Row="2" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Size}" />
+                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="SizeText" Text="{Binding SizeText}" VerticalAlignment="Top" Margin="0,0,0,10"
                            ToolTip="{x:Static res:Strings.Export_Size_ToolTip}" />
 
                 <!-- 背景色（色見本・パレット・今の色・#RRGGBB。入力部分は ParameterTemplates.xaml の ColorInputTemplate）。
                      透過を保てない形式を選んでいるときは M24 を出す -->
-                <TextBlock Grid.Row="2" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Background}" Margin="0,4,16,10" />
-                <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">
+                <TextBlock Grid.Row="3" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Background}" Margin="0,4,16,10" />
+                <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
                     <ContentControl x:Name="BackgroundInput" Content="{Binding Background}" Focusable="False"
                                     ContentTemplate="{StaticResource ColorInputTemplate}"
                                     ToolTip="{x:Static res:Strings.Export_Background_ToolTip}" />
@@ -175,8 +191,8 @@
                 </StackPanel>
 
                 <!-- 保存サイズ（設計書 F-09）: 実際に保存するのと同じ処理で作ったバイト数。ツールチップにバイト数 -->
-                <TextBlock Grid.Row="3" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_FileSize}" />
-                <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
+                <TextBlock Grid.Row="4" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_FileSize}" />
+                <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,0,0,10">
                     <TextBlock x:Name="FileSizeText" Text="{Binding FileSizeText}" ToolTip="{Binding FileSizeToolTip}"
                                FontWeight="SemiBold" VerticalAlignment="Top" />
                     <!-- M26: 品質をいちばん低くしても上限を超える（いちばん低い品質で保存する） -->
@@ -186,8 +202,8 @@
                 </StackPanel>
 
                 <!-- 出力先: パスは長いので折り返し、全体をツールチップにも出す -->
-                <TextBlock Grid.Row="4" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_OutputFolder}" />
-                <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,0,0,10">
+                <TextBlock Grid.Row="5" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_OutputFolder}" />
+                <StackPanel Grid.Row="5" Grid.Column="1" Margin="0,0,0,10">
                     <TextBlock x:Name="OutputFolderText" Text="{Binding OutputFolderText}" ToolTip="{Binding OutputFolderText}"
                                TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -198,8 +214,8 @@
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Grid.Row="5" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_FileName}" />
-                <TextBlock Grid.Row="5" Grid.Column="1" x:Name="FileNameText" Text="{Binding FileName}" TextWrapping="Wrap"
+                <TextBlock Grid.Row="6" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_FileName}" />
+                <TextBlock Grid.Row="6" Grid.Column="1" x:Name="FileNameText" Text="{Binding FileName}" TextWrapping="Wrap"
                            VerticalAlignment="Top" Margin="0,0,0,10"
                            ToolTip="{x:Static res:Strings.Export_FileName_ToolTip}" />
 

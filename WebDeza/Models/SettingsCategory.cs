@@ -22,6 +22,9 @@ public enum SettingsCategory
 
     /// <summary>選択範囲の比率</summary>
     SelectionAspect = 1 << 3,
+
+    /// <summary>保存のプリセット（戻すと、すべて消える）</summary>
+    ExportPresets = 1 << 4,
 }
 
 /// <summary>設定の項目のまとまりの並びと、画面に出す名前</summary>
@@ -34,6 +37,7 @@ public static class SettingsCategories
         SettingsCategory.Folders,
         SettingsCategory.Export,
         SettingsCategory.SelectionAspect,
+        SettingsCategory.ExportPresets,
     ];
 
     /// <summary>まとまりの名前（ダイアログのチェックボックスと M33）</summary>
@@ -43,6 +47,7 @@ public static class SettingsCategories
         SettingsCategory.Folders => Strings.SettingsCategory_Folders,
         SettingsCategory.Export => Strings.SettingsCategory_Export,
         SettingsCategory.SelectionAspect => Strings.SettingsCategory_SelectionAspect,
+        SettingsCategory.ExportPresets => Strings.SettingsCategory_ExportPresets,
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, "まとまりを 1 つだけ指定してください"),
     };
 
@@ -53,6 +58,7 @@ public static class SettingsCategories
         SettingsCategory.Folders => Strings.SettingsCategory_Folders_Description,
         SettingsCategory.Export => Strings.SettingsCategory_Export_Description,
         SettingsCategory.SelectionAspect => Strings.SettingsCategory_SelectionAspect_Description,
+        SettingsCategory.ExportPresets => Strings.SettingsCategory_ExportPresets_Description,
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, "まとまりを 1 つだけ指定してください"),
     };
 

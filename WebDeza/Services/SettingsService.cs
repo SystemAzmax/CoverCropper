@@ -122,6 +122,10 @@ public sealed class SettingsService
 
         if (categories.HasFlag(SettingsCategory.SelectionAspect))
             settings.SelectionAspect = SelectionAspectData.Free();
+
+        // 保存のプリセットは、登録されていない形式のもの（画面に出ないもの）も含めて、すべて消す
+        if (categories.HasFlag(SettingsCategory.ExportPresets))
+            settings.ExportPresets = new List<ExportPresetData>();
     }
 
     // ---------------------------------------------------------------- 検証

@@ -354,6 +354,8 @@ public class SettingsServiceTests
         WindowLeft = 100, WindowTop = 50, WindowWidth = 1500, WindowHeight = 950, WindowMaximized = true,
         ExportDialogWidth = 1200, ExportDialogHeight = 800, ExportPreviewSideBySide = false,
         Language = "en",
+        ExportPresets = [new ExportPresetData { Name = "Web", FormatId = "png" }, new ExportPresetData { Name = "外した形式", FormatId = "avif-plugin" }],
+        FilterPresets = [new FilterPresetData { Name = "弱め", FilterId = "blur" }],
     };
 
     /// <summary>まとまりごとの項目を、比べられる形にしたもの</summary>
@@ -364,6 +366,7 @@ public class SettingsServiceTests
         SettingsCategory.Folders => (s.OutputFolder, s.LastOpenFolder),
         SettingsCategory.Export => (s.Export.ToExportSettings(), s.Export.UseSizeLimit, s.Export.SizeLimitKB),
         SettingsCategory.SelectionAspect => (s.SelectionAspect.Kind, s.SelectionAspect.Width, s.SelectionAspect.Height),
+        SettingsCategory.ExportPresets => string.Join("|", s.ExportPresets.Select(p => p.Name)),
         _ => throw new ArgumentOutOfRangeException(nameof(category)),
     };
 
@@ -372,6 +375,7 @@ public class SettingsServiceTests
     [InlineData(SettingsCategory.Folders)]
     [InlineData(SettingsCategory.Export)]
     [InlineData(SettingsCategory.SelectionAspect)]
+    [InlineData(SettingsCategory.ExportPresets)]
     [InlineData(SettingsCategory.Window | SettingsCategory.Export)]
     [InlineData(SettingsCategory.Window | SettingsCategory.Folders | SettingsCategory.Export | SettingsCategory.SelectionAspect)]
     public void Reset_OnlySelectedCategoriesBecomeDefault(SettingsCategory categories)
@@ -388,6 +392,7 @@ public class SettingsServiceTests
             Assert.Equal(Part(expected, category), Part(settings, category));
         }
         Assert.Equal("en", settings.Language); // 表示の言語は戻さない（Q22 ④）
+        Assert.Equal("弱め", Assert.Single(settings.FilterPresets).Name); // フィルターのプリセットは、まだどのまとまりにも入っていない（22-4）
     }
 
     [Fact]

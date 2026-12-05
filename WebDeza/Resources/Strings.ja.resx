@@ -754,4 +754,43 @@ URL: {0}
   <data name="NameInput_Invalid" xml:space="preserve">
     <value>名前は 1〜{0} 文字で、改行やタブを含めずに入力してください。</value>
   </data>
+  <data name="Export_Preset" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="Export_Preset_ToolTip" xml:space="preserve">
+    <value>名前を付けて保存した設定（形式・オプション・品質の決め方と上限・背景色）。選ぶと、その値になります</value>
+  </data>
+  <data name="Export_SavePreset" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="Export_SavePreset_ToolTip" xml:space="preserve">
+    <value>今の設定に名前を付けて、プリセットとして保存します（出力先は含みません）</value>
+  </data>
+  <data name="Export_DeletePreset" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Export_DeletePreset_ToolTip" xml:space="preserve">
+    <value>選んでいるプリセットを削除します</value>
+  </data>
+  <data name="ExportPreset_SaveTitle" xml:space="preserve">
+    <value>保存のプリセットを保存</value>
+  </data>
+  <data name="Preset_NameLabel" xml:space="preserve">
+    <value>プリセットの名前</value>
+  </data>
+  <data name="M34_ConfirmOverwritePreset" xml:space="preserve">
+    <value>「{0}」というプリセットは既にあります。上書きしますか？</value>
+  </data>
+  <data name="M35_ConfirmDeletePreset" xml:space="preserve">
+    <value>プリセット「{0}」を削除しますか？</value>
+  </data>
+  <data name="M39_TooManyPresets" xml:space="preserve">
+    <value>プリセットは {0} 件まで保存できます。使わないプリセットを削除してから保存してください。</value>
+  </data>
+  <data name="SettingsCategory_ExportPresets" xml:space="preserve">
+    <value>保存のプリセット</value>
+  </data>
+  <data name="SettingsCategory_ExportPresets_Description" xml:space="preserve">
+    <value>保存のダイアログで名前を付けて保存したプリセット（すべて削除されます）</value>
+  </data>
 </root>

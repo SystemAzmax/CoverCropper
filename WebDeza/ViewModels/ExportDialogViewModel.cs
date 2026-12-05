@@ -32,6 +32,8 @@ namespace WebDeza.ViewModels;
 /// 頼む間隔は、前に頼んでから SizeInterval 以上空ける（スライダーの操作中は間引かれ、止まったら必ず最後の値で計算する）。
 /// 保存するときは、同じ条件の計算結果があればそのバイト列を書く（表示したサイズと保存したファイルのサイズが一致する）。
 /// 計算中でも［保存］は押せる（そのときは保存の処理でエンコードし直す）。
+/// 保存のプリセット（設計書 F-17）を選ぶと、形式・オプション・品質の決め方と上限・背景色がその値になる（出力先とファイル名は変えない）。
+/// プリセットの保存・削除は、［保存］を押さなくても、その時に設定に書く（presetsChanged）。
 /// </remarks>
 public sealed partial class ExportDialogViewModel : ObservableObject
 {
@@ -80,10 +82,15 @@ public sealed partial class ExportDialogViewModel : ObservableObject
     /// <param name="rememberedSizeLimitKB">
     /// 覚えている上限（KB）。settings が「品質を指定」（SizeLimitBytes が null）のときに、上限の入力欄に出す値
     /// </param>
+    /// <param name="presets">
+    /// 保存のプリセット（設定の ExportPresets。検証済み）。保存・削除すると、このリストを書き換える。null なら空から始める
+    /// </param>
+    /// <param name="presetsChanged">プリセットを保存・削除したときに呼ぶ処理（設定ファイルに書く）</param>
     public ExportDialogViewModel(DocumentViewModel document, string? outputFolder, ExportSettings settings,
         ExportService exporter, IDialogService dialogs, AppLog log, TimeSpan? sizeInterval = null,
         long rememberedSizeLimitKB = ExportSettingsData.DefaultSizeLimitKB,
-        IReadOnlyList<DocumentViewModel>? batchDocuments = null)
+        IReadOnlyList<DocumentViewModel>? batchDocuments = null,
+        IList<ExportPresetData>? presets = null, Action? presetsChanged = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(settings);
@@ -110,6 +117,9 @@ public sealed partial class ExportDialogViewModel : ObservableObject
         Background = new ColorParameterViewModel(BackgroundDescriptor, ColorText.Format(settings.Background));
         Background.ValueChanged += (_, _) => OnSettingsChanged();
         Formats = exporter.EncodableFormats;
+        _allPresets = presets ?? new List<ExportPresetData>();
+        _presetsChanged = presetsChanged;
+        RefreshPresets();
         // 設定の形式が無ければ（登録が変わったなど）、一覧の最初の形式にする
         SelectFormat(Formats.FirstOrDefault(f => string.Equals(f.Id, settings.FormatId, StringComparison.Ordinal))
             ?? Formats.FirstOrDefault());
@@ -278,9 +288,11 @@ public sealed partial class ExportDialogViewModel : ObservableObject
         return _userTuningValue is { } user && TuningParameter is { } tuning ? values.With(tuning.Key, user) : values;
     }
 
-    private void SelectFormat(IImageFormat? format)
+    /// <param name="format">選ぶ形式</param>
+    /// <param name="rememberPrevious">今の形式のオプションの値を覚えるか（プリセットの値を入れるときは、覚えた値で上書きしないように false）</param>
+    private void SelectFormat(IImageFormat? format, bool rememberPrevious = true)
     {
-        if (_selectedFormat is { } previous) _formatOptions[previous.Id] = CurrentFormatValues();
+        if (rememberPrevious && _selectedFormat is { } previous) _formatOptions[previous.Id] = CurrentFormatValues();
         foreach (var option in _options) option.ValueChanged -= OnOptionValueChanged;
         _userTuningValue = null;
 
@@ -299,6 +311,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
         OnPropertyChanged(nameof(CanUseSizeLimit));
         OnPropertyChanged(nameof(IsSizeLimitActive));
         SaveCommand.NotifyCanExecuteChanged();
+        SavePresetCommand.NotifyCanExecuteChanged();
         RefreshFileName();
         OnSettingsChanged();
     }
@@ -418,11 +431,160 @@ public sealed partial class ExportDialogViewModel : ObservableObject
         }
     }
 
-    /// <summary>保存の設定が変わった: 変更を知らせ、保存サイズを計算し直す</summary>
+    /// <summary>
+    /// 保存の設定が変わった: 変更を知らせ、保存サイズを計算し直す。プリセットの値を入れている最中でなければ、
+    /// プリセットの選択欄を空にする（どのプリセットとも違う印。設計書 F-17）
+    /// </summary>
     private void OnSettingsChanged()
     {
+        if (!_applyingPreset) ClearSelectedPreset();
         OnPropertyChanged(nameof(Settings));
         RequestSize();
+    }
+
+    // ---------------------------------------------------------------- 保存のプリセット（設計書 F-17）
+
+    /// <summary>設定のプリセットのすべて（登録されていない形式のものも。保存・削除はこれを書き換える）</summary>
+    private readonly IList<ExportPresetData> _allPresets;
+    private readonly Action? _presetsChanged;
+
+    /// <summary>プリセットの値を入れている最中（その間の変更では、選択欄を空にしない）</summary>
+    private bool _applyingPreset;
+
+    private IReadOnlyList<ExportPresetData> _presets = [];
+    private ExportPresetData? _selectedPreset;
+
+    /// <summary>
+    /// 選択欄に出すプリセット（保存した順）。登録されていない形式（プラグインを外したなど）のものは出さない
+    /// </summary>
+    public IReadOnlyList<ExportPresetData> Presets => _presets;
+
+    /// <summary>
+    /// 選んでいるプリセット。選ぶと、形式・オプション・品質の決め方と上限・背景色がその値になる（出力先とファイル名は変えない）。
+    /// 値を変えると null（選択欄は空）になる
+    /// </summary>
+    public ExportPresetData? SelectedPreset
+    {
+        get => _selectedPreset;
+        set
+        {
+            if (value is null || ReferenceEquals(value, _selectedPreset) || !_presets.Contains(value)) return;
+            ApplyPreset(value);
+            SetSelectedPreset(value);
+        }
+    }
+
+    private void SetSelectedPreset(ExportPresetData? preset)
+    {
+        if (ReferenceEquals(preset, _selectedPreset)) return;
+        _selectedPreset = preset;
+        OnPropertyChanged(nameof(SelectedPreset));
+        DeletePresetCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ClearSelectedPreset() => SetSelectedPreset(null);
+
+    private void RefreshPresets()
+    {
+        _presets = _allPresets.Where(p => Formats.Any(f => string.Equals(f.Id, p.FormatId, StringComparison.Ordinal))).ToList();
+        OnPropertyChanged(nameof(Presets));
+    }
+
+    /// <summary>プリセットの値を入力欄に入れる（変更の知らせと保存サイズの計算は、最後に 1 回だけ）</summary>
+    private void ApplyPreset(ExportPresetData preset)
+    {
+        var format = Formats.First(f => string.Equals(f.Id, preset.FormatId, StringComparison.Ordinal));
+        _applyingPreset = true;
+        try
+        {
+            // 今の形式の値を覚えてから、プリセットの形式の値を、プリセットの値で置き換える（無ければその形式の既定値）
+            if (_selectedFormat is { } previous) _formatOptions[previous.Id] = CurrentFormatValues();
+            _formatOptions[format.Id] = preset.Options ?? ParameterValues.Defaults(format.Encoder!.Options);
+            _useSizeLimit = preset.UseSizeLimit;
+            _sizeLimitKB = Math.Clamp(preset.SizeLimitKB, ExportSettingsData.MinSizeLimitKB, ExportSettingsData.MaxSizeLimitKB);
+            Background.SetValue(preset.Background);
+            // 同じ形式でも、入力欄を作り直して値を出す（品質の決め方も、ここで入力欄に当てはめる）
+            SelectFormat(format, rememberPrevious: false);
+        }
+        finally
+        {
+            _applyingPreset = false;
+        }
+        OnPropertyChanged(nameof(UseSizeLimit));
+        OnPropertyChanged(nameof(UseQuality));
+        OnPropertyChanged(nameof(IsSizeLimitActive));
+        OnPropertyChanged(nameof(SizeLimitKB));
+        OnPropertyChanged(nameof(SizeLimitText));
+        // 設定の変更の知らせと保存サイズの計算は、SelectFormat が最後の値で行っている
+    }
+
+    private bool CanSavePreset() => !IsSaving && _selectedFormat is not null;
+
+    /// <summary>
+    /// プリセットの［保存…］: 名前を入れて、今の値（形式・その形式のオプション・品質の決め方と上限・背景色）をプリセットにする。
+    /// 同じ名前（大文字と小文字は区別しない）があれば M34 で上書きを確かめ、［いいえ］なら保存しない。
+    /// 100 件あるときに新しい名前で保存しようとしたら M39 を出す。保存したら設定に書き、選択欄をそのプリセットにする
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanSavePreset))]
+    private void SavePreset()
+    {
+        if (!CanSavePreset()) return;
+        var input = new NameInputDialogViewModel(Strings.ExportPreset_SaveTitle, Strings.Preset_NameLabel, _selectedPreset?.Name);
+        if (!_dialogs.ShowNameInputDialog(input) || input.AcceptedName is not { } name) return;
+
+        int index = IndexOfPreset(name);
+        if (index >= 0)
+        {
+            if (!_dialogs.Confirm(Messages.M34_ConfirmOverwritePreset(_allPresets[index].Name))) return;
+        }
+        else if (_allPresets.Count >= PresetName.MaxCount)
+        {
+            _dialogs.ShowWarning(Messages.M39_TooManyPresets(PresetName.MaxCount));
+            return;
+        }
+
+        var preset = new ExportPresetData
+        {
+            Name = name,
+            FormatId = _selectedFormat!.Id,
+            Options = CurrentFormatValues(),
+            UseSizeLimit = UseSizeLimit,
+            SizeLimitKB = SizeLimitKB,
+            Background = Background.ColorText,
+        };
+        if (index >= 0) _allPresets[index] = preset; // 並びの位置は変えない
+        else _allPresets.Add(preset);
+        _presetsChanged?.Invoke();
+        _log.Write($"Export preset saved: {name} ({preset.FormatId})");
+
+        RefreshPresets();
+        SetSelectedPreset(preset); // 値は今のままなので、入れ直さない
+    }
+
+    private bool CanDeletePreset() => !IsSaving && _selectedPreset is not null;
+
+    /// <summary>プリセットの［削除］: 選んでいるプリセットを、M35 で確かめてから消す（今の値は変えない）。消したら設定に書く</summary>
+    [RelayCommand(CanExecute = nameof(CanDeletePreset))]
+    private void DeletePreset()
+    {
+        if (!CanDeletePreset() || _selectedPreset is not { } preset) return;
+        if (!_dialogs.Confirm(Messages.M35_ConfirmDeletePreset(preset.Name))) return;
+
+        _allPresets.Remove(preset);
+        _presetsChanged?.Invoke();
+        _log.Write($"Export preset deleted: {preset.Name}");
+        ClearSelectedPreset();
+        RefreshPresets();
+    }
+
+    /// <summary>同じ名前のプリセットの位置（登録されていない形式のものも含めて探す。名前は重ならないため）。無ければ -1</summary>
+    private int IndexOfPreset(string name)
+    {
+        for (int i = 0; i < _allPresets.Count; i++)
+        {
+            if (PresetName.Comparer.Equals(_allPresets[i].Name, name)) return i;
+        }
+        return -1;
     }
 
     // ---------------------------------------------------------------- 保存サイズ（設計書 F-09）
@@ -661,7 +823,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
     /// <summary>保存の処理をしているか（このあいだは、ボタンを無効にし、ダイアログを閉じさせない）</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ChangeFolderCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ChangeFolderCommand), nameof(SavePresetCommand), nameof(DeletePresetCommand))]
     private bool _isSaving;
 
     /// <summary>保存の処理をしていないか（［キャンセル］を押せるか）</summary>

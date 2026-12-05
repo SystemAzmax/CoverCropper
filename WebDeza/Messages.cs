@@ -58,6 +58,15 @@ public static class Messages
         => Format(Strings.M33_SettingsReset,
             string.Join(Strings.M33_ItemSeparator, SettingsCategories.Split(categories).Select(SettingsCategories.Name)));
 
+    /// <summary>M34: プリセットを保存するときに、同じ名前のプリセットがある（上書きしてよいか確かめる。設計書 F-17）</summary>
+    public static string M34_ConfirmOverwritePreset(string name) => Format(Strings.M34_ConfirmOverwritePreset, name);
+
+    /// <summary>M35: プリセットを削除してよいか確かめる（設計書 F-17）</summary>
+    public static string M35_ConfirmDeletePreset(string name) => Format(Strings.M35_ConfirmDeletePreset, name);
+
+    /// <summary>M39: プリセットが上限の数あるときに、新しい名前で保存しようとした（設計書 F-17）</summary>
+    public static string M39_TooManyPresets(int max) => Format(Strings.M39_TooManyPresets, max);
+
     /// <summary>M29: 開けなかった画像（1 行目に件数、続けてファイル名と理由を 1 行ずつ）</summary>
     public static string M29_OpenFailed(IReadOnlyList<(string FileName, string Reason)> failures)
     {
