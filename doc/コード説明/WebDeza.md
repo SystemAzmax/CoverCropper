@@ -6,7 +6,7 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 |---|---|
 | 種類 | WPF アプリ（`WinExe`・`net10.0-windows`・x64）。プロジェクト名・名前空間は `WebDeza`、製品名・exe 名は `webDeza` |
 | 参照 | WebDeza.Imaging・WebDeza.Imaging.Wic・WebDeza.Core・WebDeza.Modules、NuGet: CommunityToolkit.Mvvm |
-| 見た目 | WPF 組み込みの Fluent テーマ（`App.xaml` の `ThemeMode="System"`。明暗は Windows の設定に合わせる） |
+| 見た目 | WPF 組み込みの Fluent テーマ。明暗は設定のテーマ（既定はダーク。`App.xaml` には既定の `ThemeMode="Dark"` を書き、起動したときに `DisplayTheme.Apply` で設定のテーマへ切り替える） |
 | 設定・ログ | `%APPDATA%\webDeza\settings.json`・`logs\app.log` |
 | 関連する設計書 | `WebDeza/doc/webDeza_設計書.md`（特に 4 章の画面、5.6 の構成、5.7 の座標系、5.8 の処理の順序、5.10 の注意点） |
 
@@ -63,7 +63,8 @@ MainWindow ──DataContext──▶ MainViewModel
 3. `FormatRegistry`・`FilterRegistry`・`ToolRegistry` を作り、`AppModules.Register` で登録
 4. 設定は**形式の登録の後に**読んで検証する（形式 Id とオプションの検証に使うため。言語と合わせて 2 回読む）
 5. `new MainViewModel(formats, settingsService, new DialogService(), log, tools, filters)`
-6. `new MainWindow(viewModel).Show()`、コマンドライン引数があれば `OpenPathsAsync`
+6. 画面のテーマを当てる（`DisplayTheme.Apply(this, viewModel.SelectedTheme)`。設定に無ければダーク）。ログに書き、`ThemeChangeRequested` を受けてその場で切り替えるようにする（設計書 F-12）。**ウィンドウを作る前に**当てる
+7. `new MainWindow(viewModel).Show()`、コマンドライン引数があれば `OpenPathsAsync`
 
 ## 4. ViewModel
 
@@ -103,6 +104,7 @@ private Task CropAsync() { … }                     // → CropCommand（非同
 | 保存 | `ExportCommand`・`ExportAllCommand`（保存のダイアログを開く） |
 | 閉じる・終了 | `CloseCommand`・`CloseAllCommand`・`ExitCommand`・`ConfirmExit()` |
 | 表示の言語 | `RunningLanguage`（今の画面の言語）・`SelectedLanguage`（次の起動で使う言語。メニューのチェック）・`SelectLanguageCommand`（設定に保存して M32） |
+| 画面のテーマ | `SelectedTheme`（今のテーマ。メニューのチェック）・`SelectThemeCommand`（`ThemeChangeRequested` で App に切り替えを頼み、設定に保存する。メッセージは出さない） |
 | 設定の管理 | `ResetSettingsCommand`（まとまりを選んで既定値に戻し、画面に反映して M33）・`WindowPlacementResetRequested`（メインウィンドウを既定の位置と大きさにするよう View に頼むイベント） |
 
 ### 4.3 画像を開く流れ
@@ -212,6 +214,7 @@ ExportDialogViewModel
 | `NaturalStringComparer` | エクスプローラーと同じ自然順（`img2` < `img10`） |
 | `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25）。`Reset` は、選んだまとまりの項目だけを既定値にする（表示の言語は戻さない）。プリセットは `ValidateExportPresets`・`ValidateFilterPresets` で確かめる（フィルターのプリセットのために `FilterRegistry` も受け取る）。設定の書き出しは `ExportTo`、読み込みは `ImportFrom`（読めなければ `SettingsImportException`）で読んで検証し、`Import` で選んだまとまりだけを入れる（プリセットは足す） |
 | `DisplayLanguage` | 表示の言語（`ja`・`en`）を決める（`Resolve`）・設定の値を確かめる（`Normalize`）・`CurrentUICulture` に入れる（`Apply`）。設計書 F-16 |
+| `DisplayTheme` | 画面のテーマ（`dark`・`light`・`system`）を決める（`Resolve`。無し・知らない値はダーク）・設定の値を確かめる（`Normalize`）・`ThemeMode` にする（`ToThemeMode`）・`Application.ThemeMode` に入れる（`Apply`）。試験的な API の警告 WPF0001 は、ここだけで抑える。設計書 F-12 |
 | `ParameterValuesJsonConverter` | `ParameterValues` ⇔ `{ "quality": 85 }` の JSON。小数部の無い数値は long、ある数値は double |
 | `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズと設定の項目と名前の入力のダイアログ・既定のアプリで開く（`OpenWithDefaultApp`）。テストでは偽物に差し替える |
 | `AppAboutInfo`・`AppDisplayName`・`AppInfoProvider` | メニュー［ヘルプ］の「アプリの情報」（設計書 F-15）。StoreReleaseKit のひな形をコピーしたもので、キットと見比べやすいように、名前の付け方（`USER_GUIDE_BASE_URL` など）・コメント・テストのメソッド名（日本語）はひな形のまま。`AppInfoProvider.GetProductName()` が、ウィンドウとメッセージのタイトルに出すアプリ名（表示言語に合わせる）。バージョンは csproj の `<Version>`、著作権表記は `<Copyright>` から取る。使い方ガイドの URL（`USER_GUIDE_BASE_URL`）は、このリポジトリではなく公開リポジトリ `SystemAzmax/webDeza` の `docs`（このリポジトリは完成後にプライベートにするため） |

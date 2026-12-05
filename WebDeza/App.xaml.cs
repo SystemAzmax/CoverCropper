@@ -55,6 +55,12 @@ public partial class App : Application
 
         var viewModel = new MainViewModel(formats, settingsService, new DialogService(), log, tools, filters);
 
+        // 画面のテーマは、ウィンドウを作る前に当てる（設定で選んだもの。選んでいなければダーク。設計書 F-12）。
+        // メニューで選び直したら、その場で切り替える
+        DisplayTheme.Apply(this, viewModel.SelectedTheme);
+        log.Write($"Theme: {viewModel.SelectedTheme} (setting: {viewModel.Settings.Theme ?? "none"})");
+        viewModel.ThemeChangeRequested += (_, theme) => DisplayTheme.Apply(this, theme);
+
         var window = new MainWindow(viewModel);
         MainWindow = window;
         window.Show();

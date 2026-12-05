@@ -137,10 +137,20 @@
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.Menu_View_Fit}" InputGestureText="Ctrl+0" Command="{Binding ZoomToFitCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Menu_View_ActualSize}" InputGestureText="Ctrl+1" Command="{Binding ZoomToActualSizeCommand}" />
+                <Separator />
+                <!-- 画面のテーマ（明暗。設計書 F-12）。選んだテーマにチェックを付け、その場で切り替わる。
+                     チェックの扱いは言語と同じ（ViewModel が選んだテーマを知らせ直す） -->
+                <MenuItem x:Name="ThemeMenu" Header="{x:Static res:Strings.Menu_View_Theme}">
+                    <MenuItem Header="{x:Static res:Strings.Menu_View_Theme_Dark}" Command="{Binding SelectThemeCommand}"
+                              CommandParameter="dark" IsCheckable="True" IsChecked="{Binding IsDarkThemeSelected, Mode=OneWay}" />
+                    <MenuItem Header="{x:Static res:Strings.Menu_View_Theme_Light}" Command="{Binding SelectThemeCommand}"
+                              CommandParameter="light" IsCheckable="True" IsChecked="{Binding IsLightThemeSelected, Mode=OneWay}" />
+                    <MenuItem Header="{x:Static res:Strings.Menu_View_Theme_System}" Command="{Binding SelectThemeCommand}"
+                              CommandParameter="system" IsCheckable="True" IsChecked="{Binding IsSystemThemeSelected, Mode=OneWay}" />
+                </MenuItem>
                 <!-- 表示の言語（設計書 F-16）。選んだ言語にチェックを付け、次の起動から切り替わる。
                      Fluent テーマは IsCheckable の項目にだけチェックの欄を出す。クリックでチェックが切り替わっても、
                      ViewModel が選んだ言語を知らせ直して、チェックを選んである言語に戻す -->
-                <Separator />
                 <MenuItem x:Name="LanguageMenu" Header="{x:Static res:Strings.Menu_View_Language}">
                     <MenuItem Header="{x:Static res:Strings.Menu_View_Language_Japanese}" Command="{Binding SelectLanguageCommand}"
                               CommandParameter="ja" IsCheckable="True" IsChecked="{Binding IsJapaneseSelected, Mode=OneWay}" />

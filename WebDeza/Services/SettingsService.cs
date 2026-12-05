@@ -350,6 +350,9 @@ public sealed class SettingsService
         // 表示の言語: 知らない値は、選んでいないことにする（Windows の表示言語に合わせる。設計書 F-16）
         settings.Language = DisplayLanguage.Normalize(settings.Language);
 
+        // 画面のテーマ: 知らない値は、選んでいないことにする（ダーク。設計書 F-12）
+        settings.Theme = DisplayTheme.Normalize(settings.Theme);
+
         // プリセット（設計書 F-17）
         settings.ExportPresets = ValidateExportPresets(settings.ExportPresets);
         settings.FilterPresets = ValidateFilterPresets(settings.FilterPresets);

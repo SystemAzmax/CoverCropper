@@ -82,6 +82,19 @@ public partial class StringsResourceTests
     }
 
     [Fact]
+    public void ThemeNames_EnglishAndJapanese()
+    {
+        // 実装計画書 25-1（V59）: ［テーマ］と、その中の 3 つ
+        Assert.Equal(new[] { "_Theme", "_Dark", "_Light", "Use _Windows Setting" }, ThemeStrings(English));
+        Assert.Equal(new[] { "テーマ(_T)", "ダーク(_D)", "ライト(_L)", "Windows の設定に合わせる(_W)" }, ThemeStrings(Japanese));
+
+        static string?[] ThemeStrings(CultureInfo culture) =>
+            new[] { nameof(Strings.Menu_View_Theme), nameof(Strings.Menu_View_Theme_Dark), nameof(Strings.Menu_View_Theme_Light),
+                nameof(Strings.Menu_View_Theme_System) }
+            .Select(key => Strings.ResourceManager.GetString(key, culture)).ToArray();
+    }
+
+    [Fact]
     public void Strings_FollowsUiCulture_JapaneseInTests()
     {
         // テストは日本語に固定している（TestCulture）。ここが英語になると、日本語で判定するテストが通らない

@@ -88,6 +88,9 @@ public sealed partial class MainViewModel : ObservableObject
         // チェックは次の起動で使う言語に付ける（設定で選んだ言語。選んでいなければ、今の画面と同じ Windows の表示言語の言語）
         RunningLanguage = DisplayLanguage.FromCulture(CultureInfo.CurrentUICulture);
         _selectedLanguage = Settings.Language ?? RunningLanguage;
+
+        // 画面のテーマは、設定で選んだもの（選んでいなければダーク）。起動したときに App がこれを当てる（設計書 F-12）
+        _selectedTheme = DisplayTheme.Resolve(Settings.Theme);
     }
 
     /// <summary>検証済みの設定（変えたら SaveSettingsQuietly で保存する）</summary>
@@ -1261,6 +1264,50 @@ public sealed partial class MainViewModel : ObservableObject
         _log.Write($"Display language selected: {selected} (running: {RunningLanguage})");
         if (selected != RunningLanguage)
             _dialogs.ShowInfo(Messages.M32_LanguageChanged);
+    }
+
+    // ---------------------------------------------------------------- 画面のテーマ（メニュー［表示］→［テーマ］。設計書 F-12）
+
+    /// <summary>今のテーマ（"dark"・"light"・"system"）。メニューのチェックはこれに付ける</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDarkThemeSelected), nameof(IsLightThemeSelected), nameof(IsSystemThemeSelected))]
+    private string _selectedTheme;
+
+    /// <summary>［ダーク］にチェックを付けるか</summary>
+    public bool IsDarkThemeSelected => SelectedTheme == DisplayTheme.Dark;
+
+    /// <summary>［ライト］にチェックを付けるか</summary>
+    public bool IsLightThemeSelected => SelectedTheme == DisplayTheme.Light;
+
+    /// <summary>［Windows の設定に合わせる］にチェックを付けるか</summary>
+    public bool IsSystemThemeSelected => SelectedTheme == DisplayTheme.System;
+
+    /// <summary>テーマを切り替えるよう頼まれた（引数は新しいテーマ。App が受けて、その場でアプリのテーマを変える）</summary>
+    public event EventHandler<string>? ThemeChangeRequested;
+
+    /// <summary>
+    /// メニュー［表示］→［テーマ］の［ダーク］［ライト］［Windows の設定に合わせる］（引数は "dark"・"light"・"system"）。
+    /// 選んであるテーマと同じなら何もしない。違えば、その場で切り替えて設定に保存する（メッセージは出さない）。読み込み中でも選べる。
+    /// メニューの項目は、クリックするとチェックが切り替わる（IsCheckable）ので、何もしないときもチェックの状態を知らせ直して、
+    /// 選んであるテーマのチェックに戻す
+    /// </summary>
+    [RelayCommand]
+    private void SelectTheme(string? theme)
+    {
+        var selected = DisplayTheme.Normalize(theme);
+        if (selected is null || selected == SelectedTheme)
+        {
+            OnPropertyChanged(nameof(IsDarkThemeSelected));
+            OnPropertyChanged(nameof(IsLightThemeSelected));
+            OnPropertyChanged(nameof(IsSystemThemeSelected));
+            return;
+        }
+
+        SelectedTheme = selected;
+        Settings.Theme = selected;
+        ThemeChangeRequested?.Invoke(this, selected);
+        SaveSettingsQuietly();
+        _log.Write($"Theme selected: {selected}");
     }
 
     // ---------------------------------------------------------------- 設定の管理（メニュー［ファイル］→［設定］。設計書 F-17）

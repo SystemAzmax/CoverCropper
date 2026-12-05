@@ -171,13 +171,15 @@ public class MainWindowXamlTests
     [Fact]
     public void ViewMenu_EndsWithLanguageMenu()
     {
-        // 実装計画書 21-1（設計書 F-16）: ［表示］の最後に、区切りと［言語 (Language)］。中は［日本語］［English］で、選んである言語にチェック
+        // 実装計画書 21-1（設計書 F-16）: ［表示］の最後に［言語 (Language)］。中は［日本語］［English］で、選んである言語にチェック。
+        // 25-1 から、区切りと［言語 (Language)］の間に［テーマ］が入る
         var root = Load().Root!;
         Assert.Equal("clr-namespace:WebDeza.Resources", (string?)root.Attribute(XNamespace.Xmlns + "res"));
         var view = ByName(root, "MainMenu").Elements(Presentation + "MenuItem").Single(m => Ja(m, "Header") == "表示(_V)");
         var children = view.Elements().ToList();
 
-        Assert.Equal(Presentation + "Separator", children[^2].Name);
+        Assert.Equal(Presentation + "Separator", children[^3].Name);
+        Assert.Equal("ThemeMenu", (string?)children[^2].Attribute(Xaml + "Name"));
         var language = children[^1];
         Assert.Equal("LanguageMenu", (string?)language.Attribute(Xaml + "Name"));
         Assert.Equal("{x:Static res:Strings.Menu_View_Language}", (string?)language.Attribute("Header"));
@@ -191,6 +193,39 @@ public class MainWindowXamlTests
             items.Select(i => (string?)i.Attribute("IsChecked")));
         // Fluent テーマは IsCheckable の項目にだけチェックを出す（付けないと、チェックが見えない）
         Assert.All(items, i => Assert.Equal("True", (string?)i.Attribute("IsCheckable")));
+    }
+
+    [Fact]
+    public void ViewMenu_HasThemeMenuBeforeLanguage()
+    {
+        // 実装計画書 25-1（設計書 4.3・F-12・V59。Q26 ③）: ［表示］の区切りの後、［言語 (Language)］の前に［テーマ(_T)］。
+        // 中は［ダーク(_D)］［ライト(_L)］［Windows の設定に合わせる(_W)］で、選んであるテーマにチェック
+        var view = ByName(Load(), "MainMenu").Elements(Presentation + "MenuItem").Single(m => Ja(m, "Header") == "表示(_V)");
+        var children = view.Elements().ToList();
+        var theme = children.Single(e => (string?)e.Attribute(Xaml + "Name") == "ThemeMenu");
+        int index = children.IndexOf(theme);
+
+        Assert.Equal(Presentation + "Separator", children[index - 1].Name);
+        Assert.Equal("LanguageMenu", (string?)children[index + 1].Attribute(Xaml + "Name"));
+        Assert.Equal("テーマ(_T)", Ja(theme, "Header"));
+
+        var items = theme.Elements(Presentation + "MenuItem").ToList();
+        Assert.Equal(new[] { "ダーク(_D)", "ライト(_L)", "Windows の設定に合わせる(_W)" }, items.Select(i => Ja(i, "Header")));
+        Assert.Equal(new[] { "dark", "light", "system" }, items.Select(i => (string?)i.Attribute("CommandParameter")));
+        Assert.All(items, i => Assert.Equal("{Binding SelectThemeCommand}", (string?)i.Attribute("Command")));
+        Assert.Equal(new[] { "{Binding IsDarkThemeSelected, Mode=OneWay}", "{Binding IsLightThemeSelected, Mode=OneWay}",
+            "{Binding IsSystemThemeSelected, Mode=OneWay}" }, items.Select(i => (string?)i.Attribute("IsChecked")));
+        Assert.All(items, i => Assert.Equal("True", (string?)i.Attribute("IsCheckable")));
+    }
+
+    [Fact]
+    public void App_ThemeModeInXamlIsDefaultDark()
+    {
+        // 実装計画書 25-1: App.xaml には既定のダークを書き（Fluent の辞書をウィンドウより前に読み込むため）、
+        // 起動したときに設定のテーマへコードで切り替える。Windows の設定に合わせる（System）を既定にしない（Q26 ②）
+        var app = XDocument.Load(FindRepoFile("WebDeza", "App.xaml"));
+
+        Assert.Equal("Dark", (string?)app.Root!.Attribute("ThemeMode"));
     }
 
     [Fact]

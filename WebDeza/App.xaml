@@ -1,11 +1,13 @@
-<!-- 見た目は WPF に組み込まれた Fluent テーマ。明暗は Windows の設定（アプリ モード）に合わせる（実装計画書 7 章の Q3・Q4） -->
+<!-- 見た目は WPF に組み込まれた Fluent テーマ（実装計画書 7 章の Q3）。明暗（ThemeMode）は、起動したときに App.xaml.cs が
+     設定のテーマに切り替える（設計書 F-12。実装計画書 Q26）。ここには既定のダークを書く。コードで初めて ThemeMode を当てても、
+     ウィンドウを作る前には Fluent の辞書が読み込まれず、StaticResource（DefaultButtonStyle など）が見つからないため -->
 <Application x:Class="WebDeza.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:parameters="clr-namespace:WebDeza.Views.Parameters"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              ShutdownMode="OnMainWindowClose"
-             ThemeMode="System">
+             ThemeMode="Dark">
     <Application.Resources>
         <ResourceDictionary>
             <!-- パラメーターの入力欄（フィルターと保存の形式のオプションで使う。設計書 5.6） -->

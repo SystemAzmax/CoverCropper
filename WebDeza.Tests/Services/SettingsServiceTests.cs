@@ -268,6 +268,43 @@ public class SettingsServiceTests
         Assert.Null(SettingsService.LoadLanguage(temp.Combine("none.json")));
     }
 
+    [Theory]
+    [InlineData("{}", null)]                                    // 選んでいない（ダーク）
+    [InlineData("""{ "Theme": "dark" }""", "dark")]
+    [InlineData("""{ "Theme": "light" }""", "light")]
+    [InlineData("""{ "Theme": "system" }""", "system")]
+    [InlineData("""{ "Theme": null }""", null)]
+    [InlineData("""{ "Theme": "blue" }""", null)]               // 知らない値は、選んでいないことにする（設計書 F-12。V59）
+    [InlineData("""{ "Theme": "Dark" }""", null)]
+    [InlineData("""{ "Theme": "" }""", null)]
+    public void Load_Theme_UnknownValueBecomesNull(string json, string? expected)
+    {
+        using var temp = new TempFolder();
+
+        var result = LoadJson(temp, json);
+
+        Assert.Equal(expected, result.Settings.Theme);
+        Assert.Empty(result.Messages);
+    }
+
+    [Theory]
+    [InlineData("dark")]
+    [InlineData("light")]
+    [InlineData("system")]
+    public void SaveThenLoad_Theme_RoundTrip(string theme)
+    {
+        // V59: 保存して読み直すと同じ
+        using var temp = new TempFolder();
+        var path = temp.Combine("settings.json");
+        var service = new SettingsService(_formats, path);
+        var settings = service.Load().Settings;
+        settings.Theme = theme;
+
+        service.Save(settings);
+
+        Assert.Equal(theme, new SettingsService(_formats, path).Load().Settings.Theme);
+    }
+
     // ---------------------------------------------------------------- V18: 保存して読み直す
 
     [Fact]
@@ -354,6 +391,7 @@ public class SettingsServiceTests
         WindowLeft = 100, WindowTop = 50, WindowWidth = 1500, WindowHeight = 950, WindowMaximized = true,
         ExportDialogWidth = 1200, ExportDialogHeight = 800, ExportPreviewSideBySide = false,
         Language = "en",
+        Theme = "light",
         ExportPresets = [new ExportPresetData { Name = "Web", FormatId = "png" }, new ExportPresetData { Name = "外した形式", FormatId = "avif-plugin" }],
         FilterPresets = [new FilterPresetData { Name = "弱め", FilterId = "blur" }],
     };
@@ -394,6 +432,7 @@ public class SettingsServiceTests
             Assert.Equal(Part(expected, category), Part(settings, category));
         }
         Assert.Equal("en", settings.Language); // 表示の言語は戻さない（Q22 ④）
+        Assert.Equal("light", settings.Theme); // テーマも戻さない（実装計画書 Q26 ④）
     }
 
     [Fact]

@@ -44,6 +44,12 @@ public sealed class AppSettings
     /// </summary>
     public string? Language { get; set; }
 
+    /// <summary>
+    /// 画面のテーマ: "dark"（ダーク）・"light"（ライト）・"system"（Windows の設定に合わせる）。null は、選んでいない（ダーク）。
+    /// メニュー［表示］→［テーマ］で選ぶと、その場で切り替わる。既定値に戻す・書き出し・読み込みでは扱わない（設計書 F-12）
+    /// </summary>
+    public string? Theme { get; set; }
+
     /// <summary>保存のプリセット（保存のダイアログで名前を付けて保存したもの。設計書 F-17）。保存した順</summary>
     public List<ExportPresetData> ExportPresets { get; set; } = new();
 

@@ -1404,4 +1404,113 @@ public sealed class MainViewModelCommandTests : IDisposable
         Assert.Equal("ja", vm.Settings.Language);
         Assert.Empty(_dialogs.Infos);                         // 今の画面の言語に戻したので出さない
     }
+
+    // ---------------------------------------------------------------- V59: 画面のテーマ（メニュー［表示］→［テーマ］。設計書 F-12）
+
+    private string? SavedTheme()
+    {
+        var path = _temp.Combine("settings.json");
+        if (!File.Exists(path)) return "no file";
+        return (string?)System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!["Theme"];
+    }
+
+    [Fact]
+    public void Theme_NoSetting_IsDark()
+    {
+        // Q26 ②: 選んでいなければダーク
+        Assert.Null(_vm.Settings.Theme);
+        Assert.Equal("dark", _vm.SelectedTheme);
+        Assert.Equal((true, false, false), (_vm.IsDarkThemeSelected, _vm.IsLightThemeSelected, _vm.IsSystemThemeSelected));
+    }
+
+    [Theory]
+    [InlineData("""{ "Theme": "light" }""", "light")]
+    [InlineData("""{ "Theme": "system" }""", "system")]
+    [InlineData("""{ "Theme": "blue" }""", "dark")]           // 知らない値はダーク
+    public void Theme_FromSetting(string json, string expected)
+    {
+        File.WriteAllText(_temp.Combine("settings2.json"), json);
+        var vm = new MainViewModel(_formats, new SettingsService(_formats, _temp.Combine("settings2.json")),
+            _dialogs, new AppLog(_temp.Combine("logs", "app.log")));
+
+        Assert.Equal(expected, vm.SelectedTheme);
+    }
+
+    [Theory]
+    [InlineData("light", false, true, false)]
+    [InlineData("system", false, false, true)]
+    public void SelectTheme_Other_SwitchesAndSaves(string theme, bool dark, bool light, bool system)
+    {
+        // Q26 ③: その場で切り替え（App に頼む）、設定に保存する。メッセージは出さない
+        var changed = new List<string?>();
+        var requested = new List<string>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        _vm.ThemeChangeRequested += (_, t) => requested.Add(t);
+        Assert.True(_vm.SelectThemeCommand.CanExecute(theme));
+
+        _vm.SelectThemeCommand.Execute(theme);
+
+        Assert.Equal(new[] { theme }, requested);
+        Assert.Equal(theme, _vm.Settings.Theme);
+        Assert.Equal(theme, SavedTheme());
+        Assert.Equal(theme, _vm.SelectedTheme);
+        Assert.Equal((dark, light, system), (_vm.IsDarkThemeSelected, _vm.IsLightThemeSelected, _vm.IsSystemThemeSelected));
+        Assert.Contains(nameof(MainViewModel.IsDarkThemeSelected), changed);
+        Assert.Contains(nameof(MainViewModel.IsLightThemeSelected), changed);
+        Assert.Contains(nameof(MainViewModel.IsSystemThemeSelected), changed);
+        Assert.Empty(_dialogs.Infos);
+        Assert.Contains($"Theme selected: {theme}", File.ReadAllText(_temp.Combine("logs", "app.log")));
+    }
+
+    [Fact]
+    public void SelectTheme_BackToDark_SavesDark()
+    {
+        // ダークに戻したときも「選んだ」ものとして保存する（チェックはダークに移る）
+        _vm.SelectThemeCommand.Execute("light");
+        var requested = new List<string>();
+        _vm.ThemeChangeRequested += (_, t) => requested.Add(t);
+
+        _vm.SelectThemeCommand.Execute("dark");
+
+        Assert.Equal(new[] { "dark" }, requested);
+        Assert.Equal("dark", _vm.Settings.Theme);
+        Assert.Equal("dark", SavedTheme());
+        Assert.True(_vm.IsDarkThemeSelected);
+        Assert.False(_vm.IsLightThemeSelected);
+    }
+
+    [Fact]
+    public void SelectTheme_SameAsSelected_DoesNothing()
+    {
+        // クリックでメニューのチェックが外れても、選んであるテーマのチェックに戻すため、チェックの状態だけは知らせ直す
+        var changed = new List<string?>();
+        var requested = new List<string>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        _vm.ThemeChangeRequested += (_, t) => requested.Add(t);
+
+        _vm.SelectThemeCommand.Execute("dark");
+
+        Assert.Equal(new[] { nameof(MainViewModel.IsDarkThemeSelected), nameof(MainViewModel.IsLightThemeSelected),
+            nameof(MainViewModel.IsSystemThemeSelected) }, changed);
+        Assert.Empty(requested);
+        Assert.True(_vm.IsDarkThemeSelected);
+        Assert.Null(_vm.Settings.Theme);                      // 選んでいないまま（ダーク）
+        Assert.Equal("no file", SavedTheme());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("blue")]
+    [InlineData("Light")]
+    public void SelectTheme_UnknownTheme_DoesNothing(string? theme)
+    {
+        var requested = new List<string>();
+        _vm.ThemeChangeRequested += (_, t) => requested.Add(t);
+
+        _vm.SelectThemeCommand.Execute(theme);
+
+        Assert.Empty(requested);
+        Assert.Equal("dark", _vm.SelectedTheme);
+        Assert.Null(_vm.Settings.Theme);
+    }
 }

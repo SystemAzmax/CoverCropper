@@ -53,6 +53,7 @@ public sealed class SettingsTransferTests : IDisposable
             WindowLeft = 10, WindowTop = 20, WindowWidth = 1500, WindowHeight = 950, WindowMaximized = true,
             ExportDialogWidth = 1200, ExportDialogHeight = 800, ExportPreviewSideBySide = false,
             Language = "en",
+            Theme = "light",
             ExportPresets = [Export("Web"), Export("高画質", 95)],
             FilterPresets = [Filter("弱め"), Filter("強め", 200)],
         };
@@ -85,7 +86,7 @@ public sealed class SettingsTransferTests : IDisposable
 
         var json = JsonNode.Parse(File.ReadAllText(ExportPath))!.AsObject();
         Assert.Equal(new[] { "Format", "Version", "OutputFolder", "LastOpenFolder", "Export", "SelectionAspect", "ExportPresets", "FilterPresets" },
-            json.Select(p => p.Key)); // 先頭に、webDeza の設定であることと形の版。ウィンドウ・ダイアログの大きさ・言語は書かない
+            json.Select(p => p.Key)); // 先頭に、webDeza の設定であることと形の版。ウィンドウ・ダイアログの大きさ・言語・テーマは書かない
         Assert.Equal("webDeza-settings", json["Format"]!.GetValue<string>());
         Assert.Equal(1, json["Version"]!.GetValue<int>());
         Assert.Equal(70, json["ExportPresets"]![0]!["Options"]!["quality"]!.GetValue<long>());
@@ -127,13 +128,13 @@ public sealed class SettingsTransferTests : IDisposable
     // ---------------------------------------------------------------- 読み込み（ファイル）
 
     [Fact]
-    public void ExportThenImport_AllCategories_IsSame_ExceptWindowAndLanguage()
+    public void ExportThenImport_AllCategories_IsSame_ExceptWindowLanguageAndTheme()
     {
         var source = Changed();
         Service().ExportTo(source, ExportPath);
 
         var result = Service().ImportFrom(ExportPath);
-        var target = new AppSettings { Language = "ja", WindowWidth = 800 };
+        var target = new AppSettings { Language = "ja", Theme = "system", WindowWidth = 800 };
         int skipped = Service().Import(target, result.Settings, result.Categories);
 
         Assert.Equal(SettingsCategories.Transferable, result.Categories);
@@ -142,6 +143,7 @@ public sealed class SettingsTransferTests : IDisposable
         foreach (var category in SettingsCategories.Split(SettingsCategories.Transferable))
             Assert.Equal(Part(source, category), Part(target, category));
         Assert.Equal(("ja", 800.0, false, true), (target.Language, target.WindowWidth, target.WindowMaximized, target.ExportPreviewSideBySide));
+        Assert.Equal("system", target.Theme); // テーマは読み込まない（実装計画書 Q26 ④）
     }
 
     [Fact]
