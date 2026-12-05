@@ -1,6 +1,7 @@
 using System.IO;
 using WebDeza.Core;
 using WebDeza.Imaging;
+using WebDeza.Imaging.Filters;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Wic;
 using WebDeza.Models;
@@ -203,5 +204,37 @@ public sealed class MainViewModelSettingsTests : IDisposable
         vm.ResetSettingsCommand.Execute(null);
 
         Assert.Equal("jpeg", vm.Settings.Export.FormatId);
+    }
+
+    [Fact]
+    public void FilterPresets_AreSharedWithSettings_AndResetClearsPanel()
+    {
+        // V54: 編集パネルで保存したフィルターのプリセットは、すぐに設定ファイルに書く。既定値に戻すと、パネルの選択欄も空になる
+        var filters = new FilterRegistry();
+        filters.Register(new FakeFilter());
+        var vm = new MainViewModel(_formats, new SettingsService(_formats, SettingsPath, filters), _dialogs,
+            new AppLog(_temp.Combine("logs", "app.log")), filters: filters);
+        var panel = vm.FilterPanel;
+        ((NumericParameterViewModel)panel.Parameters[0]).SliderValue = 40;
+        _dialogs.OnNameInputDialog = input => { input.Name = "弱め"; return true; };
+
+        panel.SavePresetCommand.Execute(null);
+
+        Assert.Equal(new[] { "弱め" }, vm.Settings.FilterPresets.Select(p => p.Name));
+        var saved = Assert.Single(Saved().FilterPresets);
+        Assert.Equal(("弱め", "fake", 40), (saved.Name, saved.FilterId, saved.Values!.Get<int>(FakeFilter.AmountKey)));
+        Assert.Same(panel.Presets[0], panel.SelectedPreset);
+
+        ChooseInDialog(SettingsCategory.FilterPresets);
+        vm.ResetSettingsCommand.Execute(null);
+
+        Assert.Empty(vm.Settings.FilterPresets);
+        Assert.Empty(Saved().FilterPresets);
+        Assert.Empty(panel.Presets);
+        Assert.Null(panel.SelectedPreset);
+        Assert.Equal("設定を既定値に戻しました: フィルターのプリセット", vm.StatusMessage);
+
+        panel.SavePresetCommand.Execute(null); // 戻した後も、設定の新しいリストに保存する
+        Assert.Single(Saved().FilterPresets);
     }
 }

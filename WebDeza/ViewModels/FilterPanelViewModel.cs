@@ -6,7 +6,9 @@ using WebDeza.Core;
 using WebDeza.Imaging;
 using WebDeza.Imaging.Filters;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Models;
 using WebDeza.Resources;
+using WebDeza.Services;
 
 namespace WebDeza.ViewModels;
 
@@ -27,6 +29,8 @@ namespace WebDeza.ViewModels;
 /// 画像が変わった（確定・元に戻す・やり直し）後と、ほかの画像に切り替えた後は、値を 1 つ変えるか、選び直すまで休む
 /// （プレビューを出さず、［適用］も無効。IsResting）。適用した直後に、新しい画像にかけたプレビューが出て、
 /// 二重にかかったように見えるのを防ぐため（設計書 F-06）。ほかのフィルターは、既定値で何もしないので、休みは見た目に表れない。
+/// フィルターのプリセット（設計書 F-17）: 選んでいるフィルターのプリセットを選ぶと、値がその値になり、プレビューが出る。
+/// 値を変える・［リセット］・［適用］（値が既定値に戻る）・ほかのフィルターや画像に切り替えると、選択欄は空になる。
 /// UI のスレッドだけから使う。
 /// </remarks>
 public sealed partial class FilterPanelViewModel : ObservableObject
@@ -44,6 +48,9 @@ public sealed partial class FilterPanelViewModel : ObservableObject
     private readonly AppLog _log;
     private readonly TimeSpan _previewInterval;
     private readonly EditApplier _applyEdit;
+    private readonly IDialogService? _dialogs;
+    private readonly Func<IList<FilterPresetData>> _allPresets;
+    private readonly Action? _presetsChanged;
 
     private IImageFilter? _selectedFilter;
     private IReadOnlyList<ParameterViewModel> _parameters = [];
@@ -65,7 +72,14 @@ public sealed partial class FilterPanelViewModel : ObservableObject
     /// <param name="log">プレビューの計算に失敗したときに書くログ</param>
     /// <param name="previewInterval">プレビューを更新する間隔（null なら DefaultPreviewInterval）</param>
     /// <param name="applyEdit">［適用］で編集を確定させる入り口（null なら DocumentViewModel.ApplyEditAsync を直に呼ぶ）</param>
-    public FilterPanelViewModel(FilterRegistry filters, AppLog log, TimeSpan? previewInterval = null, EditApplier? applyEdit = null)
+    /// <param name="dialogs">プリセットの名前の入力と確かめに使う（null ならプリセットを保存・削除できない）</param>
+    /// <param name="presets">
+    /// 設定のフィルターのプリセットのすべて（登録されていないフィルターのものも）を返す。保存・削除はこれを書き換える。
+    /// 設定を既定値に戻すと別のリストになるので、使うたびに呼ぶ（null ならこのパネルだけのリスト）
+    /// </param>
+    /// <param name="presetsChanged">プリセットを保存・削除したときに呼ぶ（設定ファイルに書く）</param>
+    public FilterPanelViewModel(FilterRegistry filters, AppLog log, TimeSpan? previewInterval = null, EditApplier? applyEdit = null,
+        IDialogService? dialogs = null, Func<IList<FilterPresetData>>? presets = null, Action? presetsChanged = null)
     {
         ArgumentNullException.ThrowIfNull(filters);
         ArgumentNullException.ThrowIfNull(log);
@@ -73,6 +87,10 @@ public sealed partial class FilterPanelViewModel : ObservableObject
         _previewInterval = previewInterval ?? DefaultPreviewInterval;
         _applyEdit = applyEdit ?? ((document, name, edit, changedRegion, newSelection, resetView)
             => document.ApplyEditAsync(name, edit, changedRegion, newSelection, resetView));
+        _dialogs = dialogs;
+        var ownPresets = new List<FilterPresetData>();
+        _allPresets = presets ?? (() => ownPresets);
+        _presetsChanged = presetsChanged;
         Filters = filters.All.Where(f => f.Parameters.Count > 0).ToList();
         SelectedFilter = Filters.FirstOrDefault();
     }
@@ -98,6 +116,9 @@ public sealed partial class FilterPanelViewModel : ObservableObject
             foreach (var parameter in _parameters) parameter.ValueChanged += OnParameterValueChanged;
             OnPropertyChanged();
             OnPropertyChanged(nameof(Parameters));
+            ClearSelectedPreset();
+            RefreshPresets();
+            SavePresetCommand.NotifyCanExecuteChanged();
             OnValuesChanged();
         }
     }
@@ -197,9 +218,10 @@ public sealed partial class FilterPanelViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanReset))]
     private void Reset() => ResetValues(rest: false);
 
-    /// <summary>すべての値を既定値に戻す。rest なら、値を変えるか選び直すまで休む</summary>
+    /// <summary>すべての値を既定値に戻す（プリセットの選択欄も空にする）。rest なら、値を変えるか選び直すまで休む</summary>
     private void ResetValues(bool rest)
     {
+        ClearSelectedPreset();
         _resting = rest;
         _changingValues = true;
         try
@@ -217,6 +239,7 @@ public sealed partial class FilterPanelViewModel : ObservableObject
     {
         if (_changingValues) return;
         _resting = false; // 値を変えたら休みをやめる
+        ClearSelectedPreset(); // どのプリセットとも違う印
         OnValuesChanged();
     }
 
@@ -248,6 +271,124 @@ public sealed partial class FilterPanelViewModel : ObservableObject
                 ApplyCommand.NotifyCanExecuteChanged();
                 break;
         }
+    }
+
+    // ---------------------------------------------------------------- フィルターのプリセット（設計書 F-17）
+
+    private IReadOnlyList<FilterPresetData> _presets = [];
+    private FilterPresetData? _selectedPreset;
+
+    /// <summary>選択欄に出すプリセット: 選んでいるフィルターのものだけ（保存した順）</summary>
+    public IReadOnlyList<FilterPresetData> Presets => _presets;
+
+    /// <summary>
+    /// 選んでいるプリセット。選ぶと、パラメーターの値がその値になり、プレビューが出る（休みもやめる）。値を変えると null（選択欄は空）になる
+    /// </summary>
+    public FilterPresetData? SelectedPreset
+    {
+        get => _selectedPreset;
+        set
+        {
+            if (value is null || ReferenceEquals(value, _selectedPreset) || !_presets.Contains(value) || _selectedFilter is not { } filter) return;
+            var values = (value.Values ?? ParameterValues.Empty).Normalize(filter.Parameters);
+            _changingValues = true;
+            try
+            {
+                foreach (var parameter in _parameters) parameter.SetValue(values[parameter.Key]);
+            }
+            finally
+            {
+                _changingValues = false;
+            }
+            _resting = false;
+            SetSelectedPreset(value);
+            OnValuesChanged();
+        }
+    }
+
+    private void SetSelectedPreset(FilterPresetData? preset)
+    {
+        if (ReferenceEquals(preset, _selectedPreset)) return;
+        _selectedPreset = preset;
+        OnPropertyChanged(nameof(SelectedPreset));
+        DeletePresetCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ClearSelectedPreset() => SetSelectedPreset(null);
+
+    /// <summary>
+    /// 選択欄のプリセットを、設定から読み直す（設定を既定値に戻した後などに MainViewModel が呼ぶ）。
+    /// 選んでいたプリセットが無くなったら、選択欄を空にする（値は変えない）
+    /// </summary>
+    public void RefreshPresets()
+    {
+        var id = _selectedFilter?.Id;
+        _presets = id is null ? [] : _allPresets().Where(p => string.Equals(p.FilterId, id, StringComparison.Ordinal)).ToList();
+        if (_selectedPreset is not null && !_presets.Contains(_selectedPreset)) ClearSelectedPreset();
+        OnPropertyChanged(nameof(Presets));
+    }
+
+    private bool CanSavePreset() => _dialogs is not null && _selectedFilter is not null;
+
+    /// <summary>
+    /// プリセットの［保存…］: 名前を入れて、今の値を選んでいるフィルターのプリセットにする。
+    /// 同じフィルターに同じ名前（大文字と小文字は区別しない）があれば M34 で上書きを確かめ、［いいえ］なら保存しない。
+    /// フィルターのプリセットが 100 件あるときに新しい名前で保存しようとしたら M39 を出す。保存したら設定に書き、選択欄をそのプリセットにする
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanSavePreset))]
+    private void SavePreset()
+    {
+        if (!CanSavePreset() || _selectedFilter is not { } filter) return;
+        var input = new NameInputDialogViewModel(Strings.FilterPreset_SaveTitle, Strings.Preset_NameLabel, _selectedPreset?.Name);
+        if (!_dialogs!.ShowNameInputDialog(input) || input.AcceptedName is not { } name) return;
+
+        var all = _allPresets();
+        int index = IndexOfPreset(all, filter.Id, name);
+        if (index >= 0)
+        {
+            if (!_dialogs.Confirm(Messages.M34_ConfirmOverwritePreset(all[index].Name))) return;
+        }
+        else if (all.Count >= PresetName.MaxCount)
+        {
+            _dialogs.ShowWarning(Messages.M39_TooManyPresets(PresetName.MaxCount));
+            return;
+        }
+
+        var preset = new FilterPresetData { Name = name, FilterId = filter.Id, Values = Values };
+        if (index >= 0) all[index] = preset; // 並びの位置は変えない
+        else all.Add(preset);
+        _presetsChanged?.Invoke();
+        _log.Write($"Filter preset saved: {name} ({filter.Id})");
+
+        RefreshPresets();
+        SetSelectedPreset(preset); // 値は今のままなので、入れ直さない
+    }
+
+    private bool CanDeletePreset() => _dialogs is not null && _selectedPreset is not null;
+
+    /// <summary>プリセットの［削除］: 選んでいるプリセットを、M35 で確かめてから消す（今の値は変えない）。消したら設定に書く</summary>
+    [RelayCommand(CanExecute = nameof(CanDeletePreset))]
+    private void DeletePreset()
+    {
+        if (!CanDeletePreset() || _selectedPreset is not { } preset) return;
+        if (!_dialogs!.Confirm(Messages.M35_ConfirmDeletePreset(preset.Name))) return;
+
+        _allPresets().Remove(preset);
+        _presetsChanged?.Invoke();
+        _log.Write($"Filter preset deleted: {preset.Name} ({preset.FilterId})");
+        ClearSelectedPreset();
+        RefreshPresets();
+    }
+
+    /// <summary>同じフィルターで同じ名前のプリセットの位置。無ければ -1</summary>
+    private static int IndexOfPreset(IList<FilterPresetData> presets, string filterId, string name)
+    {
+        for (int i = 0; i < presets.Count; i++)
+        {
+            if (string.Equals(presets[i].FilterId, filterId, StringComparison.Ordinal) && PresetName.Comparer.Equals(presets[i].Name, name))
+                return i;
+        }
+        return -1;
     }
 
     // ---------------------------------------------------------------- プレビュー（設計書 5.8）

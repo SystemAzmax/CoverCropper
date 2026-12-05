@@ -40,7 +40,7 @@ public class EnglishTextTests
         var dialog = InEnglish(SettingsCategoryDialogViewModel.ForReset);
 
         Assert.Equal(("Reset to Defaults", "Reset"), (dialog.Title, dialog.AcceptText));
-        Assert.Equal(new[] { "Window position and size", "Output folder and Open folder", "Export settings", "Selection aspect ratio", "Export presets" },
+        Assert.Equal(new[] { "Window position and size", "Output folder and Open folder", "Export settings", "Selection aspect ratio", "Export presets", "Filter presets" },
             dialog.Items.Select(i => i.Name));
     }
 

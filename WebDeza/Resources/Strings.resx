@@ -870,4 +870,31 @@ The display language is not reset.</value>
   <data name="SettingsCategory_ExportPresets_Description" xml:space="preserve">
     <value>Presets saved in the Export dialog (all of them are deleted)</value>
   </data>
+  <data name="SettingsCategory_FilterPresets" xml:space="preserve">
+    <value>Filter presets</value>
+  </data>
+  <data name="SettingsCategory_FilterPresets_Description" xml:space="preserve">
+    <value>Presets saved for filters in the Edit panel (all of them are deleted)</value>
+  </data>
+  <data name="Panel_Filter_Preset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Panel_Filter_Preset_ToolTip" xml:space="preserve">
+    <value>Saved values for this filter. Select one to preview with its values</value>
+  </data>
+  <data name="Panel_Filter_SavePreset" xml:space="preserve">
+    <value>Save…</value>
+  </data>
+  <data name="Panel_Filter_SavePreset_ToolTip" xml:space="preserve">
+    <value>Save the current values as a preset for this filter</value>
+  </data>
+  <data name="Panel_Filter_DeletePreset" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Panel_Filter_DeletePreset_ToolTip" xml:space="preserve">
+    <value>Delete the selected preset</value>
+  </data>
+  <data name="FilterPreset_SaveTitle" xml:space="preserve">
+    <value>Save Filter Preset</value>
+  </data>
 </root>

@@ -90,6 +90,9 @@ public sealed class FilterPresetData
 
     /// <summary>パラメーターの値</summary>
     public ParameterValues? Values { get; set; }
+
+    /// <summary>名前（選択欄の項目を、スクリーンリーダーや UI テストが名前で読めるように）</summary>
+    public override string ToString() => Name;
 }
 
 /// <summary>プリセットの名前と数の決まり（設計書 F-17。Q23 ⑦）</summary>

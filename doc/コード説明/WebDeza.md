@@ -159,6 +159,7 @@ public Task ApplyEditAsync(string name,
 - 古い結果を捨てる判定に `_previewEpoch`（世代番号）と `ReferenceEquals(document.BaseDisplay, baseDisplay)` を使う。**非同期の結果を反映する前に「まだ同じ状況か」を確かめる**、という書き方の参考になる。
 - ［適用］はフル解像度の画像に `RegionFilter.Apply` をかけて `ApplyEditAsync`。
 - レンガ模様のように既定値で画像が変わるフィルターは、適用した直後などに「休む」（`IsResting`）。二重にかかったように見えるのを防ぐため（設計書 F-06）。
+- フィルターのプリセット（設計書 F-17）は、設定の `FilterPresets` を `() => Settings.FilterPresets` で受け取り、使うたびに取る（既定値に戻すとリストが新しくなるため。戻した後は `MainViewModel` が `RefreshPresets` を呼ぶ）。選択欄は今のフィルターのものだけ。値を既定値に戻す処理（`ResetValues`）と値の変化で、選択欄を空にする。
 
 ### 4.7 ParameterViewModel（入力欄の自動生成）
 

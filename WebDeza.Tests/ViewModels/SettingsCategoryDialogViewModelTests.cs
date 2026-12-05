@@ -14,7 +14,7 @@ public class SettingsCategoryDialogViewModelTests
         Assert.Equal("既定値に戻す", dialog.Title);
         Assert.Equal("既定値に戻す", dialog.AcceptText);
         Assert.Contains("表示の言語は戻りません", dialog.Description);
-        Assert.Equal(new[] { "ウィンドウの位置と大きさ", "出力先と「開く」のフォルダ", "保存の設定", "選択範囲の比率", "保存のプリセット" },
+        Assert.Equal(new[] { "ウィンドウの位置と大きさ", "出力先と「開く」のフォルダ", "保存の設定", "選択範囲の比率", "保存のプリセット", "フィルターのプリセット" },
             dialog.Items.Select(i => i.Name));
         Assert.Equal(SettingsCategories.All, dialog.Items.Select(i => i.Category));
         Assert.All(dialog.Items, i => Assert.False(string.IsNullOrWhiteSpace(i.Description)));

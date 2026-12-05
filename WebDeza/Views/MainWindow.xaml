@@ -305,6 +305,29 @@
                         <StackPanel>
                             <ComboBox x:Name="FilterCombo" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
                                       DisplayMemberPath="DisplayName" ToolTip="{x:Static res:Strings.Panel_Filter}" />
+                            <!-- フィルターのプリセット（設計書 F-17・4.1）。選択欄には、今のフィルターのものだけを出す。
+                                 パネルは幅 300 で狭いので、［保存…］［削除］は選択欄の下に並べる -->
+                            <Grid x:Name="FilterPresetArea" Margin="{StaticResource GroupMargin}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="{x:Static res:Strings.Panel_Filter_Preset}" Style="{StaticResource PanelLabelStyle}"
+                                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox x:Name="FilterPresetCombo" Grid.Column="1" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
+                                          DisplayMemberPath="Name" ToolTip="{x:Static res:Strings.Panel_Filter_Preset_ToolTip}"
+                                          AutomationProperties.Name="{x:Static res:Strings.Panel_Filter_Preset}" HorizontalAlignment="Stretch" />
+                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="FilterSavePresetButton" Content="{x:Static res:Strings.Panel_Filter_SavePreset}" Command="{Binding SavePresetCommand}"
+                                            ToolTip="{x:Static res:Strings.Panel_Filter_SavePreset_ToolTip}" />
+                                    <Button x:Name="FilterDeletePresetButton" Content="{x:Static res:Strings.Panel_Filter_DeletePreset}" Command="{Binding DeletePresetCommand}"
+                                            ToolTip="{x:Static res:Strings.Panel_Filter_DeletePreset_ToolTip}" />
+                                </StackPanel>
+                            </Grid>
                             <ContentControl x:Name="FilterInputs" Content="{Binding}" Focusable="False" Margin="{StaticResource GroupMargin}"
                                             Grid.IsSharedSizeScope="True"
                                             ContentTemplate="{StaticResource FilterParametersTemplate}" />

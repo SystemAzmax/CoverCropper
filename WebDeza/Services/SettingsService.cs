@@ -126,6 +126,10 @@ public sealed class SettingsService
         // 保存のプリセットは、登録されていない形式のもの（画面に出ないもの）も含めて、すべて消す
         if (categories.HasFlag(SettingsCategory.ExportPresets))
             settings.ExportPresets = new List<ExportPresetData>();
+
+        // フィルターのプリセットも、登録されていないフィルターのものを含めて、すべて消す
+        if (categories.HasFlag(SettingsCategory.FilterPresets))
+            settings.FilterPresets = new List<FilterPresetData>();
     }
 
     // ---------------------------------------------------------------- 検証

@@ -367,6 +367,7 @@ public class SettingsServiceTests
         SettingsCategory.Export => (s.Export.ToExportSettings(), s.Export.UseSizeLimit, s.Export.SizeLimitKB),
         SettingsCategory.SelectionAspect => (s.SelectionAspect.Kind, s.SelectionAspect.Width, s.SelectionAspect.Height),
         SettingsCategory.ExportPresets => string.Join("|", s.ExportPresets.Select(p => p.Name)),
+        SettingsCategory.FilterPresets => string.Join("|", s.FilterPresets.Select(p => p.Name)),
         _ => throw new ArgumentOutOfRangeException(nameof(category)),
     };
 
@@ -376,6 +377,7 @@ public class SettingsServiceTests
     [InlineData(SettingsCategory.Export)]
     [InlineData(SettingsCategory.SelectionAspect)]
     [InlineData(SettingsCategory.ExportPresets)]
+    [InlineData(SettingsCategory.FilterPresets)]
     [InlineData(SettingsCategory.Window | SettingsCategory.Export)]
     [InlineData(SettingsCategory.Window | SettingsCategory.Folders | SettingsCategory.Export | SettingsCategory.SelectionAspect)]
     public void Reset_OnlySelectedCategoriesBecomeDefault(SettingsCategory categories)
@@ -392,7 +394,6 @@ public class SettingsServiceTests
             Assert.Equal(Part(expected, category), Part(settings, category));
         }
         Assert.Equal("en", settings.Language); // 表示の言語は戻さない（Q22 ④）
-        Assert.Equal("弱め", Assert.Single(settings.FilterPresets).Name); // フィルターのプリセットは、まだどのまとまりにも入っていない（22-4）
     }
 
     [Fact]

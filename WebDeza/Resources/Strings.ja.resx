@@ -793,4 +793,31 @@ URL: {0}
   <data name="SettingsCategory_ExportPresets_Description" xml:space="preserve">
     <value>保存のダイアログで名前を付けて保存したプリセット（すべて削除されます）</value>
   </data>
+  <data name="SettingsCategory_FilterPresets" xml:space="preserve">
+    <value>フィルターのプリセット</value>
+  </data>
+  <data name="SettingsCategory_FilterPresets_Description" xml:space="preserve">
+    <value>編集パネルのフィルターで名前を付けて保存したプリセット（すべて削除されます）</value>
+  </data>
+  <data name="Panel_Filter_Preset" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="Panel_Filter_Preset_ToolTip" xml:space="preserve">
+    <value>このフィルターの、名前を付けて保存した値。選ぶと、その値でプレビューします</value>
+  </data>
+  <data name="Panel_Filter_SavePreset" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="Panel_Filter_SavePreset_ToolTip" xml:space="preserve">
+    <value>今の値に名前を付けて、このフィルターのプリセットとして保存します</value>
+  </data>
+  <data name="Panel_Filter_DeletePreset" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Panel_Filter_DeletePreset_ToolTip" xml:space="preserve">
+    <value>選んでいるプリセットを削除します</value>
+  </data>
+  <data name="FilterPreset_SaveTitle" xml:space="preserve">
+    <value>フィルターのプリセットを保存</value>
+  </data>
 </root>

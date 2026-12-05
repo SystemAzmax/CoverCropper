@@ -278,6 +278,21 @@ public sealed class SettingsPresetTests : IDisposable
 
         service.Reset(settings, SettingsCategory.ExportPresets);
         Assert.Empty(settings.ExportPresets);
-        Assert.Single(settings.FilterPresets);         // フィルターのプリセットは 22-4 で足す
+        Assert.Single(settings.FilterPresets);         // フィルターのプリセットは、別のまとまり
+    }
+
+    [Fact]
+    public void Reset_FilterPresets_DeletesAllIncludingUnregisteredFilters()
+    {
+        // 「フィルターのプリセット」を戻すと、画面に出ない（登録されていないフィルターの）ものも含めて、すべて消える（22-4）
+        var service = Service();
+        var settings = new AppSettings { ExportPresets = [Export("a")], FilterPresets = [Filter("b"), Filter("c", "plugin-filter")] };
+        var old = settings.FilterPresets;
+
+        service.Reset(settings, SettingsCategory.FilterPresets);
+
+        Assert.Empty(settings.FilterPresets);
+        Assert.Equal(2, old.Count);                    // 新しいリストにする（前のリストは変えない）
+        Assert.Single(settings.ExportPresets);
     }
 }

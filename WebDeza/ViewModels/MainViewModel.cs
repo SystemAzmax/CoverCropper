@@ -57,10 +57,12 @@ public sealed partial class MainViewModel : ObservableObject
         _exporter = exporter ?? new ExportService(formats);
         filters ??= new FilterRegistry();
         Filters = filters.All.ToList();
-        FilterPanel = new FilterPanelViewModel(filters, log, applyEdit: ApplyEditAsync);
 
         var loaded = settingsService.Load();
         Settings = loaded.Settings;
+        // フィルターのプリセットは設定のリストを直に書き換える（既定値に戻すと別のリストになるので、使うたびに設定から取る）
+        FilterPanel = new FilterPanelViewModel(filters, log, applyEdit: ApplyEditAsync, dialogs: dialogs,
+            presets: () => Settings.FilterPresets, presetsChanged: SaveSettingsQuietly);
         if (loaded.Messages.Count > 0)
         {
             StatusMessage = string.Join(Strings.Status_Separator, loaded.Messages);
@@ -1196,6 +1198,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         _settingsService.Reset(Settings, categories);
         if (categories.HasFlag(SettingsCategory.SelectionAspect)) ShowResetSelectionAspect();
+        if (categories.HasFlag(SettingsCategory.FilterPresets)) FilterPanel.RefreshPresets();
         SaveSettingsQuietly();
         if (categories.HasFlag(SettingsCategory.Window)) WindowPlacementResetRequested?.Invoke(this, EventArgs.Empty);
 
