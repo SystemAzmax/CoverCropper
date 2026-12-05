@@ -10,6 +10,8 @@
 
 # Git Bash で実行するシェルスクリプトは、Windows でも改行を LF のまま取り出す（CRLF になると bash が実行できない）
 *.sh      text eol=lf
+# 表示の文字列のリソースは、Windows でも改行を LF のまま取り出す（複数行の値の改行が、そのまま文字列に入るため。CRLF になると、取り出した環境で文字列が変わる）
+*.resx    text eol=lf
 # メモ帳で開くライセンス表示は CRLF（tools/notices/build-notices.sh が作る。StoreReleaseKit の決まり）
 WebDeza/ThirdPartyNotices.txt text eol=crlf
 
