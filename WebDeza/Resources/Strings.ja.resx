@@ -737,7 +737,7 @@ URL: {0}
   </data>
   <data name="SettingsReset_Description" xml:space="preserve">
     <value>既定値に戻す項目を選んでください。
-表示の言語は戻りません。</value>
+表示の言語とテーマは戻りません。</value>
   </data>
   <data name="SettingsReset_Accept" xml:space="preserve">
     <value>既定値に戻す</value>

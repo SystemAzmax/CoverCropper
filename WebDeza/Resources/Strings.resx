@@ -810,7 +810,7 @@ See the log for details:
   </data>
   <data name="SettingsReset_Description" xml:space="preserve">
     <value>Select the settings to reset to their defaults.
-The display language is not reset.</value>
+The display language and theme are not reset.</value>
   </data>
   <data name="SettingsReset_Accept" xml:space="preserve">
     <value>Reset</value>
