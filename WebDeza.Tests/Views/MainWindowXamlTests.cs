@@ -127,6 +127,8 @@ public class MainWindowXamlTests
         Assert.All(items, i => Assert.Equal("{Binding SelectLanguageCommand}", (string?)i.Attribute("Command")));
         Assert.Equal(new[] { "{Binding IsJapaneseSelected, Mode=OneWay}", "{Binding IsEnglishSelected, Mode=OneWay}" },
             items.Select(i => (string?)i.Attribute("IsChecked")));
+        // Fluent テーマは IsCheckable の項目にだけチェックを出す（付けないと、チェックが見えない）
+        Assert.All(items, i => Assert.Equal("True", (string?)i.Attribute("IsCheckable")));
     }
 
     [Fact]

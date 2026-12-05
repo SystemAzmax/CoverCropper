@@ -1146,13 +1146,20 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>
     /// メニュー［表示］→［言語 (Language)］の［日本語］［English］（引数は "ja" か "en"）。
     /// 選んである言語と同じなら何もしない。違えば設定に保存し、今の画面の言語と違うときは M32（次の起動から切り替わる）を出す
-    /// （今の画面の言語に戻したときは、もう切り替わらないので出さない）。読み込み中でも選べる
+    /// （今の画面の言語に戻したときは、もう切り替わらないので出さない）。読み込み中でも選べる。
+    /// メニューの項目は、クリックするとチェックが切り替わる（IsCheckable）ので、何もしないときもチェックの状態を知らせ直して、
+    /// 選んである言語のチェックに戻す
     /// </summary>
     [RelayCommand]
     private void SelectLanguage(string? language)
     {
         var selected = DisplayLanguage.Normalize(language);
-        if (selected is null || selected == SelectedLanguage) return;
+        if (selected is null || selected == SelectedLanguage)
+        {
+            OnPropertyChanged(nameof(IsJapaneseSelected));
+            OnPropertyChanged(nameof(IsEnglishSelected));
+            return;
+        }
 
         SelectedLanguage = selected;
         Settings.Language = selected;

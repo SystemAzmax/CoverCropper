@@ -1096,7 +1096,14 @@ public sealed class MainViewModelCommandTests : IDisposable
     [Fact]
     public void SelectLanguage_SameAsSelected_DoesNothing()
     {
+        // クリックでメニューのチェックが外れても、選んである言語のチェックに戻すため、チェックの状態だけは知らせ直す
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
         _vm.SelectLanguageCommand.Execute("ja");
+
+        Assert.Equal(new[] { nameof(MainViewModel.IsJapaneseSelected), nameof(MainViewModel.IsEnglishSelected) }, changed);
+        Assert.True(_vm.IsJapaneseSelected);
 
         Assert.Null(_vm.Settings.Language);                   // 選んでいないまま（Windows の表示言語に合わせる）
         Assert.Equal("no file", SavedLanguage());

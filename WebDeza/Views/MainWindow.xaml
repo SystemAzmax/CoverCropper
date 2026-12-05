@@ -129,13 +129,15 @@
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.Menu_View_Fit}" InputGestureText="Ctrl+0" Command="{Binding ZoomToFitCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Menu_View_ActualSize}" InputGestureText="Ctrl+1" Command="{Binding ZoomToActualSizeCommand}" />
-                <!-- 表示の言語（設計書 F-16）。選んだ言語にチェックを付け、次の起動から切り替わる -->
+                <!-- 表示の言語（設計書 F-16）。選んだ言語にチェックを付け、次の起動から切り替わる。
+                     Fluent テーマは IsCheckable の項目にだけチェックの欄を出す。クリックでチェックが切り替わっても、
+                     ViewModel が選んだ言語を知らせ直して、チェックを選んである言語に戻す -->
                 <Separator />
                 <MenuItem x:Name="LanguageMenu" Header="{x:Static res:Strings.Menu_View_Language}">
                     <MenuItem Header="{x:Static res:Strings.Menu_View_Language_Japanese}" Command="{Binding SelectLanguageCommand}"
-                              CommandParameter="ja" IsChecked="{Binding IsJapaneseSelected, Mode=OneWay}" />
+                              CommandParameter="ja" IsCheckable="True" IsChecked="{Binding IsJapaneseSelected, Mode=OneWay}" />
                     <MenuItem Header="{x:Static res:Strings.Menu_View_Language_English}" Command="{Binding SelectLanguageCommand}"
-                              CommandParameter="en" IsChecked="{Binding IsEnglishSelected, Mode=OneWay}" />
+                              CommandParameter="en" IsCheckable="True" IsChecked="{Binding IsEnglishSelected, Mode=OneWay}" />
                 </MenuItem>
             </MenuItem>
             <!-- 区切りの後に、開いている画像の一覧（アクティブな画像に印）を、メニューを開くたびに作る（MainWindow.xaml.cs） -->
