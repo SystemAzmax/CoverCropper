@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -33,19 +34,25 @@ public sealed class BrickFilter : IImageFilter
     /// <summary>PixelScale で割った後のレンガの大きさの最小（px）</summary>
     private const double MinBrickSize = 2;
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(WidthKey, "レンガの幅", ParameterKind.Integer, 18, Min: 4, Max: 200, Unit: "px"),
-        new(HeightKey, "レンガの高さ", ParameterKind.Integer, 12, Min: 4, Max: 200, Unit: "px"),
-        new(BevelKey, "枠を立体的にする", ParameterKind.Boolean, true),
-        new(OffsetKey, "1 段ごとにずらす", ParameterKind.Boolean, true),
-    };
+    /// <summary>値を確かめるのに使う記述（範囲と既定値だけを使い、名前は使わない）</summary>
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    /// <summary>パラメーターの記述を作る。名前と選択肢は、作ったときの表示言語のもの（webDeza 設計書 F-16）</summary>
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(WidthKey, Strings.Filter_Brick_Width, ParameterKind.Integer, 18, Min: 4, Max: 200, Unit: "px"),
+        new(HeightKey, Strings.Filter_Brick_Height, ParameterKind.Integer, 12, Min: 4, Max: 200, Unit: "px"),
+        new(BevelKey, Strings.Filter_Brick_Bevel, ParameterKind.Boolean, true),
+        new(OffsetKey, Strings.Filter_Brick_Offset, ParameterKind.Boolean, true),
+    ];
 
     public string Id => FilterId;
 
-    public string DisplayName => "レンガ模様";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_Brick;
 
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    /// <summary>パラメーターの記述（フィルターを作ったときの表示言語の名前）</summary>
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors();
 
     /// <summary>どの値でも画像が変わる（既定値で画像が変わるフィルター）</summary>
     public bool IsIdentity(ParameterValues values)

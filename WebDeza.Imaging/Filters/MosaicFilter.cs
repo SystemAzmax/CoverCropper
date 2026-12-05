@@ -1,4 +1,5 @@
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -23,16 +24,22 @@ public sealed class MosaicFilter : IImageFilter
     /// <summary>ブロックの大きさの最大（px）</summary>
     public const int MaxSize = 200;
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(SizeKey, "ブロックの大きさ", ParameterKind.Integer, 1, Min: 1, Max: MaxSize, Unit: "px"),
-    };
+    /// <summary>値を確かめるのに使う記述（範囲と既定値だけを使い、名前は使わない）</summary>
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    /// <summary>パラメーターの記述を作る。名前と選択肢は、作ったときの表示言語のもの（webDeza 設計書 F-16）</summary>
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(SizeKey, Strings.Filter_Mosaic_Size, ParameterKind.Integer, 1, Min: 1, Max: MaxSize, Unit: "px"),
+    ];
 
     public string Id => FilterId;
 
-    public string DisplayName => "モザイク";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_Mosaic;
 
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    /// <summary>パラメーターの記述（フィルターを作ったときの表示言語の名前）</summary>
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors();
 
     public bool IsIdentity(ParameterValues values) => ReadSize(values) <= 1;
 

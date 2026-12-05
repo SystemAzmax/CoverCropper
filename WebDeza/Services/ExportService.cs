@@ -4,6 +4,7 @@ using WebDeza.Imaging;
 using WebDeza.Imaging.Editing;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.IO;
+using WebDeza.Resources;
 
 namespace WebDeza.Services;
 
@@ -68,7 +69,7 @@ public sealed class ExportService
         if (format is null || !format.Capabilities.HasFlag(FormatCapabilities.Encode) || format.Encoder is null
             || format.Extensions.Count == 0)
         {
-            throw new UnsupportedImageFormatException($"保存できない形式です: {formatId}", formatId, null);
+            throw new UnsupportedImageFormatException(Messages.Format(Strings.Export_UnsupportedFormat, formatId), formatId, null);
         }
         return format;
     }

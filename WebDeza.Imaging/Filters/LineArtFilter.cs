@@ -1,4 +1,5 @@
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -13,7 +14,8 @@ public sealed class LineArtFilter : IImageFilter
 
     public string Id => FilterId;
 
-    public string DisplayName => "CG原画調変換";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_LineArt;
 
     public IReadOnlyList<ParameterDescriptor> Parameters => [];
 

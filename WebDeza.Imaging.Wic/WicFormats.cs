@@ -1,4 +1,5 @@
 using WebDeza.Imaging.Formats;
+using WebDeza.Imaging.Wic.Resources;
 
 namespace WebDeza.Imaging.Wic;
 
@@ -51,11 +52,11 @@ public static class WicFormats
         registry.Register(new WicFormat(JxrId, "JPEG XR", Decode | Alpha, null, null, ".jxr", ".wdp"));
         registry.Register(new WicFormat(IcoId, "ICO", Decode | Alpha, null, null, ".ico"));
         registry.Register(new WicFormat(WebpId, "WebP", Decode | Alpha, null,
-            "Microsoft Store の「WebP 画像拡張機能」", ".webp"));
+            Strings.Requirement_Webp, ".webp"));
         registry.Register(new WicFormat(HeifId, "HEIF", Decode, null,
-            "Microsoft Store の「HEIF 画像拡張機能」（HEVC で圧縮された写真には「HEVC ビデオ拡張機能」も）", ".heic", ".heif"));
+            Strings.Requirement_Heif, ".heic", ".heif"));
         registry.Register(new WicFormat(AvifId, "AVIF", Decode | Alpha, null,
-            "Microsoft Store の「AV1 Video Extension」", ".avif"));
+            Strings.Requirement_Avif, ".avif"));
     }
 
     private sealed class WicFormat(string id, string displayName, FormatCapabilities capabilities,

@@ -1,4 +1,5 @@
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -15,7 +16,8 @@ public sealed class InvertFilter : IImageFilter
 
     public string Id => FilterId;
 
-    public string DisplayName => "ネガポジ反転";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_Invert;
 
     public IReadOnlyList<ParameterDescriptor> Parameters => [];
 

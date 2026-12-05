@@ -5,9 +5,10 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:WebDeza.ViewModels"
+        xmlns:res="clr-namespace:WebDeza.Resources"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:ImageSizeDialogViewModel}"
-        Title="画像サイズ"
+        Title="{x:Static res:Strings.ImageSize_Title}"
         SizeToContent="WidthAndHeight"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
@@ -47,30 +48,30 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="今の大きさ" Margin="0,0,16,6" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.ImageSize_Current}" Margin="0,0,16,6" />
         <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" x:Name="CurrentSizeText" Text="{Binding CurrentSizeText}" Margin="0,0,0,6" />
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="幅" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.ImageSize_Width}" />
         <TextBox Grid.Row="1" Grid.Column="1" x:Name="WidthInput" Style="{StaticResource SizeInputStyle}"
-                 Text="{Binding WidthText, UpdateSourceTrigger=PropertyChanged}" ToolTip="幅 (1〜30000 px)" />
+                 Text="{Binding WidthText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.ImageSize_Width_ToolTip}" />
         <TextBlock Grid.Row="1" Grid.Column="2" Text="px" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="高さ" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.ImageSize_Height}" />
         <TextBox Grid.Row="2" Grid.Column="1" x:Name="HeightInput" Style="{StaticResource SizeInputStyle}"
-                 Text="{Binding HeightText, UpdateSourceTrigger=PropertyChanged}" ToolTip="高さ (1〜30000 px)" />
+                 Text="{Binding HeightText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.ImageSize_Height_ToolTip}" />
         <TextBlock Grid.Row="2" Grid.Column="2" Text="px" />
-        <CheckBox Grid.Row="2" Grid.Column="3" x:Name="KeepAspectCheck" Content="縦横比を保つ" IsChecked="{Binding KeepAspect}"
+        <CheckBox Grid.Row="2" Grid.Column="3" x:Name="KeepAspectCheck" Content="{x:Static res:Strings.ImageSize_KeepAspect}" IsChecked="{Binding KeepAspect}"
                   VerticalAlignment="Center" Margin="8,0,0,0" />
 
         <!-- 入力が正しくないときは、その理由を出す。打つたびにダイアログの大きさが変わらないよう、幅を決めて 2 行分の高さを取っておく -->
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="変更後" Margin="0,6,16,0" VerticalAlignment="Top" />
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static res:Strings.ImageSize_New}" Margin="0,6,16,0" VerticalAlignment="Top" />
         <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" x:Name="ResultText" Text="{Binding ResultText}"
                    Margin="0,6,0,0" Width="300" MinHeight="48" TextWrapping="Wrap" VerticalAlignment="Top" />
 
         <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
             <Button x:Name="OkButton" Content="OK" IsDefault="True" IsEnabled="{Binding CanAccept}" Click="OnOkClick"
                     Style="{StaticResource DialogPrimaryButtonStyle}" />
-            <Button x:Name="CancelButton" Content="キャンセル" IsCancel="True" />
+            <Button x:Name="CancelButton" Content="{x:Static res:Strings.Common_Cancel}" IsCancel="True" />
         </StackPanel>
     </Grid>
 </Window>

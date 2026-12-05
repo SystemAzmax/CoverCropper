@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -25,21 +26,27 @@ public sealed class RasterFilter : IImageFilter
     /// <summary>余白の処理: 反対側に回り込む</summary>
     public const string WrapMargin = "wrap";
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(PeriodKey, "周期", ParameterKind.Integer, 100, Min: 2, Max: 1000, Unit: "px"),
-        new(AmplitudeKey, "振幅", ParameterKind.Integer, 0, Min: 0, Max: 500, Unit: "px"),
-        new(PhaseKey, "開始位相", ParameterKind.Integer, 0, Min: 0, Max: 360, Unit: "°"),
-        new(MarginKey, "余白の処理", ParameterKind.Choice, FillMargin,
-            Choices: new ChoiceItem[] { new(FillMargin, "指定色で塗る"), new(WrapMargin, "反対側に回り込む") }),
-        new(MarginColorKey, "余白の色", ParameterKind.Color, "#000000"),
-    };
+    /// <summary>値を確かめるのに使う記述（範囲と既定値だけを使い、名前は使わない）</summary>
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    /// <summary>パラメーターの記述を作る。名前と選択肢は、作ったときの表示言語のもの（webDeza 設計書 F-16）</summary>
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(PeriodKey, Strings.Filter_Raster_Period, ParameterKind.Integer, 100, Min: 2, Max: 1000, Unit: "px"),
+        new(AmplitudeKey, Strings.Filter_Raster_Amplitude, ParameterKind.Integer, 0, Min: 0, Max: 500, Unit: "px"),
+        new(PhaseKey, Strings.Filter_Raster_Phase, ParameterKind.Integer, 0, Min: 0, Max: 360, Unit: "°"),
+        new(MarginKey, Strings.Filter_Raster_Margin, ParameterKind.Choice, FillMargin,
+            Choices: new ChoiceItem[] { new(FillMargin, Strings.Filter_Raster_Margin_Fill), new(WrapMargin, Strings.Filter_Raster_Margin_Wrap) }),
+        new(MarginColorKey, Strings.Filter_Raster_MarginColor, ParameterKind.Color, "#000000"),
+    ];
 
     public string Id => FilterId;
 
-    public string DisplayName => "ラスタ効果";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_Raster;
 
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    /// <summary>パラメーターの記述（フィルターを作ったときの表示言語の名前）</summary>
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors();
 
     public bool IsIdentity(ParameterValues values) => Read(values).Amplitude == 0;
 

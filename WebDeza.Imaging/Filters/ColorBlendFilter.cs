@@ -1,5 +1,6 @@
 using System.Globalization;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -14,17 +15,23 @@ public sealed class ColorBlendFilter : IImageFilter
     public const string ColorKey = "color";
     public const string OpacityKey = "opacity";
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(ColorKey, "合成する色", ParameterKind.Color, "#000000"),
-        new(OpacityKey, "不透明度", ParameterKind.Integer, 0, Min: 0, Max: 100, Unit: "%"),
-    };
+    /// <summary>値を確かめるのに使う記述（範囲と既定値だけを使い、名前は使わない）</summary>
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    /// <summary>パラメーターの記述を作る。名前と選択肢は、作ったときの表示言語のもの（webDeza 設計書 F-16）</summary>
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(ColorKey, Strings.Filter_ColorBlend_Color, ParameterKind.Color, "#000000"),
+        new(OpacityKey, Strings.Filter_ColorBlend_Opacity, ParameterKind.Integer, 0, Min: 0, Max: 100, Unit: "%"),
+    ];
 
     public string Id => FilterId;
 
-    public string DisplayName => "カラー合成";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_ColorBlend;
 
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    /// <summary>パラメーターの記述（フィルターを作ったときの表示言語の名前）</summary>
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors();
 
     public bool IsIdentity(ParameterValues values) => Read(values).Opacity == 0;
 

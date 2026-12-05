@@ -1,3 +1,6 @@
+using System.Globalization;
+using WebDeza.Imaging.Resources;
+
 namespace WebDeza.Imaging.IO;
 
 /// <summary>
@@ -75,11 +78,11 @@ public static class SafeFileWriter
         {
             if (string.IsNullOrEmpty(protectedPath)) continue;
             if (string.Equals(Path.GetFullPath(protectedPath), fullPath, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException($"書き出し先が元画像と同じパスのため、書き出しを中止しました: {fullPath}");
+                throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, Strings.Error_SameAsSource, fullPath));
         }
 
         if (File.Exists(fullPath) || Directory.Exists(fullPath))
-            throw new IOException($"ファイルが既に存在します: {fullPath}");
+            throw new IOException(string.Format(CultureInfo.CurrentCulture, Strings.Error_FileExists, fullPath));
 
         var folder = Path.GetDirectoryName(fullPath)
             ?? throw new ArgumentException("書き出し先のフォルダを特定できません。", nameof(path));

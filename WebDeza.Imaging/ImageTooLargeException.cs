@@ -1,3 +1,6 @@
+using System.Globalization;
+using WebDeza.Imaging.Resources;
+
 namespace WebDeza.Imaging;
 
 /// <summary>
@@ -6,7 +9,7 @@ namespace WebDeza.Imaging;
 public sealed class ImageTooLargeException : Exception
 {
     public ImageTooLargeException(int width, int height)
-        : base($"画像が大きすぎます（{width}×{height}）。")
+        : base(string.Format(CultureInfo.CurrentCulture, Strings.Error_ImageTooLarge, width, height))
     {
         Width = width;
         Height = height;

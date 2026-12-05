@@ -15,7 +15,7 @@ public sealed class ImageStore
     public const int MaxImages = 50;
 
     /// <summary>M01（webDeza と同じ文）</summary>
-    public const string UnsupportedFormatMessage = UnsupportedImageFormatException.DefaultMessage;
+    public static string UnsupportedFormatMessage => UnsupportedImageFormatException.DefaultMessage;
 
     /// <summary>M02・M07・M28 の詳細に入れる、メモリが足りないときの文（webDeza と同じ）</summary>
     public const string OutOfMemoryDetail = "メモリが不足しています";

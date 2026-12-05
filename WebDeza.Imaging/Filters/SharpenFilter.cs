@@ -1,4 +1,5 @@
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -19,20 +20,26 @@ public sealed class SharpenFilter : IImageFilter
     public const string RadiusKey = "radius";
     public const string ThresholdKey = "threshold";
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(AmountKey, "量", ParameterKind.Integer, 0, Min: 0, Max: 300, Unit: "%"),
-        new(RadiusKey, "半径", ParameterKind.Number, 1.0, Min: 0.1, Max: 20, Step: 0.1, Unit: "px"),
-        new(ThresholdKey, "しきい値", ParameterKind.Integer, 0, Min: 0, Max: 255),
-    };
+    /// <summary>値を確かめるのに使う記述（範囲と既定値だけを使い、名前は使わない）</summary>
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    /// <summary>パラメーターの記述を作る。名前と選択肢は、作ったときの表示言語のもの（webDeza 設計書 F-16）</summary>
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(AmountKey, Strings.Filter_Sharpen_Amount, ParameterKind.Integer, 0, Min: 0, Max: 300, Unit: "%"),
+        new(RadiusKey, Strings.Filter_Sharpen_Radius, ParameterKind.Number, 1.0, Min: 0.1, Max: 20, Step: 0.1, Unit: "px"),
+        new(ThresholdKey, Strings.Filter_Sharpen_Threshold, ParameterKind.Integer, 0, Min: 0, Max: 255),
+    ];
 
     private readonly BlurFilter _blur = new();
 
     public string Id => FilterId;
 
-    public string DisplayName => "シャープ";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_Sharpen;
 
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    /// <summary>パラメーターの記述（フィルターを作ったときの表示言語の名前）</summary>
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors();
 
     public bool IsIdentity(ParameterValues values) => Read(values).Amount == 0;
 

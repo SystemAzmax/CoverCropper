@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows.Media.Imaging;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Wic.Resources;
 
 namespace WebDeza.Imaging.Wic;
 
@@ -52,7 +53,7 @@ internal sealed class WicEncoder : IImageEncoder
     public static WicEncoder Jpeg() => new(
         new[]
         {
-            new ParameterDescriptor(WicFormats.QualityKey, "品質", ParameterKind.Integer, 85, Min: 1, Max: 100),
+            new ParameterDescriptor(WicFormats.QualityKey, Strings.Option_Quality, ParameterKind.Integer, 85, Min: 1, Max: 100),
         },
         new SizeTuning(WicFormats.QualityKey),
         keepsAlpha: false,
@@ -61,7 +62,7 @@ internal sealed class WicEncoder : IImageEncoder
     public static WicEncoder Png() => new(
         new[]
         {
-            new ParameterDescriptor(WicFormats.InterlaceKey, "インターレース", ParameterKind.Boolean, false),
+            new ParameterDescriptor(WicFormats.InterlaceKey, Strings.Option_Interlace, ParameterKind.Boolean, false),
         },
         sizeTuning: null,
         keepsAlpha: true,
@@ -79,10 +80,10 @@ internal sealed class WicEncoder : IImageEncoder
     public static WicEncoder Tiff() => new(
         new[]
         {
-            new ParameterDescriptor(WicFormats.CompressionKey, "圧縮", ParameterKind.Choice, WicFormats.CompressionLzw,
+            new ParameterDescriptor(WicFormats.CompressionKey, Strings.Option_Compression, ParameterKind.Choice, WicFormats.CompressionLzw,
                 Choices: new ChoiceItem[]
                 {
-                    new(WicFormats.CompressionNone, "なし"),
+                    new(WicFormats.CompressionNone, Strings.Option_Compression_None),
                     new(WicFormats.CompressionLzw, "LZW"),
                     new(WicFormats.CompressionZip, "ZIP"),
                 }),

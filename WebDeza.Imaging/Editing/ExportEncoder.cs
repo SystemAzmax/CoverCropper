@@ -1,6 +1,8 @@
+using System.Globalization;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Operations;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Editing;
 
@@ -46,7 +48,7 @@ public sealed class ExportEncoder
 
         var format = _formats.FindById(export.FormatId);
         if (format is null || !format.Capabilities.HasFlag(FormatCapabilities.Encode) || format.Encoder is null)
-            throw new UnsupportedImageFormatException($"書き出せない形式です: {export.FormatId}", export.FormatId, null);
+            throw new UnsupportedImageFormatException(string.Format(CultureInfo.CurrentCulture, Strings.Error_CannotEncode, export.FormatId), export.FormatId, null);
 
         var encoder = format.Encoder;
         var options = export.GetOptions(format.Id).Normalize(encoder.Options);

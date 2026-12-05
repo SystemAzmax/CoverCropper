@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 文書バージョン | 3.31 |
+| 文書バージョン | 3.33 |
 | 作成日 | 2026-10-24 |
 | 対象 | Claude Code による実装 |
 | 対象OS | Windows 10 / 11（64bit）のみ |
@@ -49,6 +49,8 @@
 | 3.29 | 2026-12-05 | webDeza 専用のアイコンを作った（4.1）。8 章の将来の拡張から外した（実装計画書の 20-4） |
 | 3.30 | 2026-12-05 | F-16「表示の言語」を足した。画面を日本語と英語で出す仕組み（`Resources/Strings.resx`）を作り、起動の最初に、設定の言語か、無ければ Windows の表示言語（日本語でなければ英語）で決める。メニュー［表示］→［言語 (Language)］で選ぶと、次の起動から切り替わる（M32）。用語の対訳を置いた（4.3・4.7・F-12・F-16・6.2・6.4。実装計画書の 21-1） |
 | 3.31 | 2026-12-05 | メインウィンドウ・子ウィンドウ・パラメーターの入力欄・メッセージの文字列をリソースに移し、英語の文を決めた（4.3・4.7）。英語では［保存］を Export、［上書き保存］を Save、一括保存を Batch export にし、［ヘルプ］の 3 つは StoreReleaseKit の英語の文にした（F-16 の対訳。実装計画書の 21-2） |
+| 3.32 | 2026-12-05 | 保存と画像サイズの変更のダイアログの文字列をリソースに移し、英語の文を決めた（4.6・F-16。実装計画書の 21-3） |
+| 3.33 | 2026-12-05 | フィルターの名前・パラメーターの名前と選択肢、保存のオプション、読むのに要るもの（M21）、利用者に見える例外の文を、エンジンと WIC プラグインのリソースに移した。名前は、フィルターと形式を作ったとき（登録するとき）の表示言語で決めるので、webDeza は表示言語を登録より前に決める。MCP サーバーは Windows の表示言語に従う（F-06・F-14・F-16・5.12。実装計画書の 21-4） |
 
 ---
 
@@ -382,6 +384,27 @@ webDeza は、販売を終えた「OPTPiX webDesigner」の代わりに使うこ
 
 > 利用者が挙げたフィルターのうち、タイリングは作らない（利用者の判断）。フィルターを足すときは、`IImageFilter` を実装して `ImagingModules`（`AppModules` から呼ぶ。3.17）に登録する。MCP サーバー（F-14）でも、そのまま使える。メニューの同じ ID の無効の項目が、そのフィルターの項目に置き換わる。
 
+**英語の名前**（【3.33】F-16）: フィルターの表示名・パラメーターの名前・選択肢は、エンジンのリソース（`WebDeza.Imaging/Resources/Strings.resx`・`Strings.ja.resx`）から出す。名前は、フィルターを作ったとき（登録するとき）の表示言語で決まる（`DisplayName`・`Parameters` は作ったときの値を持つ）。キー・単位（px・%・°）・値は言語で変わらない。メニュー［フィルター］の無効の項目（webDeza の `Menu_Filter_…`）は、この表示名とそろえる。
+
+| 日本語 | 英語 | パラメーター（日本語 `英語`。選択肢も） |
+|---|---|---|
+| ぼかし | `Blur` | 半径 `Radius` |
+| レンガ模様 | `Bricks` | レンガの幅 `Brick width`・レンガの高さ `Brick height`・枠を立体的にする `Bevel the edges`・1 段ごとにずらす `Offset every other row` |
+| 明度・コントラスト調整 | `Brightness/Contrast` | 明度 `Brightness`・コントラスト `Contrast` |
+| カラー合成 | `Color Blend` | 合成する色 `Blend color`・不透明度 `Opacity` |
+| ノイズ除去 | `Reduce Noise` | 半径 `Radius` |
+| エッジ抽出 | `Find Edges` | — |
+| エンボス | `Emboss` | — |
+| グレイスケール | `Grayscale` | — |
+| 色相・彩度調整 | `Hue/Saturation` | 色相 `Hue`・彩度 `Saturation` |
+| ネガポジ反転 | `Invert Colors` | — |
+| ガンマ・レベル補正 | `Gamma/Levels` | 入力の黒 `Input black`・入力の白 `Input white`・ガンマ `Gamma` |
+| CG原画調変換 | `Line Art` | — |
+| モザイク | `Mosaic` | ブロックの大きさ `Block size` |
+| ラスタ効果 | `Raster Effect` | 周期 `Period`・振幅 `Amplitude`・開始位相 `Start phase`・余白の処理 `Margins`・指定色で塗る `Fill with a color`・反対側に回り込む `Wrap around`・余白の色 `Margin color` |
+| セピア調 | `Sepia` | — |
+| シャープ | `Sharpen` | 量 `Amount`・半径 `Radius`・しきい値 `Threshold` |
+
 ### F-07 元に戻す・やり直し
 
 | 項目 | 仕様 |
@@ -493,7 +516,7 @@ webDeza は、販売を終えた「OPTPiX webDesigner」の代わりに使うこ
 | 元画像の保護 | 1.4 と同じ。元ファイルは `FormatRegistry.Decode` で読み取り専用で開き、読み終えたらすぐ閉じる。保存は `SafeFileWriter` で書き、既にあるファイルには書かない（上書きしない）。開いている画像の元ファイルのパスには書かない |
 | 設定 | 読まない・書かない（webDeza の `settings.json` は使わない）。保存の形式・オプション・上限・背景色は、ツールの引数で毎回指定する（省略したら、形式の既定値・上限なし・白） |
 | 結果 | JSON（キーは camelCase。日本語はエスケープしない）。`view_image` は PNG の画像も返す |
-| エラー | ツールのエラー（`isError`）として、理由を日本語の文で返す（例: 「対応していないファイル形式です。」）。例外の型やスタックトレースは返さない |
+| エラー | ツールのエラー（`isError`）として、理由を日本語の文で返す（例: 「対応していないファイル形式です。」）。例外の型やスタックトレースは返さない。【3.33】ただし、エンジンから来る文（対応していない形式・画像が大きすぎる・ファイルが既にある、など）と、文に入るフィルターの名前は、Windows の表示言語のもの（5.12） |
 | ログ | 標準エラー出力に、警告以上を書く（標準出力は MCP の通信だけに使う）。ファイルには書かない |
 
 **ツール**
@@ -551,9 +574,11 @@ webDeza は、販売を終えた「OPTPiX webDesigner」の代わりに使うこ
 | 設定 | `Language`: `"ja"`・`"en"`・無し（選んでいない。Windows の表示言語に合わせる）。知らない値（`"fr"`・`"JA"`・`"ja-JP"` など）は無しとして読む（F-12） |
 | リソース | `WebDeza/Resources/Strings.resx`（英語）と `Strings.ja.resx`（日本語）。アセンブリの既定の言語は英語（csproj の `NeutralLanguage`）で、日本語はサテライト（`ja\webDeza.resources.dll`）。キーの名前は「場所_項目」（例: `Menu_View_Language`）、メッセージは ID から始める（例: `M32_LanguageChanged`）。ビルドのときに型付きのクラス `WebDeza.Resources.Strings`（public）を obj に作り、C# と XAML（`{x:Static res:Strings.キー}`）から参照する。パッケージのサテライトは日本語だけを配布物に入れる（`SatelliteResourceLanguages`） |
 | 訳さないもの | アプリ名 webDeza・形式の名前（JPEG・PNG など）・単位（px・KB）・ショートカットの表記（`Ctrl+O` など）・比率（1:1 など）。CoverCropper と `WebDeza.Core` は対象外（Q21 ⑥）。プログラムの誤りで出る例外の文は日本語のまま（Q21 ④） |
+| 決める順番 | 【3.33】フィルターの名前・パラメーターの名前と、形式のオプション・読むのに要るものは、作ったとき（登録するとき）の表示言語で決まる。そのため webDeza は、起動の最初に設定から言語だけを読み（`SettingsService.LoadLanguage`）、表示言語を決めてから形式とフィルターを登録する。設定の検証（`Load`）は登録の後 |
+| エンジンと WIC プラグイン | 【3.33】`WebDeza.Imaging/Resources/Strings.resx`（フィルター・例外の文）と `WebDeza.Imaging.Wic/Resources/Strings.resx`（保存のオプション・読むのに要るもの）。クラスは internal。サテライトは `ja\WebDeza.Imaging.resources.dll`・`ja\WebDeza.Imaging.Wic.resources.dll`。利用者に見える例外（`UnsupportedImageFormatException.DefaultMessage`・`ImageTooLargeException`・`SafeFileWriter` の 2 つ・`ExportEncoder`）だけを移し、プログラムの誤りで出る例外は日本語のまま（Q21 ④） |
 | 文字の組み立て | 値を入れる文は、リソースに `{0}` などで書き、`string.Format`（`CurrentCulture`）で値を入れる（`Messages.Format`）。日本語と英語で語順が変わってよい。ステータスバーの区切りは、日本語は「 ／ 」、英語は「 / 」 |
 | UI Automation の名前 | ツールバーなどのボタンの名前（`AutomationProperties.Name`）もリソースから出す。日本語の値は今のまま（UI テストが、日本語の名前でボタンを探すため） |
-| 表示言語で変わるもの | 21-2 の時点では、メインウィンドウ（メニュー・ツールバー・編集パネル・画像が無いときの案内・ステータスバー）・子ウィンドウ・パラメーターの入力欄・道具の名前・元に戻すの操作の名前・メッセージ（4.7）・「開く」と出力先フォルダのダイアログ・「このアプリについて」・アプリ名（`AppDisplayName`。日本語名も英語名も webDeza）・使い方ガイドの URL（F-15）。保存と画像サイズの変更のダイアログは 21-3、フィルターと形式の名前は 21-4 で移す（日本語の文言は変えない） |
+| 表示言語で変わるもの | メインウィンドウ（メニュー・ツールバー・編集パネル・画像が無いときの案内・ステータスバー）・子ウィンドウ・パラメーターの入力欄・道具の名前・元に戻すの操作の名前・メッセージ（4.7）・「開く」と出力先フォルダのダイアログ・「このアプリについて」・アプリ名（`AppDisplayName`。日本語名も英語名も webDeza）・使い方ガイドの URL（F-15）。保存と画像サイズの変更のダイアログ（21-3）・フィルターの名前とパラメーター・保存のオプション・読むのに要るもの（M21）・利用者に見える例外の文（21-4。F-06）。日本語の文言は変えない |
 | テスト | 単体テストのプロジェクト（`WebDeza.Tests`・`WebDeza.Imaging.Tests`・`WebDeza.Mcp.Tests`）は、`ModuleInitializer`（`TestCulture`）で表示言語を `ja-JP` に固定する。UI テストは設定の `Language` を `ja` にして起動する（6.5）。英語の画面は手動で確かめる（6.4 の T24） |
 
 **用語の対訳**（21-2 以降の英語の文は、これに従う。メニューとボタンは Windows のアプリと同じく単語の頭を大文字にし、メッセージは文にする。ただし［ヘルプ］の 3 つは、StoreReleaseKit の決まりの文（About this app・License information・User guide）にする）
@@ -705,7 +730,7 @@ CoverCropper は、共通エンジンの機能を固定の設定・固定の順�
 | `_Edit` | `_Undo` ／ `_Redo` ／ ― ／ `_Copy` ／ `Cu_t` ／ `_Paste` ／ `Paste _with Transparency…` ／ ― ／ `_Duplicate Image` |
 | `_Selection` | `Select _All` ／ `_Deselect` ／ `Rectangle _Select` |
 | `_Image` | `_Crop to Selection` ／ ― ／ `_Rotate 90° Right` ／ `Rotate 90° _Left` ／ `Flip _Horizontal` ／ `Flip _Vertical` ／ `Ro_tate…` ／ ― ／ `Image _Size…` |
-| `Fil_ter` | フィルターの表示名（21-4 で英語にする） |
+| `Fil_ter` | フィルターの表示名（F-06 の英語の名前。パラメーターのあるものは「…」を付ける） |
 | `_Batch` | `Batch Convert _Format…` ／ `Batch _Resize…` ／ `Batch Ro_tate…` |
 | `_View` | `Zoom _In` ／ `Zoom _Out` ／ `_Zoom Level…` ／ ― ／ `_Fit to Window` ／ `_Actual Size (100%)` ／ ― ／ `_Language` |
 | `_Window` | `_Cascade` ／ `_Tile` |
@@ -784,6 +809,62 @@ CoverCropper は、共通エンジンの機能を固定の設定・固定の順�
 │                [OK]  [キャンセル] │
 └───────────────────────────────────┘
 ```
+
+**英語の画面**（F-16。【3.32】）: 2 つのダイアログの文字は次のとおり（`{0}` などには値が入る）。日本語より長くなるが、保存のダイアログ（最小 820×560 も）と画像サイズのダイアログで、はみ出さないことを確かめた（幅を固定している所は変えていない）。
+
+| 日本語 | 英語 |
+|---|---|
+| 保存: {0} | `Export: {0}` |
+| すべて保存（{0} 件） | `Export All ({0} images)` |
+| 並べて比較 | `Side by Side` |
+| 結果のみ | `Result Only` |
+| 全体 | `Fit` |
+| 圧縮前 | `Before` |
+| 圧縮後 | `After` |
+| {0} 品質 {1} ／ {2} | `{0} Quality {1} / {2}` |
+| 形式 | `Format` |
+| 品質を指定 | `Set quality` |
+| 上限を指定 | `Set size limit` |
+| この形式にはオプションがありません | `This format has no options` |
+| 大きさ | `Size` |
+| 背景色 | `Background` |
+| 保存サイズ | `File size` |
+| {0}（元ファイルの {1}%） | `{0} ({1}% of the original file)` |
+| {0:N0} バイト | `{0:N0} bytes` |
+| 出力先 | `Output folder` |
+| （未設定） | `(Not set)` |
+| 変更… | `Change…` |
+| 開く | `Open` |
+| ファイル名 | `File name` |
+| ほか {0} 件 | `and {0} more` |
+| 保存 | `Export` |
+| {0} 件を保存 | `Export {0} Images` |
+| 中止 | `Stop` |
+| 中止しています… | `Stopping…` |
+| キャンセル | `Cancel` |
+| 計算中… | `Calculating…` |
+| 画像サイズ | `Image Size` |
+| 今の大きさ | `Current size` |
+| 幅 | `Width` |
+| 高さ | `Height` |
+| 縦横比を保つ | `Keep aspect ratio` |
+| 変更後 | `New size` |
+| {0} × {1} px（{2}） | `{0} × {1} px ({2})` |
+| 幅 {0}・高さ {1} | `width {0}, height {1}` |
+| 幅と高さは 1〜30000 px の整数で入力してください。 | `Enter whole numbers from 1 to 30000 px for the width and height.` |
+| 大きすぎます（幅 × 高さが上限を超えます）。 | `Too large (width × height exceeds the limit).` |
+
+保存のオプションと、読むのに要るもの（M21）は、WIC プラグインのリソース（`WebDeza.Imaging.Wic/Resources`）から出す（【3.33】）:
+
+| 日本語 | 英語 |
+|---|---|
+| 品質 | `Quality` |
+| インターレース | `Interlace` |
+| 圧縮 | `Compression` |
+| なし | `None` |
+| Microsoft Store の「WebP 画像拡張機能」 | `"WebP Image Extensions" from the Microsoft Store` |
+| Microsoft Store の「HEIF 画像拡張機能」（HEVC で圧縮された写真には「HEVC ビデオ拡張機能」も） | `"HEIF Image Extensions" from the Microsoft Store (and "HEVC Video Extensions" for photos compressed with HEVC)` |
+| Microsoft Store の「AV1 Video Extension」 | `"AV1 Video Extension" from the Microsoft Store` |
 
 ### 4.7 メッセージ一覧
 
@@ -1674,6 +1755,8 @@ WebDeza.Mcp/
 | 編集 | 1 回のツールの呼び出しが、webDeza の 1 回の確定（`ImageHistory.Push`）に当たる。名前は webDeza の「元に戻す: …」と同じ（フィルターの表示名・「切り抜き」など）。フィルターは `RegionFilter.Apply`（`FilterContext.ForExport`）でかける |
 | 保存 | `ExportSettings` をツールの引数から作り（形式・その形式のオプションだけ・上限・背景色）、`ExportRenderer.Render` → `ExportEncoder.Encode` → `SafeFileWriter.Write`（保護するパス = 開いているすべての画像の元ファイル）。保存できたら、その画像の「保存した時点」を今の `StateId` にする |
 | 見る | `view_image` は、範囲を切り出し（`Crop`）、長辺が `maxSize` を超えるときだけ `Resize` で縮め、形式レジストリの PNG のエンコーダーでエンコードして、MCP の画像（`image/png`）として返す |
+
+| 表示の言語 | 【3.33】言語の設定は持たず、Windows の表示言語（起動したときの `CurrentUICulture`）に従う。フィルターと形式の名前・パラメーターの名前・読むのに要るもの・エンジンの例外の文は、その言語で返す（日本語でなければ英語。F-16）。ツールの説明（`[Description]`。AI が読む）と、MCP サーバー自身のエラーの文（引数の誤りなど）は日本語のまま（Q21 ⑤） |
 
 **Claude Code に登録する**（README にも書く）
 

@@ -534,4 +534,175 @@ URL: {0}
 詳細はログを確認してください:
 {1}</value>
   </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Export_Title" xml:space="preserve">
+    <value>保存: {0}</value>
+  </data>
+  <data name="Export_TitleBatch" xml:space="preserve">
+    <value>すべて保存（{0} 件）</value>
+  </data>
+  <data name="Export_Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Export_SaveBatch" xml:space="preserve">
+    <value>{0} 件を保存</value>
+  </data>
+  <data name="Export_Canceling" xml:space="preserve">
+    <value>中止しています…</value>
+  </data>
+  <data name="Export_Stop" xml:space="preserve">
+    <value>中止</value>
+  </data>
+  <data name="Export_Stop_ToolTip" xml:space="preserve">
+    <value>中止 (Esc)</value>
+  </data>
+  <data name="Export_Calculating" xml:space="preserve">
+    <value>計算中…</value>
+  </data>
+  <data name="Export_Bytes" xml:space="preserve">
+    <value>{0:N0} バイト</value>
+  </data>
+  <data name="Export_Headline" xml:space="preserve">
+    <value>{0} 品質 {1} ／ {2}</value>
+  </data>
+  <data name="Export_HeadlineNoQuality" xml:space="preserve">
+    <value>{0} ／ {1}</value>
+  </data>
+  <data name="Export_FileSizeRatio" xml:space="preserve">
+    <value>{0}（元ファイルの {1}%）</value>
+  </data>
+  <data name="Export_NotSet" xml:space="preserve">
+    <value>（未設定）</value>
+  </data>
+  <data name="Export_FileNameMore" xml:space="preserve">
+    <value> ほか {0} 件</value>
+  </data>
+  <data name="Export_Background" xml:space="preserve">
+    <value>背景色</value>
+  </data>
+  <data name="Export_Background_ToolTip" xml:space="preserve">
+    <value>透過を保てない形式で保存するとき、透過部分をこの色で塗ります</value>
+  </data>
+  <data name="Export_SideBySide" xml:space="preserve">
+    <value>並べて比較</value>
+  </data>
+  <data name="Export_SideBySide_ToolTip" xml:space="preserve">
+    <value>左に圧縮前、右に圧縮後</value>
+  </data>
+  <data name="Export_ResultOnly" xml:space="preserve">
+    <value>結果のみ</value>
+  </data>
+  <data name="Export_ResultOnly_ToolTip" xml:space="preserve">
+    <value>圧縮後だけを大きく出す</value>
+  </data>
+  <data name="Export_Fit" xml:space="preserve">
+    <value>全体</value>
+  </data>
+  <data name="Export_Fit_ToolTip" xml:space="preserve">
+    <value>全体表示</value>
+  </data>
+  <data name="Export_ZoomOut_ToolTip" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="Export_ZoomIn_ToolTip" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="Export_Before" xml:space="preserve">
+    <value>圧縮前</value>
+  </data>
+  <data name="Export_After" xml:space="preserve">
+    <value>圧縮後</value>
+  </data>
+  <data name="Export_Before_ToolTip" xml:space="preserve">
+    <value>ホイールでズーム、ドラッグで移動（圧縮後と連動）</value>
+  </data>
+  <data name="Export_After_ToolTip" xml:space="preserve">
+    <value>ホイールでズーム、ドラッグで移動</value>
+  </data>
+  <data name="Export_Format" xml:space="preserve">
+    <value>形式</value>
+  </data>
+  <data name="Export_Format_ToolTip" xml:space="preserve">
+    <value>保存する形式</value>
+  </data>
+  <data name="Export_UseQuality" xml:space="preserve">
+    <value>品質を指定</value>
+  </data>
+  <data name="Export_UseSizeLimit" xml:space="preserve">
+    <value>上限を指定</value>
+  </data>
+  <data name="Export_SizeLimit_ToolTip" xml:space="preserve">
+    <value>ファイルサイズの上限 (1〜1,000,000 KB)</value>
+  </data>
+  <data name="Export_NoOptions" xml:space="preserve">
+    <value>この形式にはオプションがありません</value>
+  </data>
+  <data name="Export_Size" xml:space="preserve">
+    <value>大きさ</value>
+  </data>
+  <data name="Export_Size_ToolTip" xml:space="preserve">
+    <value>今の画像の大きさのまま保存します（大きさは［画像］→［画像サイズ…］で変えます）</value>
+  </data>
+  <data name="Export_FileSize" xml:space="preserve">
+    <value>保存サイズ</value>
+  </data>
+  <data name="Export_OutputFolder" xml:space="preserve">
+    <value>出力先</value>
+  </data>
+  <data name="Export_ChangeFolder" xml:space="preserve">
+    <value>変更…</value>
+  </data>
+  <data name="Export_ChangeFolder_ToolTip" xml:space="preserve">
+    <value>出力先のフォルダを選ぶ</value>
+  </data>
+  <data name="Export_OpenFolder_ToolTip" xml:space="preserve">
+    <value>出力先のフォルダをエクスプローラーで開く</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>ファイル名</value>
+  </data>
+  <data name="Export_FileName_ToolTip" xml:space="preserve">
+    <value>日時の部分は、保存したときの日時になります。同じ名前があれば _2, _3 … を付けます</value>
+  </data>
+  <data name="Export_UnsupportedFormat" xml:space="preserve">
+    <value>保存できない形式です: {0}</value>
+  </data>
+  <data name="ImageSize_Title" xml:space="preserve">
+    <value>画像サイズ</value>
+  </data>
+  <data name="ImageSize_Current" xml:space="preserve">
+    <value>今の大きさ</value>
+  </data>
+  <data name="ImageSize_Width" xml:space="preserve">
+    <value>幅</value>
+  </data>
+  <data name="ImageSize_Width_ToolTip" xml:space="preserve">
+    <value>幅 (1〜30000 px)</value>
+  </data>
+  <data name="ImageSize_Height" xml:space="preserve">
+    <value>高さ</value>
+  </data>
+  <data name="ImageSize_Height_ToolTip" xml:space="preserve">
+    <value>高さ (1〜30000 px)</value>
+  </data>
+  <data name="ImageSize_KeepAspect" xml:space="preserve">
+    <value>縦横比を保つ</value>
+  </data>
+  <data name="ImageSize_New" xml:space="preserve">
+    <value>変更後</value>
+  </data>
+  <data name="ImageSize_Result" xml:space="preserve">
+    <value>{0} × {1} px（{2}）</value>
+  </data>
+  <data name="ImageSize_RatioBoth" xml:space="preserve">
+    <value>幅 {0}・高さ {1}</value>
+  </data>
+  <data name="ImageSize_OutOfRange" xml:space="preserve">
+    <value>幅と高さは 1〜30000 px の整数で入力してください。</value>
+  </data>
+  <data name="ImageSize_TooLarge" xml:space="preserve">
+    <value>大きすぎます（幅 × 高さが上限を超えます）。</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -17,18 +18,24 @@ public sealed class LevelsFilter : IImageFilter
     public const string WhiteKey = "white";
     public const string GammaKey = "gamma";
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(BlackKey, "入力の黒", ParameterKind.Integer, 0, Min: 0, Max: 254),
-        new(WhiteKey, "入力の白", ParameterKind.Integer, 255, Min: 1, Max: 255),
-        new(GammaKey, "ガンマ", ParameterKind.Number, 1.0, Min: 0.1, Max: 5.0, Step: 0.01),
-    };
+    /// <summary>値を確かめるのに使う記述（範囲と既定値だけを使い、名前は使わない）</summary>
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    /// <summary>パラメーターの記述を作る。名前と選択肢は、作ったときの表示言語のもの（webDeza 設計書 F-16）</summary>
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(BlackKey, Strings.Filter_Levels_Black, ParameterKind.Integer, 0, Min: 0, Max: 254),
+        new(WhiteKey, Strings.Filter_Levels_White, ParameterKind.Integer, 255, Min: 1, Max: 255),
+        new(GammaKey, Strings.Filter_Levels_Gamma, ParameterKind.Number, 1.0, Min: 0.1, Max: 5.0, Step: 0.01),
+    ];
 
     public string Id => FilterId;
 
-    public string DisplayName => "ガンマ・レベル補正";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_Levels;
 
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    /// <summary>パラメーターの記述（フィルターを作ったときの表示言語の名前）</summary>
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors();
 
     public bool IsIdentity(ParameterValues values) => IsIdentity(Read(values));
 

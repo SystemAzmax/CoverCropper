@@ -1,4 +1,5 @@
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -16,17 +17,23 @@ public sealed class BrightnessContrastFilter : IImageFilter
     public const string BrightnessKey = "brightness";
     public const string ContrastKey = "contrast";
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(BrightnessKey, "明度", ParameterKind.Integer, 0, Min: -100, Max: 100),
-        new(ContrastKey, "コントラスト", ParameterKind.Integer, 0, Min: -100, Max: 100),
-    };
+    /// <summary>値を確かめるのに使う記述（範囲と既定値だけを使い、名前は使わない）</summary>
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    /// <summary>パラメーターの記述を作る。名前と選択肢は、作ったときの表示言語のもの（webDeza 設計書 F-16）</summary>
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(BrightnessKey, Strings.Filter_BrightnessContrast_Brightness, ParameterKind.Integer, 0, Min: -100, Max: 100),
+        new(ContrastKey, Strings.Filter_BrightnessContrast_Contrast, ParameterKind.Integer, 0, Min: -100, Max: 100),
+    ];
 
     public string Id => FilterId;
 
-    public string DisplayName => "明度・コントラスト調整";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_BrightnessContrast;
 
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    /// <summary>パラメーターの記述（フィルターを作ったときの表示言語の名前）</summary>
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors();
 
     public bool IsIdentity(ParameterValues values)
     {

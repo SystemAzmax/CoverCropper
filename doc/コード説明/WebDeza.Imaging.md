@@ -35,6 +35,7 @@ webDeza・CoverCropper・MCP サーバーが共用する画像処理エンジン
 | `Formats/` | 形式の仕組み: `IImageFormat`・`IImageDecoder`・`IImageEncoder`・`FormatRegistry` など |
 | `Editing/` | 編集の補助: 選択範囲の計算・履歴・保存（エンコード）・ファイルサイズの上限の探索 |
 | `IO/SafeFileWriter.cs` | ファイルを安全に書く唯一の場所 |
+| `Resources/Strings.resx`・`Strings.ja.resx` | 利用者に見える文字列（フィルターの名前・パラメーターの名前と選択肢・利用者に見える例外の文）。英語が既定の言語で、日本語はサテライト。クラス `WebDeza.Imaging.Resources.Strings` は internal（webDeza 設計書 F-16） |
 
 ## 3. 基本の型
 
@@ -184,14 +185,18 @@ public sealed class MyFilter : IImageFilter
     public const string FilterId = "my-filter";
     public const string AmountKey = "amount";
 
-    private static readonly ParameterDescriptor[] Descriptors =
-    {
-        new(AmountKey, "量", ParameterKind.Integer, 0, Min: 0, Max: 100, Unit: "%"),
-    };
+    // 値を確かめる（Normalize）のに使う記述。名前は使わない
+    private static readonly ParameterDescriptor[] Descriptors = CreateDescriptors();
+
+    // 名前はリソースから（Resources/Strings.resx と Strings.ja.resx の両方にキーを足す）
+    private static ParameterDescriptor[] CreateDescriptors() =>
+    [
+        new(AmountKey, Strings.Filter_My_Amount, ParameterKind.Integer, 0, Min: 0, Max: 100, Unit: "%"),
+    ];
 
     public string Id => FilterId;
-    public string DisplayName => "わたしのフィルター";
-    public IReadOnlyList<ParameterDescriptor> Parameters => Descriptors;
+    public string DisplayName { get; } = Strings.Filter_My;                         // 作ったときの表示言語
+    public IReadOnlyList<ParameterDescriptor> Parameters { get; } = CreateDescriptors(); // 同じ
 
     public bool IsIdentity(ParameterValues values) => Read(values) == 0;
 
@@ -301,6 +306,7 @@ SafeFileWriter.Write(path, stream => { ... }, protectedPaths); // Stream に書�
 
 - **`Resize` の不透明画像の計算を変えない。** CoverCropper の出力が変わる。変えるなら基準ファイルとの一致テスト（E07・`BaselineRegressionTests`）を確認する。
 - **`Id` と `Key` を変えない。** 設定ファイル（webDeza の `settings.json`）や MCP の引数に書かれている。
+- **利用者に見える文字はリソースに書く。** フィルターの名前・パラメーターの名前・選択肢は、`Resources/Strings.resx`（英語）と `Strings.ja.resx`（日本語）の両方に足す。`DisplayName` と `Parameters` は、フィルターを作ったとき（登録するとき）の表示言語の値を持つ（`LocalizationTests` が、英語と日本語で作って確かめる）。プログラムの誤りで出る例外の文は日本語のままでよい（webDeza 設計書 F-16）。
 - **エンコーダーは決定的に。** 同じ入力で同じバイト列を返さないと、保存サイズの表示がずれる。
 - **新しい処理も「入力を変えない」を守る。** `source.Pixels` に書き込むと、履歴やプレビューが壊れる。
 - **大きい画像に注意。** 中間の配列が `Array.MaxLength` を超えないか（`Resize` は事前に確かめている）、`(long)` で掛け算しているか。

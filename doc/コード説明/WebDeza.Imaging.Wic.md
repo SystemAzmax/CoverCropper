@@ -17,6 +17,7 @@
 | `WicDecoder.cs` | internal | WIC での読み込み |
 | `WicEncoders.cs` | internal | WIC での書き出し（JPEG / PNG / BMP / TIFF） |
 | `BitmapSourceConverter.cs` | public | `ImageBuffer` ⇔ `BitmapSource` の変換 |
+| `Resources/Strings.resx`・`Strings.ja.resx` | internal | 保存のオプションの名前と選択肢・読むのに要るもの（Requirement）。登録したとき（`AddWicFormats`）の表示言語で決まる（webDeza 設計書 F-16） |
 
 外から使うのは `AddWicFormats()`・定数・`BitmapSourceConverter` だけ。デコーダーとエンコーダーは `internal` で、`FormatRegistry` を通して使う。
 

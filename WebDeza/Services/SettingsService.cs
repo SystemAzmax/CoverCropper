@@ -62,6 +62,18 @@ public sealed class SettingsService
         return new SettingsLoadResult(settings, messages);
     }
 
+    /// <summary>
+    /// 設定の表示の言語（"ja"・"en"。選んでいない・知らない値・読めないときは null）だけを読む（設計書 F-16）。
+    /// 起動の最初、形式とフィルターを登録する前に使う（形式のオプションやフィルターの名前は、登録のときの表示言語で作るため）。
+    /// ほかの項目の検証はしない（形式の登録の後に <see cref="Load"/> で行う）
+    /// </summary>
+    public static string? LoadLanguage() => LoadLanguage(AppPaths.GetSettingsFile(AppInfo.ProductName));
+
+    /// <inheritdoc cref="LoadLanguage()"/>
+    /// <param name="path">設定ファイルのパス</param>
+    public static string? LoadLanguage(string path)
+        => DisplayLanguage.Normalize(new JsonSettingsService<AppSettings>(path, JsonOptions).Load().Language);
+
     /// <summary>設定を書く（一時ファイルに書いてから置き換える）</summary>
     public void Save(AppSettings settings) => _file.Save(settings);
 

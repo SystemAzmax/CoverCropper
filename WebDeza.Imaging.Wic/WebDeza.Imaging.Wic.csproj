@@ -13,4 +13,19 @@
     <ProjectReference Include="..\WebDeza.Imaging\WebDeza.Imaging.csproj" />
   </ItemGroup>
 
+  <!-- 利用者に見える文字列（webDeza 設計書 F-16）。Resources\Strings.resx が英語（既定の言語）で、日本語は Strings.ja.resx（ja\WebDeza.Imaging.Wic.resources.dll）。
+       ビルドのときに obj に WebDeza.Imaging.Wic.Resources.Strings（internal）を作る。表示言語は、呼ぶ側（webDeza・MCP サーバー）の CurrentUICulture に従う -->
+  <PropertyGroup>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>WebDeza.Imaging.Wic.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

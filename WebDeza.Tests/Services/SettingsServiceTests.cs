@@ -244,6 +244,30 @@ public class SettingsServiceTests
         Assert.Empty(result.Messages);
     }
 
+    [Theory]
+    [InlineData("""{ "Language": "en", "Export": { "FormatId": "unknown" } }""", "en")] // ほかの項目は検証しない
+    [InlineData("""{ "Language": "ja" }""", "ja")]
+    [InlineData("""{ "Language": "fr" }""", null)]                                    // 知らない値は選んでいないことにする
+    [InlineData("{}", null)]
+    [InlineData("{ broken", null)]                                                    // 読めないときも選んでいない
+    public void LoadLanguage_ReadsOnlyLanguage(string json, string? expected)
+    {
+        // 起動の最初、形式とフィルターを登録する前に、表示の言語だけを読む（設計書 F-16。実装計画書 21-4）
+        using var temp = new TempFolder();
+        var path = temp.Combine("settings.json");
+        File.WriteAllText(path, json);
+
+        Assert.Equal(expected, SettingsService.LoadLanguage(path));
+    }
+
+    [Fact]
+    public void LoadLanguage_MissingFile_IsNull()
+    {
+        using var temp = new TempFolder();
+
+        Assert.Null(SettingsService.LoadLanguage(temp.Combine("none.json")));
+    }
+
     // ---------------------------------------------------------------- V18: 保存して読み直す
 
     [Fact]

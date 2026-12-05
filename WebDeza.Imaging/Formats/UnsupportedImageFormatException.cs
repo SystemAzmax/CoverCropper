@@ -1,3 +1,5 @@
+using WebDeza.Imaging.Resources;
+
 namespace WebDeza.Imaging.Formats;
 
 /// <summary>
@@ -6,7 +8,7 @@ namespace WebDeza.Imaging.Formats;
 /// </summary>
 public sealed class UnsupportedImageFormatException : NotSupportedException
 {
-    public const string DefaultMessage = "対応していないファイル形式です。";
+    public static string DefaultMessage => Strings.Error_UnsupportedFormat;
 
     public UnsupportedImageFormatException()
         : this(DefaultMessage)

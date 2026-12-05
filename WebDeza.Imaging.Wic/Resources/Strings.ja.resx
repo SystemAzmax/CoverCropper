@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WebDeza.Imaging.Wic（標準の形式プラグイン） の利用者に見える文字列（日本語）。キーは Strings.resx とそろえる（webDeza 設計書 F-16） -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Option_Quality" xml:space="preserve">
+    <value>品質</value>
+  </data>
+  <data name="Option_Interlace" xml:space="preserve">
+    <value>インターレース</value>
+  </data>
+  <data name="Option_Compression" xml:space="preserve">
+    <value>圧縮</value>
+  </data>
+  <data name="Option_Compression_None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Requirement_Webp" xml:space="preserve">
+    <value>Microsoft Store の「WebP 画像拡張機能」</value>
+  </data>
+  <data name="Requirement_Heif" xml:space="preserve">
+    <value>Microsoft Store の「HEIF 画像拡張機能」（HEVC で圧縮された写真には「HEVC ビデオ拡張機能」も）</value>
+  </data>
+  <data name="Requirement_Avif" xml:space="preserve">
+    <value>Microsoft Store の「AV1 Video Extension」</value>
+  </data>
+</root>

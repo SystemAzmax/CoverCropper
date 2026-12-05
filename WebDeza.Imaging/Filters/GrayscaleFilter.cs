@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Imaging.Resources;
 
 namespace WebDeza.Imaging.Filters;
 
@@ -16,7 +17,8 @@ public sealed class GrayscaleFilter : IImageFilter
 
     public string Id => FilterId;
 
-    public string DisplayName => "グレイスケール";
+    /// <summary>表示名（フィルターを作ったときの表示言語。webDeza 設計書 F-16）</summary>
+    public string DisplayName { get; } = Strings.Filter_Grayscale;
 
     public IReadOnlyList<ParameterDescriptor> Parameters => [];
 

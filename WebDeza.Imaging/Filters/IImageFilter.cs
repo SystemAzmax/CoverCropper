@@ -12,9 +12,13 @@ public interface IImageFilter
     /// <summary>"blur" など。設定などに書くので変えない</summary>
     string Id { get; }
 
-    /// <summary>"ぼかし" など。メニューと編集パネルに出す</summary>
+    /// <summary>
+    /// "ぼかし"（英語では "Blur"）など。メニューと編集パネルに出す。表示名とパラメーターの名前は、
+    /// フィルターを作ったとき（登録するとき）の表示言語（CurrentUICulture）で決める（webDeza 設計書 F-16）
+    /// </summary>
     string DisplayName { get; }
 
+    /// <summary>パラメーターの記述（名前と選択肢は DisplayName と同じ表示言語）</summary>
     IReadOnlyList<ParameterDescriptor> Parameters { get; }
 
     /// <summary>値が既定値で、画像を変えないときに true。true なら Apply は呼ばれない</summary>

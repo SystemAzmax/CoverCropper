@@ -10,6 +10,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:WebDeza.ViewModels"
+        xmlns:res="clr-namespace:WebDeza.Resources"
         xmlns:local="clr-namespace:WebDeza.Views.Dialogs"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:ExportDialogViewModel}"
@@ -59,14 +60,14 @@
                         <Setter Property="Margin" Value="0,0,4,4" />
                     </Style>
                 </WrapPanel.Resources>
-                <RadioButton x:Name="SideBySideRadio" Content="並べて比較" IsChecked="{Binding IsSideBySide}" GroupName="PreviewMode"
-                             VerticalAlignment="Center" Margin="0,0,0,4" ToolTip="左に圧縮前、右に圧縮後" />
-                <RadioButton x:Name="ResultOnlyRadio" Content="結果のみ" IsChecked="{Binding IsResultOnly}" GroupName="PreviewMode"
-                             VerticalAlignment="Center" Margin="4,0,16,4" ToolTip="圧縮後だけを大きく出す" />
-                <Button x:Name="PreviewFitButton" Content="全体" Click="OnPreviewFitClick" ToolTip="全体表示" />
+                <RadioButton x:Name="SideBySideRadio" Content="{x:Static res:Strings.Export_SideBySide}" IsChecked="{Binding IsSideBySide}" GroupName="PreviewMode"
+                             VerticalAlignment="Center" Margin="0,0,0,4" ToolTip="{x:Static res:Strings.Export_SideBySide_ToolTip}" />
+                <RadioButton x:Name="ResultOnlyRadio" Content="{x:Static res:Strings.Export_ResultOnly}" IsChecked="{Binding IsResultOnly}" GroupName="PreviewMode"
+                             VerticalAlignment="Center" Margin="4,0,16,4" ToolTip="{x:Static res:Strings.Export_ResultOnly_ToolTip}" />
+                <Button x:Name="PreviewFitButton" Content="{x:Static res:Strings.Export_Fit}" Click="OnPreviewFitClick" ToolTip="{x:Static res:Strings.Export_Fit_ToolTip}" />
                 <Button x:Name="PreviewActualSizeButton" Content="100%" Click="OnPreviewActualSizeClick" ToolTip="100%" />
-                <Button x:Name="PreviewZoomOutButton" Content="－" Click="OnPreviewZoomOutClick" ToolTip="縮小" />
-                <Button x:Name="PreviewZoomInButton" Content="＋" Click="OnPreviewZoomInClick" ToolTip="拡大" />
+                <Button x:Name="PreviewZoomOutButton" Content="－" Click="OnPreviewZoomOutClick" ToolTip="{x:Static res:Strings.Export_ZoomOut_ToolTip}" />
+                <Button x:Name="PreviewZoomInButton" Content="＋" Click="OnPreviewZoomInClick" ToolTip="{x:Static res:Strings.Export_ZoomIn_ToolTip}" />
                 <TextBlock x:Name="PreviewZoomText" Text="{Binding ZoomText, ElementName=PreviewCanvas}" MinWidth="48"
                            Margin="6,0,0,4" />
             </WrapPanel>
@@ -81,27 +82,27 @@
                 <!-- 圧縮前（並べて比較のときだけ） -->
                 <DockPanel Grid.Column="0" x:Name="RenderedPane"
                            Visibility="{Binding IsSideBySide, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock DockPanel.Dock="Top" Text="圧縮前" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Export_Before}" FontWeight="SemiBold" Margin="0,0,0,4" />
                     <Border Background="{StaticResource CanvasBackgroundBrush}">
                         <!-- 表示は圧縮後のキャンバスのものを共有する（大きさの変化と最初の位置は、圧縮後のキャンバスが決める） -->
                         <local:ExportPreviewCanvas x:Name="RenderedCanvas" Image="{Binding RenderedImage}" OwnsViewport="False"
                                                    CheckerLightColor="{StaticResource CheckerLightColor}"
                                                    CheckerDarkColor="{StaticResource CheckerDarkColor}"
-                                                   ToolTip="ホイールでズーム、ドラッグで移動（圧縮後と連動）" />
+                                                   ToolTip="{x:Static res:Strings.Export_Before_ToolTip}" />
                     </Border>
                 </DockPanel>
 
                 <!-- 圧縮後（見出し: 形式・使った品質・サイズ） -->
                 <DockPanel Grid.Column="2">
                     <TextBlock DockPanel.Dock="Top" x:Name="PreviewHeadlineText" TextTrimming="CharacterEllipsis" Margin="0,0,0,4">
-                        <Run Text="圧縮後" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding PreviewHeadline, Mode=OneWay}" />
+                        <Run Text="{x:Static res:Strings.Export_After}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding PreviewHeadline, Mode=OneWay}" />
                     </TextBlock>
                     <Border Background="{StaticResource CanvasBackgroundBrush}">
                         <Grid>
                             <local:ExportPreviewCanvas x:Name="PreviewCanvas" Image="{Binding PreviewImage}"
                                                        CheckerLightColor="{StaticResource CheckerLightColor}"
                                                        CheckerDarkColor="{StaticResource CheckerDarkColor}"
-                                                       ToolTip="ホイールでズーム、ドラッグで移動" />
+                                                       ToolTip="{x:Static res:Strings.Export_After_ToolTip}" />
                             <!-- M27: 読み直せない形式（サイズは出す） -->
                             <TextBlock x:Name="PreviewMessageText" Text="{Binding PreviewMessage}" TextWrapping="Wrap" TextAlignment="Center"
                                        Foreground="{StaticResource CanvasPlaceholderBrush}" Margin="24" HorizontalAlignment="Center"
@@ -131,50 +132,50 @@
                 </Grid.RowDefinitions>
 
                 <!-- 形式（保存できる形式の一覧）と、形式ごとのオプションの入力欄（記述から自動で作る。ParameterTemplates.xaml） -->
-                <TextBlock Grid.Row="0" Style="{StaticResource LabelStyle}" Text="形式" Margin="0,6,16,10" />
+                <TextBlock Grid.Row="0" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Format}" Margin="0,6,16,10" />
                 <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
                     <ComboBox x:Name="FormatCombo" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
-                              DisplayMemberPath="DisplayName" ToolTip="保存する形式" />
+                              DisplayMemberPath="DisplayName" ToolTip="{x:Static res:Strings.Export_Format_ToolTip}" />
                     <!-- 品質の決め方（形式がサイズを調整できるときだけ。設計書 F-08・F-09）。上限のときは、品質の入力欄が読み取り専用になり、
                          探した品質が出る -->
                     <StackPanel x:Name="QualityModeArea" Margin="0,8,0,0"
                                 Visibility="{Binding CanUseSizeLimit, Converter={StaticResource BoolToVisibility}}">
-                        <RadioButton x:Name="UseQualityRadio" Content="品質を指定" IsChecked="{Binding UseQuality}" GroupName="QualityMode" />
+                        <RadioButton x:Name="UseQualityRadio" Content="{x:Static res:Strings.Export_UseQuality}" IsChecked="{Binding UseQuality}" GroupName="QualityMode" />
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <RadioButton x:Name="UseSizeLimitRadio" Content="上限を指定" IsChecked="{Binding UseSizeLimit}" GroupName="QualityMode"
+                            <RadioButton x:Name="UseSizeLimitRadio" Content="{x:Static res:Strings.Export_UseSizeLimit}" IsChecked="{Binding UseSizeLimit}" GroupName="QualityMode"
                                          VerticalAlignment="Center" />
                             <TextBox x:Name="SizeLimitInput" Text="{Binding SizeLimitText}" Width="96" MaxLength="9" Margin="8,0,6,0"
                                      TextAlignment="Right" VerticalAlignment="Center" InputMethod.IsInputMethodEnabled="False"
-                                     IsEnabled="{Binding UseSizeLimit}" ToolTip="ファイルサイズの上限 (1〜1,000,000 KB)"
+                                     IsEnabled="{Binding UseSizeLimit}" ToolTip="{x:Static res:Strings.Export_SizeLimit_ToolTip}"
                                      KeyDown="OnNumberInputKeyDown" GotKeyboardFocus="OnNumberInputGotKeyboardFocus" />
                             <TextBlock Text="KB" />
                         </StackPanel>
                     </StackPanel>
                     <ItemsControl x:Name="OptionsList" ItemsSource="{Binding Options}" Focusable="False" Margin="0,6,0,0"
                                   Grid.IsSharedSizeScope="True" />
-                    <TextBlock x:Name="NoOptionsText" Text="この形式にはオプションがありません" Margin="0,4,0,0"
+                    <TextBlock x:Name="NoOptionsText" Text="{x:Static res:Strings.Export_NoOptions}" Margin="0,4,0,0"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                Visibility="{Binding HasNoOptions, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
 
-                <TextBlock Grid.Row="1" Style="{StaticResource LabelStyle}" Text="大きさ" />
+                <TextBlock Grid.Row="1" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Size}" />
                 <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SizeText" Text="{Binding SizeText}" VerticalAlignment="Top" Margin="0,0,0,10"
-                           ToolTip="今の画像の大きさのまま保存します（大きさは［画像］→［画像サイズ…］で変えます）" />
+                           ToolTip="{x:Static res:Strings.Export_Size_ToolTip}" />
 
                 <!-- 背景色（色見本・パレット・今の色・#RRGGBB。入力部分は ParameterTemplates.xaml の ColorInputTemplate）。
                      透過を保てない形式を選んでいるときは M24 を出す -->
-                <TextBlock Grid.Row="2" Style="{StaticResource LabelStyle}" Text="背景色" Margin="0,4,16,10" />
+                <TextBlock Grid.Row="2" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_Background}" Margin="0,4,16,10" />
                 <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">
                     <ContentControl x:Name="BackgroundInput" Content="{Binding Background}" Focusable="False"
                                     ContentTemplate="{StaticResource ColorInputTemplate}"
-                                    ToolTip="透過を保てない形式で保存するとき、透過部分をこの色で塗ります" />
+                                    ToolTip="{x:Static res:Strings.Export_Background_ToolTip}" />
                     <TextBlock x:Name="AlphaNoticeText" Text="{Binding AlphaNotice}" TextWrapping="Wrap" Margin="0,4,0,0"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                Visibility="{Binding HasAlphaNotice, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
 
                 <!-- 保存サイズ（設計書 F-09）: 実際に保存するのと同じ処理で作ったバイト数。ツールチップにバイト数 -->
-                <TextBlock Grid.Row="3" Style="{StaticResource LabelStyle}" Text="保存サイズ" />
+                <TextBlock Grid.Row="3" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_FileSize}" />
                 <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
                     <TextBlock x:Name="FileSizeText" Text="{Binding FileSizeText}" ToolTip="{Binding FileSizeToolTip}"
                                FontWeight="SemiBold" VerticalAlignment="Top" />
@@ -185,22 +186,22 @@
                 </StackPanel>
 
                 <!-- 出力先: パスは長いので折り返し、全体をツールチップにも出す -->
-                <TextBlock Grid.Row="4" Style="{StaticResource LabelStyle}" Text="出力先" />
+                <TextBlock Grid.Row="4" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_OutputFolder}" />
                 <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,0,0,10">
                     <TextBlock x:Name="OutputFolderText" Text="{Binding OutputFolderText}" ToolTip="{Binding OutputFolderText}"
                                TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <Button x:Name="ChangeFolderButton" Content="変更…" Command="{Binding ChangeFolderCommand}" Margin="0"
-                                ToolTip="出力先のフォルダを選ぶ" />
-                        <Button x:Name="OpenFolderButton" Content="開く" Command="{Binding OpenFolderCommand}"
-                                ToolTip="出力先のフォルダをエクスプローラーで開く" />
+                        <Button x:Name="ChangeFolderButton" Content="{x:Static res:Strings.Export_ChangeFolder}" Command="{Binding ChangeFolderCommand}" Margin="0"
+                                ToolTip="{x:Static res:Strings.Export_ChangeFolder_ToolTip}" />
+                        <Button x:Name="OpenFolderButton" Content="{x:Static res:Strings.Common_Open}" Command="{Binding OpenFolderCommand}"
+                                ToolTip="{x:Static res:Strings.Export_OpenFolder_ToolTip}" />
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Grid.Row="5" Style="{StaticResource LabelStyle}" Text="ファイル名" />
+                <TextBlock Grid.Row="5" Style="{StaticResource LabelStyle}" Text="{x:Static res:Strings.Export_FileName}" />
                 <TextBlock Grid.Row="5" Grid.Column="1" x:Name="FileNameText" Text="{Binding FileName}" TextWrapping="Wrap"
                            VerticalAlignment="Top" Margin="0,0,0,10"
-                           ToolTip="日時の部分は、保存したときの日時になります。同じ名前があれば _2, _3 … を付けます" />
+                           ToolTip="{x:Static res:Strings.Export_FileName_ToolTip}" />
 
             </Grid>
         </ScrollViewer>
@@ -211,9 +212,9 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button x:Name="SaveButton" Content="{Binding SaveButtonText}" IsDefault="True" Command="{Binding SaveCommand}"
                         Style="{StaticResource DialogPrimaryButtonStyle}" />
-                <Button x:Name="CancelBatchButton" Content="中止" Command="{Binding CancelBatchCommand}" ToolTip="中止 (Esc)"
+                <Button x:Name="CancelBatchButton" Content="{x:Static res:Strings.Export_Stop}" Command="{Binding CancelBatchCommand}" ToolTip="{x:Static res:Strings.Export_Stop_ToolTip}"
                         Visibility="{Binding IsBatchRunning, Converter={StaticResource BoolToVisibility}}" />
-                <Button x:Name="CancelButton" Content="キャンセル" IsCancel="True" IsEnabled="{Binding IsIdle}"
+                <Button x:Name="CancelButton" Content="{x:Static res:Strings.Common_Cancel}" IsCancel="True" IsEnabled="{Binding IsIdle}"
                         Visibility="{Binding IsIdle, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
             <StackPanel x:Name="BatchProgressArea" Orientation="Horizontal" VerticalAlignment="Center"

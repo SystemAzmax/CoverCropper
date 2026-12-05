@@ -4,6 +4,7 @@ using WebDeza.Imaging;
 using WebDeza.Imaging.Editing;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Wic;
+using WebDeza.Resources;
 
 namespace WebDeza.Services;
 
@@ -161,7 +162,7 @@ public sealed class ExportPreviewService
         token.ThrowIfCancellationRequested();
         var format = _formats.FindById(settings.FormatId);
         if (format is null || !format.Capabilities.HasFlag(FormatCapabilities.Encode) || format.Encoder is null)
-            throw new UnsupportedImageFormatException($"保存できない形式です: {settings.FormatId}", settings.FormatId, null);
+            throw new UnsupportedImageFormatException(Messages.Format(Strings.Export_UnsupportedFormat, settings.FormatId), settings.FormatId, null);
 
         bool keepsAlpha = format.Capabilities.HasFlag(FormatCapabilities.Alpha);
         var (rendered, renderedBitmap) = GetRendered(image, settings, keepsAlpha, token);

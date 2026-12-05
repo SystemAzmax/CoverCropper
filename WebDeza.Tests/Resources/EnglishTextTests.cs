@@ -1,0 +1,67 @@
+using System.Globalization;
+using WebDeza.ViewModels;
+
+namespace WebDeza.Tests.Resources;
+
+/// <summary>
+/// 英語の画面の文（設計書 F-16。実装計画書 21-2・21-3）。値を入れる文が、英語の語順で組み立てられることを確かめる。
+/// 表示言語は、このスレッドだけを英語にする（ほかのテストは日本語のまま）
+/// </summary>
+public class EnglishTextTests
+{
+    private static T InEnglish<T>(Func<T> func)
+    {
+        var original = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+        try
+        {
+            return func();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
+    }
+
+    [Fact]
+    public void Messages_AreEnglish()
+    {
+        Assert.Equal("Opened 3 file(s). Skipped 1 unsupported file(s).", InEnglish(() => Messages.M09_Opened(3, 1)));
+        Assert.Equal("Exported: a.jpg (182.4 KB)", InEnglish(() => Messages.M04_Exported("a.jpg", "182.4 KB")));
+        Assert.Equal("Could not open the user guide.\n\nURL: u\nDetails: d", InEnglish(() => Messages.M31_UserGuideOpenFailed("u", "d")));
+        Assert.Equal("Could not open 1 file(s).\nb.png: x", InEnglish(() => Messages.M29_OpenFailed([("b.png", "x")])));
+    }
+
+    [Fact]
+    public void HistoryHeader_IsEnglish()
+    {
+        var header = InEnglish(() => MainViewModel.HistoryHeader(
+            MainViewModel.CropEditName, WebDeza.Resources.Strings.Menu_Edit_Undo, WebDeza.Resources.Strings.Menu_Edit_UndoNamed));
+
+        Assert.Equal("_Undo: Crop", header);
+    }
+
+    [Fact]
+    public void ExportDialogTexts_AreEnglish()
+    {
+        Assert.Equal("JPEG Quality 72 / 198.6 KB", InEnglish(() => ExportDialogViewModel.FormatPreviewHeadline("JPEG", 72, 203_366)));
+        Assert.Equal("PNG / 1.46 MB", InEnglish(() => ExportDialogViewModel.FormatPreviewHeadline("PNG", null, 1_536_000)));
+        Assert.Equal("182.4 KB (6% of the original file)", InEnglish(() => ExportDialogViewModel.FormatFileSize(186_778, 3_000_000)));
+        Assert.Equal("Calculating…", InEnglish(() => ExportDialogViewModel.CalculatingText));
+    }
+
+    [Fact]
+    public void ImageSizeTexts_AreEnglish()
+    {
+        Assert.Equal("Enter whole numbers from 1 to 30000 px for the width and height.", InEnglish(() => ImageSizeDialogViewModel.OutOfRangeText));
+        Assert.Equal("Too large (width × height exceeds the limit).", InEnglish(() => ImageSizeDialogViewModel.TooLargeText));
+    }
+
+    [Fact]
+    public void JapaneseIsUnchanged_InOtherTests()
+    {
+        // このクラスの外（ほかのテスト）は日本語のまま（TestCulture）
+        Assert.Equal("JPEG 品質 72 ／ 198.6 KB", ExportDialogViewModel.FormatPreviewHeadline("JPEG", 72, 203_366));
+        Assert.Equal("182.4 KB（元ファイルの 6%）", ExportDialogViewModel.FormatFileSize(186_778, 3_000_000));
+    }
+}

@@ -42,8 +42,8 @@ public class StdioServerTests
         Assert.NotEqual(true, result.IsError);
         string text = Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
 
-        // 日本語はエスケープせずに返す（AI が読みやすいように）
-        Assert.Contains("品質", text);
+        // 日本語はエスケープせずに返す（AI が読みやすいように）。名前は Windows の表示言語のもの（実装計画書 21-4）
+        Assert.Contains(TestCulture.BySystemLanguage("品質", "Quality"), text);
         using var json = JsonDocument.Parse(text);
         var ids = json.RootElement.EnumerateArray().Select(e => e.GetProperty("id").GetString()).ToArray();
         Assert.Equal("jpeg", ids[0]);
@@ -89,7 +89,7 @@ public class StdioServerTests
         Assert.NotEqual(true, filtered.IsError);
         using var filteredJson = JsonDocument.Parse(Assert.IsType<TextContentBlock>(Assert.Single(filtered.Content)).Text);
         Assert.Equal(100, filteredJson.RootElement.GetProperty("parameters").GetProperty("radius").GetDouble());
-        Assert.Equal("ぼかし", filteredJson.RootElement.GetProperty("image").GetProperty("undoName").GetString());
+        Assert.Equal(TestCulture.BySystemLanguage("ぼかし", "Blur"), filteredJson.RootElement.GetProperty("image").GetProperty("undoName").GetString());
 
         var badKey = await client.CallToolAsync("apply_filter", new Dictionary<string, object?>
         {
@@ -98,7 +98,7 @@ public class StdioServerTests
             ["parameters"] = new Dictionary<string, object?> { ["strength"] = 1 },
         }, cancellationToken: cts.Token);
         Assert.True(badKey.IsError);
-        Assert.StartsWith("フィルター「ぼかし」に、パラメーター「strength」はありません。",
+        Assert.StartsWith($"フィルター「{TestCulture.BySystemLanguage("ぼかし", "Blur")}」に、パラメーター「strength」はありません。",
             Assert.IsType<TextContentBlock>(Assert.Single(badKey.Content)).Text);
 
         // estimate_size は読み取り専用、save_image は違う。同じ引数なら、計算したサイズと保存したファイルのサイズが一致する

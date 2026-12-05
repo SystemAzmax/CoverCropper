@@ -7,20 +7,25 @@ using WebDeza.Resources;
 namespace WebDeza.Tests.Resources;
 
 /// <summary>
-/// XAML の画面の文字列（設計書 F-16。実装計画書 21-2）: リソースの参照・メニューのアクセスキー・XAML に残った日本語
+/// XAML の画面の文字列（設計書 F-16。実装計画書 21-2・21-3）: リソースの参照・メニューのアクセスキー・XAML に残った日本語
 /// </summary>
 public partial class XamlStringsTests
 {
     private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    /// <summary>文字列をリソースに移した XAML（保存と画像サイズのダイアログは 21-3 で移す）</summary>
-    public static TheoryData<string> MovedXamlFiles => new()
+    /// <summary>webDeza のすべての XAML（リポジトリの WebDeza フォルダからの相対パス。obj・bin は除く）</summary>
+    public static TheoryData<string> XamlFiles
     {
-        "Views/MainWindow.xaml",
-        "Views/Workspace/DocumentWindow.xaml",
-        "Views/Parameters/ParameterTemplates.xaml",
-    };
+        get
+        {
+            var root = FindRepoFile("WebDeza");
+            var data = new TheoryData<string>();
+            foreach (var file in AllXamlFiles())
+                data.Add(Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/'));
+            return data;
+        }
+    }
 
     public static TheoryData<string> Languages => new() { "ja-JP", "en-US" };
 
@@ -38,20 +43,16 @@ public partial class XamlStringsTests
     {
         // XAML の {x:Static res:Strings.キー} は、キーが無いと起動したときに例外になる
         var keys = typeof(Strings).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
-        var files = Directory.GetFiles(FindRepoFile("WebDeza"), "*.xaml", SearchOption.AllDirectories)
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
-
-        var missing = files.SelectMany(f => StaticReference().Matches(File.ReadAllText(f)).Select(m => $"{Path.GetFileName(f)}: {m.Groups[1].Value}"))
+        var missing = AllXamlFiles().SelectMany(f => StaticReference().Matches(File.ReadAllText(f)).Select(m => $"{Path.GetFileName(f)}: {m.Groups[1].Value}"))
             .Where(r => !keys.Contains(r[(r.IndexOf(": ", StringComparison.Ordinal) + 2)..]));
         Assert.Empty(missing);
     }
 
     [Theory]
-    [MemberData(nameof(MovedXamlFiles))]
-    public void MovedXaml_HasNoJapaneseOutsideComments(string file)
+    [MemberData(nameof(XamlFiles))]
+    public void Xaml_HasNoJapaneseOutsideComments(string file)
     {
-        // 画面の文字はリソースから出す。日本語はコメントにだけ残る
+        // 画面の文字はリソースから出す（実装計画書 21-2・21-3）。日本語はコメントにだけ残る
         var text = Comment().Replace(File.ReadAllText(FindRepoFile(["WebDeza", .. file.Split('/')])), "");
         var lines = text.Split('\n').Where(l => Japanese().IsMatch(l)).Select(l => l.Trim());
 
@@ -123,6 +124,12 @@ public partial class XamlStringsTests
         }
         return null;
     }
+
+    private static IEnumerable<string> AllXamlFiles()
+        => Directory.GetFiles(FindRepoFile("WebDeza"), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Order(StringComparer.Ordinal);
 
     private static XDocument LoadMainWindow() => XDocument.Load(FindRepoFile("WebDeza", "Views", "MainWindow.xaml"));
 

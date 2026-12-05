@@ -56,9 +56,9 @@ MainWindow ──DataContext──▶ MainViewModel
 ## 3. 起動（App.xaml.cs）
 
 1. ログ（`AppLog`）を作り、未処理例外のハンドラーを 3 つ登録（CoverCropper と同じ形）
-2. `FormatRegistry`・`FilterRegistry`・`ToolRegistry` を作り、`AppModules.Register` で登録
-3. 設定は**形式の登録の後に**読む（形式 Id とオプションの検証に使うため）
-4. 表示の言語を決める（`DisplayLanguage.Resolve`。設定の `Language`、無ければ Windows の表示言語）。`DisplayLanguage.Apply` で `CurrentUICulture` に入れ、ログに書く。**画面の文字列を作る前に**決めるので、ViewModel より先に設定を読む（ViewModel も読むので 2 回読む）
+2. 表示の言語を決める（`SettingsService.LoadLanguage` で設定から言語だけを読み、`DisplayLanguage.Resolve`。無ければ Windows の表示言語）。`DisplayLanguage.Apply` で `CurrentUICulture` に入れ、ログに書く。**形式とフィルターの登録より前に**決める（フィルターと形式のオプションの名前は、作ったときの表示言語で決まるため。設計書 F-16）
+3. `FormatRegistry`・`FilterRegistry`・`ToolRegistry` を作り、`AppModules.Register` で登録
+4. 設定は**形式の登録の後に**読んで検証する（形式 Id とオプションの検証に使うため。言語と合わせて 2 回読む）
 5. `new MainViewModel(formats, settingsService, new DialogService(), log, tools, filters)`
 6. `new MainWindow(viewModel).Show()`、コマンドライン引数があれば `OpenPathsAsync`
 

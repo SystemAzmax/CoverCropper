@@ -92,6 +92,7 @@ public sealed class EditTools(ImageStore store, ImagingCatalog catalog)
 - 引数の誤りは、画像を変えずに `McpException` を投げる。文は「何が悪いか + どうすればよいか」（例:「画像「img9」は開いていません。list_images で、開いている画像の ID を確かめてください。」）。
 - `ToolErrorFilter` は、SDK が付ける英語の前置きとスタックトレースを避けるため、`McpException` を受けて文だけの結果にする。思いがけない例外（`InnerException` がある）だけ、警告として標準エラー出力に書く。
 - メッセージの文は、webDeza の M01・M02・M07・M28 などと同じにしてある。
+- **表示の言語**: MCP サーバーは言語の設定を持たず、Windows の表示言語に従う（webDeza 設計書 5.12・F-16）。フィルターと形式の名前・パラメーターの名前・読むのに要るもの・エンジンから来る例外の文（対応していない形式など）は、その言語（日本語でなければ英語）。ツールの説明と、このプロジェクトで書いた文（引数の誤りなど）は日本語のまま。
 
 ## 6. 引数の値の検証（CatalogInfo）
 

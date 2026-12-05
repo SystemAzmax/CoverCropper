@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using WebDeza.Imaging;
+using WebDeza.Resources;
 
 namespace WebDeza.ViewModels;
 
@@ -18,10 +19,10 @@ public sealed partial class ImageSizeDialogViewModel : ObservableObject
     public const int MaxSide = 30000;
 
     /// <summary>幅・高さが整数でないか、1〜MaxSide に入らないときの表示</summary>
-    public const string OutOfRangeText = "幅と高さは 1〜30000 px の整数で入力してください。";
+    public static string OutOfRangeText => Strings.ImageSize_OutOfRange;
 
     /// <summary>幅 × 高さ × 4 が配列の上限を超えるときの表示</summary>
-    public const string TooLargeText = "大きすぎます（幅 × 高さが上限を超えます）。";
+    public static string TooLargeText => Strings.ImageSize_TooLarge;
 
     private string _widthText;
     private string _heightText;
@@ -110,8 +111,8 @@ public sealed partial class ImageSizeDialogViewModel : ObservableObject
             {
                 string w = MainViewModel.FormatZoomPercent(size.Width * 100.0 / CurrentWidth);
                 string h = MainViewModel.FormatZoomPercent(size.Height * 100.0 / CurrentHeight);
-                string ratio = w == h ? w : $"幅 {w}・高さ {h}";
-                return $"{Format(size.Width)} × {Format(size.Height)} px（{ratio}）";
+                string ratio = w == h ? w : Messages.Format(Strings.ImageSize_RatioBoth, w, h);
+                return Messages.Format(Strings.ImageSize_Result, Format(size.Width), Format(size.Height), ratio);
             }
             return TryParseSide(_widthText, out int width) && TryParseSide(_heightText, out int height) && IsTooLarge(width, height)
                 ? TooLargeText

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WebDeza.Imaging（画像処理エンジン） の利用者に見える文字列（英語。既定の言語）。キーを足したら Strings.ja.resx にも同じキーを足す（webDeza 設計書 F-16） -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Filter_Blur" xml:space="preserve">
+    <value>Blur</value>
+    <comment>フィルターの表示名</comment>
+  </data>
+  <data name="Filter_Blur_Radius" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="Filter_Brick" xml:space="preserve">
+    <value>Bricks</value>
+  </data>
+  <data name="Filter_Brick_Width" xml:space="preserve">
+    <value>Brick width</value>
+  </data>
+  <data name="Filter_Brick_Height" xml:space="preserve">
+    <value>Brick height</value>
+  </data>
+  <data name="Filter_Brick_Bevel" xml:space="preserve">
+    <value>Bevel the edges</value>
+  </data>
+  <data name="Filter_Brick_Offset" xml:space="preserve">
+    <value>Offset every other row</value>
+  </data>
+  <data name="Filter_BrightnessContrast" xml:space="preserve">
+    <value>Brightness/Contrast</value>
+  </data>
+  <data name="Filter_BrightnessContrast_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Filter_BrightnessContrast_Contrast" xml:space="preserve">
+    <value>Contrast</value>
+  </data>
+  <data name="Filter_ColorBlend" xml:space="preserve">
+    <value>Color Blend</value>
+  </data>
+  <data name="Filter_ColorBlend_Color" xml:space="preserve">
+    <value>Blend color</value>
+  </data>
+  <data name="Filter_ColorBlend_Opacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="Filter_Denoise" xml:space="preserve">
+    <value>Reduce Noise</value>
+  </data>
+  <data name="Filter_Denoise_Radius" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="Filter_Edges" xml:space="preserve">
+    <value>Find Edges</value>
+  </data>
+  <data name="Filter_Emboss" xml:space="preserve">
+    <value>Emboss</value>
+  </data>
+  <data name="Filter_Grayscale" xml:space="preserve">
+    <value>Grayscale</value>
+  </data>
+  <data name="Filter_HueSaturation" xml:space="preserve">
+    <value>Hue/Saturation</value>
+  </data>
+  <data name="Filter_HueSaturation_Hue" xml:space="preserve">
+    <value>Hue</value>
+  </data>
+  <data name="Filter_HueSaturation_Saturation" xml:space="preserve">
+    <value>Saturation</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Invert Colors</value>
+  </data>
+  <data name="Filter_Levels" xml:space="preserve">
+    <value>Gamma/Levels</value>
+  </data>
+  <data name="Filter_Levels_Black" xml:space="preserve">
+    <value>Input black</value>
+  </data>
+  <data name="Filter_Levels_White" xml:space="preserve">
+    <value>Input white</value>
+  </data>
+  <data name="Filter_Levels_Gamma" xml:space="preserve">
+    <value>Gamma</value>
+  </data>
+  <data name="Filter_LineArt" xml:space="preserve">
+    <value>Line Art</value>
+  </data>
+  <data name="Filter_Mosaic" xml:space="preserve">
+    <value>Mosaic</value>
+  </data>
+  <data name="Filter_Mosaic_Size" xml:space="preserve">
+    <value>Block size</value>
+  </data>
+  <data name="Filter_Raster" xml:space="preserve">
+    <value>Raster Effect</value>
+  </data>
+  <data name="Filter_Raster_Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Filter_Raster_Amplitude" xml:space="preserve">
+    <value>Amplitude</value>
+  </data>
+  <data name="Filter_Raster_Phase" xml:space="preserve">
+    <value>Start phase</value>
+  </data>
+  <data name="Filter_Raster_Margin" xml:space="preserve">
+    <value>Margins</value>
+  </data>
+  <data name="Filter_Raster_Margin_Fill" xml:space="preserve">
+    <value>Fill with a color</value>
+  </data>
+  <data name="Filter_Raster_Margin_Wrap" xml:space="preserve">
+    <value>Wrap around</value>
+  </data>
+  <data name="Filter_Raster_MarginColor" xml:space="preserve">
+    <value>Margin color</value>
+  </data>
+  <data name="Filter_Sepia" xml:space="preserve">
+    <value>Sepia</value>
+  </data>
+  <data name="Filter_Sharpen" xml:space="preserve">
+    <value>Sharpen</value>
+  </data>
+  <data name="Filter_Sharpen_Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Filter_Sharpen_Radius" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="Filter_Sharpen_Threshold" xml:space="preserve">
+    <value>Threshold</value>
+  </data>
+  <data name="Error_UnsupportedFormat" xml:space="preserve">
+    <value>This file format is not supported.</value>
+    <comment>webDeza の M01 と同じ文</comment>
+  </data>
+  <data name="Error_ImageTooLarge" xml:space="preserve">
+    <value>The image is too large ({0}×{1}).</value>
+    <comment>{0}×{1} は画像の幅と高さ</comment>
+  </data>
+  <data name="Error_CannotEncode" xml:space="preserve">
+    <value>This format cannot be exported: {0}</value>
+    <comment>{0} は形式の ID</comment>
+  </data>
+  <data name="Error_SameAsSource" xml:space="preserve">
+    <value>The export was stopped because the destination is the same as the original image: {0}</value>
+    <comment>{0} はパス</comment>
+  </data>
+  <data name="Error_FileExists" xml:space="preserve">
+    <value>The file already exists: {0}</value>
+    <comment>{0} はパス</comment>
+  </data>
+</root>

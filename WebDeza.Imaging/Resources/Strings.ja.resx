@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WebDeza.Imaging（画像処理エンジン） の利用者に見える文字列（日本語）。キーは Strings.resx とそろえる（webDeza 設計書 F-16） -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Filter_Blur" xml:space="preserve">
+    <value>ぼかし</value>
+  </data>
+  <data name="Filter_Blur_Radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="Filter_Brick" xml:space="preserve">
+    <value>レンガ模様</value>
+  </data>
+  <data name="Filter_Brick_Width" xml:space="preserve">
+    <value>レンガの幅</value>
+  </data>
+  <data name="Filter_Brick_Height" xml:space="preserve">
+    <value>レンガの高さ</value>
+  </data>
+  <data name="Filter_Brick_Bevel" xml:space="preserve">
+    <value>枠を立体的にする</value>
+  </data>
+  <data name="Filter_Brick_Offset" xml:space="preserve">
+    <value>1 段ごとにずらす</value>
+  </data>
+  <data name="Filter_BrightnessContrast" xml:space="preserve">
+    <value>明度・コントラスト調整</value>
+  </data>
+  <data name="Filter_BrightnessContrast_Brightness" xml:space="preserve">
+    <value>明度</value>
+  </data>
+  <data name="Filter_BrightnessContrast_Contrast" xml:space="preserve">
+    <value>コントラスト</value>
+  </data>
+  <data name="Filter_ColorBlend" xml:space="preserve">
+    <value>カラー合成</value>
+  </data>
+  <data name="Filter_ColorBlend_Color" xml:space="preserve">
+    <value>合成する色</value>
+  </data>
+  <data name="Filter_ColorBlend_Opacity" xml:space="preserve">
+    <value>不透明度</value>
+  </data>
+  <data name="Filter_Denoise" xml:space="preserve">
+    <value>ノイズ除去</value>
+  </data>
+  <data name="Filter_Denoise_Radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="Filter_Edges" xml:space="preserve">
+    <value>エッジ抽出</value>
+  </data>
+  <data name="Filter_Emboss" xml:space="preserve">
+    <value>エンボス</value>
+  </data>
+  <data name="Filter_Grayscale" xml:space="preserve">
+    <value>グレイスケール</value>
+  </data>
+  <data name="Filter_HueSaturation" xml:space="preserve">
+    <value>色相・彩度調整</value>
+  </data>
+  <data name="Filter_HueSaturation_Hue" xml:space="preserve">
+    <value>色相</value>
+  </data>
+  <data name="Filter_HueSaturation_Saturation" xml:space="preserve">
+    <value>彩度</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>ネガポジ反転</value>
+  </data>
+  <data name="Filter_Levels" xml:space="preserve">
+    <value>ガンマ・レベル補正</value>
+  </data>
+  <data name="Filter_Levels_Black" xml:space="preserve">
+    <value>入力の黒</value>
+  </data>
+  <data name="Filter_Levels_White" xml:space="preserve">
+    <value>入力の白</value>
+  </data>
+  <data name="Filter_Levels_Gamma" xml:space="preserve">
+    <value>ガンマ</value>
+  </data>
+  <data name="Filter_LineArt" xml:space="preserve">
+    <value>CG原画調変換</value>
+  </data>
+  <data name="Filter_Mosaic" xml:space="preserve">
+    <value>モザイク</value>
+  </data>
+  <data name="Filter_Mosaic_Size" xml:space="preserve">
+    <value>ブロックの大きさ</value>
+  </data>
+  <data name="Filter_Raster" xml:space="preserve">
+    <value>ラスタ効果</value>
+  </data>
+  <data name="Filter_Raster_Period" xml:space="preserve">
+    <value>周期</value>
+  </data>
+  <data name="Filter_Raster_Amplitude" xml:space="preserve">
+    <value>振幅</value>
+  </data>
+  <data name="Filter_Raster_Phase" xml:space="preserve">
+    <value>開始位相</value>
+  </data>
+  <data name="Filter_Raster_Margin" xml:space="preserve">
+    <value>余白の処理</value>
+  </data>
+  <data name="Filter_Raster_Margin_Fill" xml:space="preserve">
+    <value>指定色で塗る</value>
+  </data>
+  <data name="Filter_Raster_Margin_Wrap" xml:space="preserve">
+    <value>反対側に回り込む</value>
+  </data>
+  <data name="Filter_Raster_MarginColor" xml:space="preserve">
+    <value>余白の色</value>
+  </data>
+  <data name="Filter_Sepia" xml:space="preserve">
+    <value>セピア調</value>
+  </data>
+  <data name="Filter_Sharpen" xml:space="preserve">
+    <value>シャープ</value>
+  </data>
+  <data name="Filter_Sharpen_Amount" xml:space="preserve">
+    <value>量</value>
+  </data>
+  <data name="Filter_Sharpen_Radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="Filter_Sharpen_Threshold" xml:space="preserve">
+    <value>しきい値</value>
+  </data>
+  <data name="Error_UnsupportedFormat" xml:space="preserve">
+    <value>対応していないファイル形式です。</value>
+  </data>
+  <data name="Error_ImageTooLarge" xml:space="preserve">
+    <value>画像が大きすぎます（{0}×{1}）。</value>
+  </data>
+  <data name="Error_CannotEncode" xml:space="preserve">
+    <value>書き出せない形式です: {0}</value>
+  </data>
+  <data name="Error_SameAsSource" xml:space="preserve">
+    <value>書き出し先が元画像と同じパスのため、書き出しを中止しました: {0}</value>
+  </data>
+  <data name="Error_FileExists" xml:space="preserve">
+    <value>ファイルが既に存在します: {0}</value>
+  </data>
+</root>

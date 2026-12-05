@@ -10,6 +10,7 @@ using WebDeza.Imaging.Editing;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Parameters;
 using WebDeza.Models;
+using WebDeza.Resources;
 using WebDeza.Services;
 
 namespace WebDeza.ViewModels;
@@ -64,7 +65,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
 
     /// <summary>背景色の入力欄の記述（既定は白。設計書 F-08）</summary>
     public static readonly ParameterDescriptor BackgroundDescriptor =
-        new("background", "背景色", ParameterKind.Color, SettingsService.DefaultBackground);
+        new("background", Strings.Export_Background, ParameterKind.Color, SettingsService.DefaultBackground);
 
     private IImageFormat? _selectedFormat;
     private IReadOnlyList<ParameterViewModel> _options = [];
@@ -118,7 +119,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
     public DocumentViewModel Document => _document;
 
     /// <summary>ダイアログのタイトル: 「保存: {ファイル名}」</summary>
-    public string Title => IsBatch ? $"すべて保存（{BatchCount} 件）" : $"保存: {_document.FileName}";
+    public string Title => IsBatch ? Messages.Format(Strings.Export_TitleBatch, BatchCount) : Messages.Format(Strings.Export_Title, _document.FileName);
 
     // ---------------------------------------------------------------- 一括保存（設計書 F-11）
 
@@ -132,7 +133,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
     public int BatchCount => _batchDocuments?.Count ?? 1;
 
     /// <summary>［保存］ボタンの文字（一括保存では「{n} 件を保存」）</summary>
-    public string SaveButtonText => IsBatch ? $"{BatchCount} 件を保存" : "保存";
+    public string SaveButtonText => IsBatch ? Messages.Format(Strings.Export_SaveBatch, BatchCount) : Strings.Export_Save;
 
     /// <summary>一括保存をしているか（このあいだは［中止］だけを押せる）</summary>
     [ObservableProperty]
@@ -162,7 +163,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
     {
         if (_batchCancellation is not { IsCancellationRequested: false } cancellation) return;
         cancellation.Cancel();
-        BatchProgressText = "中止しています…";
+        BatchProgressText = Strings.Export_Canceling;
     }
 
     /// <summary>
@@ -444,7 +445,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
     private bool _isCalculatingSize = true;
 
     /// <summary>計算中の表示</summary>
-    public const string CalculatingText = "計算中…";
+    public static string CalculatingText => Strings.Export_Calculating;
 
     /// <summary>計算できなかったときの表示</summary>
     public const string UnknownSizeText = "—";
@@ -497,8 +498,8 @@ public sealed partial class ExportDialogViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(formatName);
         var size = FileSizeFormatter.Format(bytes);
         return quality is { } q
-            ? $"{formatName} 品質 {q.ToString(CultureInfo.InvariantCulture)} ／ {size}"
-            : $"{formatName} ／ {size}";
+            ? string.Format(CultureInfo.InvariantCulture, Strings.Export_Headline, formatName, q, size)
+            : string.Format(CultureInfo.InvariantCulture, Strings.Export_HeadlineNoQuality, formatName, size);
     }
 
     // ---------------------------------------------------------------- ダイアログの大きさ（設計書 F-08「大きさは覚えておく」）
@@ -575,7 +576,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
         SizeResult = result;
         IsCalculatingSize = false;
         FileSizeText = FormatFileSize(result.FileSize, _document.SourceFileSize);
-        FileSizeToolTip = string.Format(CultureInfo.InvariantCulture, "{0:N0} バイト", result.FileSize);
+        FileSizeToolTip = string.Format(CultureInfo.InvariantCulture, Strings.Export_Bytes, result.FileSize);
 
         // 圧縮後の画像と見出し。読み直せない形式は M27（サイズは出す）
         var tuningKey = _selectedFormat?.Encoder?.SizeTuning?.ParameterKey;
@@ -626,7 +627,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
         string ratio = percent >= 1
             ? Math.Round(percent, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture)
             : percent.ToString("0.#", CultureInfo.InvariantCulture);
-        return $"{size}（元ファイルの {ratio}%）";
+        return string.Format(CultureInfo.InvariantCulture, Strings.Export_FileSizeRatio, size, ratio);
     }
 
     /// <summary>ダイアログを閉じた: 保存サイズの計算をやめる</summary>
@@ -648,7 +649,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
     partial void OnOutputFolderChanged(string? value) => RefreshFileName();
 
     /// <summary>出力先の表示（未設定なら「（未設定）」）</summary>
-    public string OutputFolderText => OutputFolder ?? "（未設定）";
+    public string OutputFolderText => OutputFolder ?? Strings.Export_NotSet;
 
     /// <summary>
     /// 保存するファイル名（設計書 F-08）。日時は、ダイアログを開いたとき（出力先を変えたとき）のもの。
@@ -683,7 +684,7 @@ public sealed partial class ExportDialogViewModel : ObservableObject
                 ? _exporter.CreateOutputFileName(OutputFolder, _document.Path, format.Id)
                 : "";
             // 一括保存では、アクティブな画像の名前を例として出す（ほかの画像も同じ決まりの名前になる）
-            if (IsBatch && BatchCount > 1 && FileName.Length > 0) FileName += $" ほか {BatchCount - 1} 件";
+            if (IsBatch && BatchCount > 1 && FileName.Length > 0) FileName += Messages.Format(Strings.Export_FileNameMore, BatchCount - 1);
         }
         catch (Exception ex) when (ex is NotSupportedException or IOException or UnauthorizedAccessException or ArgumentException)
         {
