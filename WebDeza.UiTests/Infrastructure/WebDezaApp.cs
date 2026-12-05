@@ -106,6 +106,17 @@ public sealed class WebDezaApp : IDisposable
     /// <summary>メインウィンドウ全体を取り込む</summary>
     public Pixels CaptureMain() => Pixels.CaptureScreen(Main.BoundingRectangle);
 
+    /// <summary>
+    /// メインウィンドウの上の帯（タイトルバー・メニュー・ツールバーのあたり。左右の端は除く）の明るさの平均（0〜255）。
+    /// 画面のテーマを見分けるのに使う（ダークは暗く、ライトは明るい。ワークスペースは明暗によらず灰色なので含めない。実装計画書 25-3）
+    /// </summary>
+    public double ChromeBrightness()
+    {
+        var r = Main.BoundingRectangle;
+        var band = new Rectangle(r.Left + r.Width * 3 / 10, r.Top + r.Height * 2 / 100, r.Width * 6 / 10, r.Height * 10 / 100);
+        return Pixels.CaptureScreen(band).Brightness();
+    }
+
     /// <summary>D&D の強調（ワークスペースの #3A96DD の枠）の画素の数</summary>
     public static int DropHighlightPixels(Pixels pixels) => pixels.CountColor(0x3A, 0x96, 0xDD);
 

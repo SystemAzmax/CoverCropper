@@ -34,6 +34,14 @@ public sealed class Pixels(int width, int height, byte[] bgra)
         }
     }
 
+    /// <summary>明るさの平均（R・G・B の平均を、すべての画素で平均したもの。0〜255）</summary>
+    public double Brightness()
+    {
+        long sum = 0;
+        for (int i = 0; i < Bgra.Length; i += 4) sum += Bgra[i] + Bgra[i + 1] + Bgra[i + 2];
+        return sum / 3.0 / Math.Max(1, Bgra.Length / 4);
+    }
+
     /// <summary>画像ファイルの画素をそのまま読む（EXIF の向きは使わない）</summary>
     public static Pixels Load(string path) => StaThread.Run(() =>
     {

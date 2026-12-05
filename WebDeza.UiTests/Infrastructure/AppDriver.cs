@@ -242,6 +242,35 @@ public sealed class AppDriver : IDisposable
         return list;
     }
 
+    /// <summary>
+    /// メニューを辿って開き、最後に開いたメニューの中の項目の名前とチェックの状態を返す（閉じてから返す。実装計画書 25-3）。
+    /// 名前は前方一致（アクセスキーの _ は無視）。チェックできない項目は false
+    /// </summary>
+    public IReadOnlyList<(string Name, bool Checked)> MenuChecks(params string[] path)
+    {
+        var opened = new List<AutomationElement>();
+        AutomationElement scope = MenuBar();
+        foreach (var name in path)
+        {
+            string want = Norm(name);
+            var current = scope;
+            var item = Waits.For(() => AllByType(current, ControlType.MenuItem).FirstOrDefault(m => Norm(m.Name).StartsWith(want)),
+                ShortWait, "メニュー " + name);
+            item.Patterns.ExpandCollapse.Pattern.Expand();
+            Thread.Sleep(300);
+            opened.Add(item);
+            scope = item;
+        }
+        var list = scope.FindAllChildren(cf => cf.ByControlType(ControlType.MenuItem))
+            .Select(m => (m.Name, m.Patterns.Toggle.TryGetPattern(out var toggle) && toggle!.ToggleState.Value == ToggleState.On)).ToList();
+        for (int i = opened.Count - 1; i >= 0; i--)
+        {
+            opened[i].Patterns.ExpandCollapse.Pattern.Collapse();
+            Thread.Sleep(150);
+        }
+        return list;
+    }
+
     public void CloseMenus() => PressEach(Main, VirtualKeyShort.ESCAPE, VirtualKeyShort.ESCAPE);
 
     // ------------------------------------------------------------ コンボボックス

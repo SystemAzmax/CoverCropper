@@ -89,6 +89,14 @@ public class PixelsTests
     }
 
     [Fact]
+    public void Brightness_IsAverageOfAllChannelsAndPixels()
+    {
+        // BGRA: 黒と白 → 127.5。赤 (90, 0, 0) だけ → 30（実装計画書 25-3。テーマの見分けに使う）
+        Assert.Equal(127.5, new Pixels(2, 1, [0, 0, 0, 255, 255, 255, 255, 255]).Brightness());
+        Assert.Equal(30, new Pixels(1, 1, [0, 0, 90, 255]).Brightness());
+    }
+
+    [Fact]
     public void CountColor_CountsWithinTolerance()
     {
         var px = new byte[3 * 4];

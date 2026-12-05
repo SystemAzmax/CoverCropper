@@ -39,6 +39,7 @@ Windows 用の画像ツールを 2 つと、webDeza の MCP サーバーを収�
 - プリセット: 保存の設定（形式・オプション・品質の決め方と上限・背景色）と、フィルターの値に名前を付けて保存し、選ぶだけで呼び出す（それぞれ 100 件まで）
 - 設定の管理（［ファイル］→［設定］）: 項目のまとまり（ウィンドウの位置と大きさ・出力先と「開く」のフォルダ・保存の設定・選択範囲の比率・2 つのプリセット）を選んで既定値に戻す。設定（ウィンドウと表示の言語を除く）をファイルに書き出し、別の PC などで、まとまりを選んで読み込む
 - 表示の言語: 日本語と英語。はじめは Windows の表示言語が日本語なら日本語、それ以外は英語で起動し、［表示］→［言語 (Language)］で選ぶと次の起動から切り替わる（英語の使い方ガイドは [UserGuide.md](https://github.com/SystemAzmax/webDeza/blob/main/docs/UserGuide.md)）
+- テーマ（画面の明暗）: はじめはダーク。［表示］→［テーマ］でダーク・ライト・Windows の設定に合わせるを選ぶと、その場で切り替わる（ワークスペースとキャンバスの灰色は明暗によらず同じ）
 
 減色（GIF・PNG8 など 256 色以下への変換）は行いません。
 
@@ -172,6 +173,6 @@ dotnet test WebDeza.UiTests -c Release --no-build --filter No=T04   # 観点を 
 
 | アプリ | 設定 | ログ |
 |---|---|---|
-| webDeza | `%APPDATA%\webDeza\settings.json`（出力先フォルダ、保存の設定、選択範囲の比率、ウィンドウの位置、表示の言語など） | `%APPDATA%\webDeza\logs\app.log` |
+| webDeza | `%APPDATA%\webDeza\settings.json`（出力先フォルダ、保存の設定、選択範囲の比率、ウィンドウの位置、表示の言語、テーマなど） | `%APPDATA%\webDeza\logs\app.log` |
 | CoverCropper | `%APPDATA%\CoverCropper\settings.json`（保存先フォルダ、ウィンドウ位置など） | `%APPDATA%\CoverCropper\logs\app.log` |
 | webDeza MCP サーバー | なし（保存の形式などは、ツールの引数で毎回指定する） | 標準エラー出力（警告以上。MCP クライアントのログに出る） |

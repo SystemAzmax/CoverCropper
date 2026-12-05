@@ -27,7 +27,7 @@
 | フォルダ | 内容 |
 |---|---|
 | `Infrastructure/` | テストの土台（下の表） |
-| `Scenarios/` | 手動テストの観点ごとのテスト。`T01ProtectOriginalTests`〜`T20SeparationTests`（T08 は `T08ZoomTests`。ステータスバーの倍率の操作だけ）と `T25SettingsTests`（設定の管理。既定値に戻す・2 つのプリセット・書き出しと読み込み）（webDeza）、`R02CoverCropperTests`（CoverCropper） |
+| `Scenarios/` | 手動テストの観点ごとのテスト。`T01ProtectOriginalTests`〜`T20SeparationTests`（T08 は `T08ZoomTests`。ステータスバーの倍率の操作だけ）・`T25SettingsTests`（設定の管理。既定値に戻す・2 つのプリセット・書き出しと読み込み）・`T26ThemeTests`（テーマ。起動するとダーク・メニューでライトにするとその場で明るくなり、起動し直してもライト・設定に値が無いとダーク）（webDeza）、`R02CoverCropperTests`（CoverCropper） |
 | `InfrastructureTests/` | 土台そのもののテスト（歯止め・退避・画素の比較・テスト画像など）。こちらは画面を動かさないので普段も実行される |
 
 ### Infrastructure の主なクラス
@@ -36,11 +36,11 @@
 |---|---|
 | `UiTestEnvironment` | 実行するか（環境変数）、exe の場所（csproj がアセンブリに書いたリポジトリのルートとビルド構成から決める）、テスト画像・出力先のフォルダ |
 | `UiSession`・`UiCollection`・`UiTestBase` | xUnit のコレクションフィクスチャ。テスト画像の用意と設定の退避を 1 回で済ませる。`UiTestBase` はシナリオの基底クラス |
-| `AppDriver` | exe を起動し、UIA3 で操作する汎用の部分（メニュー・ボタン・入力欄・ダイアログ・待ち合わせ） |
+| `AppDriver` | exe を起動し、UIA3 で操作する汎用の部分（メニュー・ボタン・入力欄・ダイアログ・待ち合わせ）。`MenuChecks` は、サブメニューの項目のチェックの状態を読む |
 | `WebDezaApp`・`CoverCropperApp`・`ExportDialog` | アプリごと・ダイアログの操作（ページオブジェクト） |
 | `Checks` | 確認を 1 行ずつ行い、失敗しても止めずに最後にまとめて失敗にする（1 回が長いので、NG を全部見られるように）。出力に `[OK]` / `[NG]` |
 | `Waits` | 画面の状態を待つ（一時的な例外は無視） |
-| `Pixels` | 画面のキャプチャ・保存したファイルの画素の比較 |
+| `Pixels` | 画面のキャプチャ・保存したファイルの画素の比較。`Brightness`（明るさの平均）は、`WebDezaApp.ChromeBrightness`（メインウィンドウの上の帯の明るさ）でテーマを見分けるのに使う |
 | `TestImageFactory`・`TestImageCache` | テスト画像（約 100 MB）をテストの中で作る（リポジトリに入れない）。乱数の種を固定して毎回同じに |
 | `Native`・`Dpi` | Win32 の呼び出し。操作するスレッドを Per-Monitor V2 にして、座標を物理ピクセルでそろえる |
 | `StaThread` | WPF の描画と WIC を STA で使う |
