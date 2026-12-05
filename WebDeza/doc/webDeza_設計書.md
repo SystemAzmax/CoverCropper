@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 文書バージョン | 3.30 |
+| 文書バージョン | 3.31 |
 | 作成日 | 2026-10-24 |
 | 対象 | Claude Code による実装 |
 | 対象OS | Windows 10 / 11（64bit）のみ |
@@ -48,6 +48,7 @@
 | 3.28 | 2026-12-05 | F-15 の［使い方］を作った。使い方ガイドは、ガイド用の公開リポジトリ `SystemAzmax/webDeza` の `docs` に置き、表示言語のガイドを既定のブラウザーで開く。開けなければ M31 を出す（このリポジトリは完成後にプライベートにするため。4.3・4.7・F-15。実装計画書の 20-3） |
 | 3.29 | 2026-12-05 | webDeza 専用のアイコンを作った（4.1）。8 章の将来の拡張から外した（実装計画書の 20-4） |
 | 3.30 | 2026-12-05 | F-16「表示の言語」を足した。画面を日本語と英語で出す仕組み（`Resources/Strings.resx`）を作り、起動の最初に、設定の言語か、無ければ Windows の表示言語（日本語でなければ英語）で決める。メニュー［表示］→［言語 (Language)］で選ぶと、次の起動から切り替わる（M32）。用語の対訳を置いた（4.3・4.7・F-12・F-16・6.2・6.4。実装計画書の 21-1） |
+| 3.31 | 2026-12-05 | メインウィンドウ・子ウィンドウ・パラメーターの入力欄・メッセージの文字列をリソースに移し、英語の文を決めた（4.3・4.7）。英語では［保存］を Export、［上書き保存］を Save、一括保存を Batch export にし、［ヘルプ］の 3 つは StoreReleaseKit の英語の文にした（F-16 の対訳。実装計画書の 21-2） |
 
 ---
 
@@ -534,6 +535,7 @@ webDeza は、販売を終えた「OPTPiX webDesigner」の代わりに使うこ
 | ライセンス表示のファイル | `WebDeza/ThirdPartyNotices.txt`。配布物に入るサードパーティのソフトウェア（今は CommunityToolkit.Mvvm だけ。配布物は .NET のランタイムを含まない）のライセンスを、パッケージ付属のファイルから原文のまま並べる。BOM 付き UTF-8・CRLF。`tools/notices/build-notices.sh`（Git Bash で実行）で作り、csproj で出力フォルダと配布物にコピーする。パッケージを更新したときの作り直し方は `WebDeza/doc/BuildGuide.md` |
 | 使い方 | 表示言語が日本語なら `https://github.com/SystemAzmax/webDeza/blob/main/docs/UserGuide_ja.md`、それ以外は `https://github.com/SystemAzmax/webDeza/blob/main/docs/UserGuide.md` を既定のブラウザーで開く。開けなければ M31（タイトル「使い方」）を出し、ログに書く |
 | 使い方ガイドの置き場所 | ソースコードのリポジトリ（`SystemAzmax/CoverCropper`）は完成後にプライベートにするので、サインインしていない利用者も読めるように、ガイド用の公開リポジトリ `SystemAzmax/webDeza` の `docs/UserGuide_ja.md`（日本語）・`docs/UserGuide.md`（英語）に置く。英語版は、画面が日本語だけなので、画面の文言を日本語のまま書き、英訳を括弧で添える。お問い合わせ先も、そのリポジトリの Issues にする。ファイルの名前と場所は、一度配布したら変えない（配布済みのアプリから開けなくなるため） |
+| 英語の画面 | 【3.31】項目は［About this app］［License information］［User guide］（キットの文）。「このアプリについて」は、タイトル「About webDeza」、本文「webDeza」「Version {バージョン} (exe version)」（ストア版は「Store version」）と著作権表記。M30・M31 のタイトルは「License information」「User guide」（F-16） |
 | 作り | キットのひな形の `AppAboutInfo`・`AppDisplayName`・`AppInfoProvider`（TargetFramework が `net10.0-windows` なので Windows API 版）を `WebDeza/Services` に置く。名前の付け方とコメントは、キットと見比べやすいようにひな形のまま。メッセージは `IDialogService.ShowMessage`（タイトルを指定できる）で出し、ファイルと URL は `IDialogService.OpenWithDefaultApp` で開く（どちらもテストで差し替える） |
 
 ### F-16 表示の言語
@@ -548,23 +550,25 @@ webDeza は、販売を終えた「OPTPiX webDesigner」の代わりに使うこ
 | メニューの文字 | 日本語の画面では［言語 (Language)］と英語を添える（読めない言語の画面になっても見つけられるように）。英語の画面では［Language］。中の項目は、どの言語の画面でもその言語で「日本語」「English」と書く |
 | 設定 | `Language`: `"ja"`・`"en"`・無し（選んでいない。Windows の表示言語に合わせる）。知らない値（`"fr"`・`"JA"`・`"ja-JP"` など）は無しとして読む（F-12） |
 | リソース | `WebDeza/Resources/Strings.resx`（英語）と `Strings.ja.resx`（日本語）。アセンブリの既定の言語は英語（csproj の `NeutralLanguage`）で、日本語はサテライト（`ja\webDeza.resources.dll`）。キーの名前は「場所_項目」（例: `Menu_View_Language`）、メッセージは ID から始める（例: `M32_LanguageChanged`）。ビルドのときに型付きのクラス `WebDeza.Resources.Strings`（public）を obj に作り、C# と XAML（`{x:Static res:Strings.キー}`）から参照する。パッケージのサテライトは日本語だけを配布物に入れる（`SatelliteResourceLanguages`） |
-| 訳さないもの | アプリ名 webDeza・形式の名前（JPEG・PNG など）・単位（px・KB）。CoverCropper と `WebDeza.Core` は対象外（Q21 ⑥） |
-| 表示言語で変わるもの | 21-1 の時点では、［言語 (Language)］のメニュー・M32・アプリ名（`AppDisplayName`。日本語名も英語名も webDeza）・使い方ガイドの URL（F-15）。画面のほかの文字列は、21-2〜21-4 でリソースに移す（日本語の文言は変えない） |
+| 訳さないもの | アプリ名 webDeza・形式の名前（JPEG・PNG など）・単位（px・KB）・ショートカットの表記（`Ctrl+O` など）・比率（1:1 など）。CoverCropper と `WebDeza.Core` は対象外（Q21 ⑥）。プログラムの誤りで出る例外の文は日本語のまま（Q21 ④） |
+| 文字の組み立て | 値を入れる文は、リソースに `{0}` などで書き、`string.Format`（`CurrentCulture`）で値を入れる（`Messages.Format`）。日本語と英語で語順が変わってよい。ステータスバーの区切りは、日本語は「 ／ 」、英語は「 / 」 |
+| UI Automation の名前 | ツールバーなどのボタンの名前（`AutomationProperties.Name`）もリソースから出す。日本語の値は今のまま（UI テストが、日本語の名前でボタンを探すため） |
+| 表示言語で変わるもの | 21-2 の時点では、メインウィンドウ（メニュー・ツールバー・編集パネル・画像が無いときの案内・ステータスバー）・子ウィンドウ・パラメーターの入力欄・道具の名前・元に戻すの操作の名前・メッセージ（4.7）・「開く」と出力先フォルダのダイアログ・「このアプリについて」・アプリ名（`AppDisplayName`。日本語名も英語名も webDeza）・使い方ガイドの URL（F-15）。保存と画像サイズの変更のダイアログは 21-3、フィルターと形式の名前は 21-4 で移す（日本語の文言は変えない） |
 | テスト | 単体テストのプロジェクト（`WebDeza.Tests`・`WebDeza.Imaging.Tests`・`WebDeza.Mcp.Tests`）は、`ModuleInitializer`（`TestCulture`）で表示言語を `ja-JP` に固定する。UI テストは設定の `Language` を `ja` にして起動する（6.5）。英語の画面は手動で確かめる（6.4 の T24） |
 
-**用語の対訳**（21-2 以降の英語の文は、これに従う。メニューとボタンは Windows のアプリと同じく単語の頭を大文字にし、メッセージは文にする）
+**用語の対訳**（21-2 以降の英語の文は、これに従う。メニューとボタンは Windows のアプリと同じく単語の頭を大文字にし、メッセージは文にする。ただし［ヘルプ］の 3 つは、StoreReleaseKit の決まりの文（About this app・License information・User guide）にする）
 
 | 日本語 | 英語 | 日本語 | 英語 |
 |---|---|---|---|
 | ファイル | File | 表示 | View |
 | 開く | Open | 表示拡大 / 表示縮小 | Zoom In / Zoom Out |
 | 閉じる / すべて閉じる | Close / Close All | 全体表示 | Fit to Window |
-| 保存 | Save | ウィンドウ | Window |
-| すべて保存 | Save All | 重ねて表示 / 並べて表示 | Cascade / Tile |
-| 一括保存 | Batch save | ヘルプ | Help |
-| 終了 | Exit | このアプリについて | About webDeza |
-| 編集 | Edit | ライセンス情報 | License Information |
-| 元に戻す / やり直し | Undo / Redo | 使い方 | User Guide |
+| 保存（別のファイルに書く。F-10） | Export | ウィンドウ | Window |
+| すべて保存 | Export All | 重ねて表示 / 並べて表示 | Cascade / Tile |
+| 一括保存 | Batch export | ヘルプ | Help |
+| 終了 | Exit | このアプリについて | About this app |
+| 編集 | Edit | ライセンス情報 | License information |
+| 元に戻す / やり直し | Undo / Redo | 使い方 | User guide |
 | 選択範囲 | Selection | 編集パネル | Edit panel |
 | すべて選択 / 選択の取り消し | Select All / Deselect | 道具 | Tool |
 | 切り抜き | Crop | 手のひら | Hand |
@@ -575,6 +579,7 @@ webDeza は、販売を終えた「OPTPiX webDesigner」の代わりに使うこ
 | フィルター | Filter | 背景色 | Background color |
 | 適用 / リセット | Apply / Reset | 比率 | Aspect ratio |
 | 一括処理 | Batch | 言語 | Language |
+| 上書き保存（将来。元のファイルに書く） | Save | 保存していない編集 | Edits that have not been exported |
 
 ---
 
@@ -692,6 +697,23 @@ CoverCropper は、共通エンジンの機能を固定の設定・固定の順�
 - ［言語 (Language)］は、英語の画面では［Language］になる。中の［日本語］［English］は、どの言語の画面でも同じ（F-16）。
 - ［画像］→［選択範囲で切り抜き］（画像を選択範囲の大きさにする）と、［編集］→［切り取り］（選択範囲をクリップボードに入れて、その範囲を消す。画像の大きさは変わらない）は別の操作である。
 
+英語の画面の項目（F-16。アクセスキーは「_」の次の文字。ショートカットは日本語と同じ）:
+
+| メニュー | 項目 |
+|---|---|
+| `_File` | `_New Image…` ／ `_Open…` ／ `_Close` ／ `C_lose All` ／ ― ／ `_Save` ／ `_Export…` ／ `Export _All…` ／ ― ／ `E_xit` |
+| `_Edit` | `_Undo` ／ `_Redo` ／ ― ／ `_Copy` ／ `Cu_t` ／ `_Paste` ／ `Paste _with Transparency…` ／ ― ／ `_Duplicate Image` |
+| `_Selection` | `Select _All` ／ `_Deselect` ／ `Rectangle _Select` |
+| `_Image` | `_Crop to Selection` ／ ― ／ `_Rotate 90° Right` ／ `Rotate 90° _Left` ／ `Flip _Horizontal` ／ `Flip _Vertical` ／ `Ro_tate…` ／ ― ／ `Image _Size…` |
+| `Fil_ter` | フィルターの表示名（21-4 で英語にする） |
+| `_Batch` | `Batch Convert _Format…` ／ `Batch _Resize…` ／ `Batch Ro_tate…` |
+| `_View` | `Zoom _In` ／ `Zoom _Out` ／ `_Zoom Level…` ／ ― ／ `_Fit to Window` ／ `_Actual Size (100%)` ／ ― ／ `_Language` |
+| `_Window` | `_Cascade` ／ `_Tile` |
+| `_Help` | `_About this app` ／ `_License information` ／ `_User guide` |
+
+- 元に戻す・やり直しに操作の名前が付くときは、`_Undo: Crop` のようにする。英語の操作の名前は `Crop`・`Rotate 90° Right`・`Rotate 90° Left`・`Flip Horizontal`・`Flip Vertical`・`Resize Image`（フィルターはフィルターの表示名）。
+- アクセスキーは、言語ごとに、メニューバーと同じメニューの中で重ならない（`XamlStringsTests` で確かめる）。
+
 ### 4.4 キーボードショートカット
 
 メニューにあるもの（4.3）のほかに、次のキーがある。
@@ -765,40 +787,40 @@ CoverCropper は、共通エンジンの機能を固定の設定・固定の順�
 
 ### 4.7 メッセージ一覧
 
-| ID | 種別 | 文言 |
-|---|---|---|
-| M01 | エラー | 対応していないファイル形式です。 |
-| M02 | エラー | 画像を読み込めませんでした。（{詳細}） |
-| M03 | （欠番） | 保存で大きさを変えないため使わない（拡大は「画像サイズの変更」で、利用者が数値を見て行う） |
-| M04 | 情報(ステータス) | 保存しました: {ファイル名}（{サイズ}） |
-| M05 | 確認 | 出力先フォルダが未設定です。フォルダを選択してください。 |
-| M06 | エラー | 出力先フォルダが見つかりません: {パス} |
-| M07 | エラー | 保存に失敗しました。（{詳細}） |
-| M08 | （欠番） | CoverCropper の「最初の1件のみ読み込みました。」は、複数を読み込めるため使わない |
-| M09 | 情報(ステータス) | {n} 件を開きました。（除いたものがあれば続けて「非対応 {u} 件を除きました。」） |
-| M10 | （欠番） | 一括保存の確認は、保存のダイアログのボタン［{n} 件を保存］で兼ねる |
-| M11 | 情報 / 警告 | 一括保存が終わりました。成功 {s} 件 ／ 失敗 {f} 件 ／ 合計 {合計サイズ} |
-| M12 | 情報(ステータス) | 一括保存を中止しました（{s} 件保存済み）。 |
-| M13 | （欠番） | 「フィルターを全画像に適用」をやめたため使わない |
-| M14 | 情報(ステータス) | フォルダに対応する画像がありませんでした。 |
-| M15 | 警告(ステータス) | 同時に開けるのは {max} 枚までです。{n} 件は開きませんでした。 |
-| M16 | 確認 | 「{ファイル名}」には保存していない編集があります。閉じますか？（すべて閉じるのときは「保存していない編集がある画像が {n} 枚あります。すべて閉じますか？」） |
-| M17 | 確認 | 保存していない編集があります。終了しますか？ |
-| M18 | （欠番） | 一括保存中はダイアログが開いていて、終了の操作ができないため使わない |
-| M19 | （欠番） | CoverCropper の設定を引き継がないため使わない |
-| M20 | 警告(ステータス) | 設定ファイルを読み込めなかったため、既定値で起動しました。 |
-| M21 | エラー（M01 に続けて） | この形式を読むには {必要なもの} が必要です。（例: Microsoft Store の「HEIF 画像拡張機能」） |
-| M22 | （欠番） | プリセットをやめたため使わない |
-| M23 | （欠番） | プリセットをやめたため使わない |
-| M24 | 情報(保存のダイアログ) | {形式} は透過を保てないため、透過部分を背景色で塗ります。 |
-| M25 | 警告(ステータス) | 形式「{ID}」が見つからないため、JPEG にしました。 |
-| M26 | 警告(保存のダイアログ) | 品質をいちばん低くしても上限（{上限}）を超えます（{サイズ}）。 |
-| M27 | 情報(保存のダイアログ) | この形式は読み直せないため、圧縮後の画像を表示できません（サイズは表示します）。 |
-| M28 | エラー | 編集できませんでした。（{詳細}） |
-| M29 | エラー | {n} 件を開けませんでした。（続けて、ファイル名と理由を 1 行ずつ） |
-| M30 | エラー（タイトル「ライセンス情報」・アイコン無し） | ライセンス情報のファイルを開けませんでした。（1 行空けて）ファイル: {パス} ／ 詳細: {例外のメッセージ}（StoreReleaseKit の文。F-15） |
-| M31 | エラー（タイトル「使い方」・アイコン無し） | 使い方ガイドを開けませんでした。（1 行空けて）URL: {ガイドの URL} ／ 詳細: {例外のメッセージ}（StoreReleaseKit の文。F-15） |
-| M32 | 情報 | 次の起動から表示の言語が切り替わります。（改行して）The display language will change the next time you start webDeza.（切り替えた先の言語によらず読めるように 2 行にし、英語の画面では英語の行を先にする。F-16） |
+| ID | 種別 | 文言 | 英語（F-16） |
+|---|---|---|---|
+| M01 | エラー | 対応していないファイル形式です。 | This file format is not supported. |
+| M02 | エラー | 画像を読み込めませんでした。（{詳細}） | Could not open the image. ({詳細}) |
+| M03 | （欠番） | 保存で大きさを変えないため使わない（拡大は「画像サイズの変更」で、利用者が数値を見て行う） | |
+| M04 | 情報(ステータス) | 保存しました: {ファイル名}（{サイズ}） | Exported: {ファイル名} ({サイズ}) |
+| M05 | 確認 | 出力先フォルダが未設定です。フォルダを選択してください。 | The output folder is not set. Please select a folder. |
+| M06 | エラー | 出力先フォルダが見つかりません: {パス} | The output folder was not found: {パス} |
+| M07 | エラー | 保存に失敗しました。（{詳細}） | Could not export the image. ({詳細}) |
+| M08 | （欠番） | CoverCropper の「最初の1件のみ読み込みました。」は、複数を読み込めるため使わない | |
+| M09 | 情報(ステータス) | {n} 件を開きました。（除いたものがあれば続けて「非対応 {u} 件を除きました。」） | Opened {n} file(s).（除いたものがあれば続けて「Skipped {u} unsupported file(s).」） |
+| M10 | （欠番） | 一括保存の確認は、保存のダイアログのボタン［{n} 件を保存］で兼ねる | |
+| M11 | 情報 / 警告 | 一括保存が終わりました。成功 {s} 件 ／ 失敗 {f} 件 ／ 合計 {合計サイズ} | Batch export finished. Succeeded: {s} / Failed: {f} / Total: {合計サイズ}（失敗があれば続けて Failed images: と • {ファイル名} ({理由}) を 1 行ずつ） |
+| M12 | 情報(ステータス) | 一括保存を中止しました（{s} 件保存済み）。 | Batch export was canceled ({s} exported). |
+| M13 | （欠番） | 「フィルターを全画像に適用」をやめたため使わない | |
+| M14 | 情報(ステータス) | フォルダに対応する画像がありませんでした。 | The folder has no supported images. |
+| M15 | 警告(ステータス) | 同時に開けるのは {max} 枚までです。{n} 件は開きませんでした。 | You can open up to {max} images at a time. {n} file(s) were not opened. |
+| M16 | 確認 | 「{ファイル名}」には保存していない編集があります。閉じますか？（すべて閉じるのときは「保存していない編集がある画像が {n} 枚あります。すべて閉じますか？」） | "{ファイル名}" has edits that have not been exported. Close it?（すべて閉じるのときは「{n} image(s) have edits that have not been exported. Close all?」） |
+| M17 | 確認 | 保存していない編集があります。終了しますか？ | Some images have edits that have not been exported. Exit anyway? |
+| M18 | （欠番） | 一括保存中はダイアログが開いていて、終了の操作ができないため使わない | |
+| M19 | （欠番） | CoverCropper の設定を引き継がないため使わない | |
+| M20 | 警告(ステータス) | 設定ファイルを読み込めなかったため、既定値で起動しました。 | Could not read the settings file, so webDeza started with the default settings. |
+| M21 | エラー（M01 に続けて） | この形式を読むには {必要なもの} が必要です。（例: Microsoft Store の「HEIF 画像拡張機能」） | {必要なもの} is required to open this format. |
+| M22 | （欠番） | プリセットをやめたため使わない | |
+| M23 | （欠番） | プリセットをやめたため使わない | |
+| M24 | 情報(保存のダイアログ) | {形式} は透過を保てないため、透過部分を背景色で塗ります。 | {形式} cannot keep transparency, so transparent areas will be filled with the background color. |
+| M25 | 警告(ステータス) | 形式「{ID}」が見つからないため、JPEG にしました。 | Format "{ID}" was not found, so JPEG is used instead. |
+| M26 | 警告(保存のダイアログ) | 品質をいちばん低くしても上限（{上限}）を超えます（{サイズ}）。 | The file exceeds the limit ({上限}) even at the lowest quality ({サイズ}). |
+| M27 | 情報(保存のダイアログ) | この形式は読み直せないため、圧縮後の画像を表示できません（サイズは表示します）。 | This format cannot be read back, so the compressed image cannot be shown (the size is shown). |
+| M28 | エラー | 編集できませんでした。（{詳細}） | Could not edit the image. ({詳細}) |
+| M29 | エラー | {n} 件を開けませんでした。（続けて、ファイル名と理由を 1 行ずつ） | Could not open {n} file(s).（続けて、ファイル名と理由を 1 行ずつ） |
+| M30 | エラー（タイトル「ライセンス情報」・アイコン無し） | ライセンス情報のファイルを開けませんでした。（1 行空けて）ファイル: {パス} ／ 詳細: {例外のメッセージ}（StoreReleaseKit の文。F-15） | Could not open the license information file.（1 行空けて）File: {パス} ／ Details: {例外のメッセージ} |
+| M31 | エラー（タイトル「使い方」・アイコン無し） | 使い方ガイドを開けませんでした。（1 行空けて）URL: {ガイドの URL} ／ 詳細: {例外のメッセージ}（StoreReleaseKit の文。F-15） | Could not open the user guide.（1 行空けて）URL: {ガイドの URL} ／ Details: {例外のメッセージ} |
+| M32 | 情報 | 次の起動から表示の言語が切り替わります。（改行して）The display language will change the next time you start webDeza.（切り替えた先の言語によらず読めるように 2 行にし、英語の画面では英語の行を先にする。F-16） | The display language will change the next time you start webDeza. ／ 次の起動から表示の言語が切り替わります。 |
 
 ---
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using WebDeza.Resources;
 
 namespace WebDeza.Services;
 
@@ -56,8 +57,8 @@ public static class AppAboutInfo
         bool isPackaged,
         string? copyright)
     {
-        var edition = isPackaged ? "ストア版" : "exe 版";
-        var message = $"{productName}\nバージョン {FormatVersion(version)}（{edition}）";
+        var edition = isPackaged ? Strings.About_StoreEdition : Strings.About_ExeEdition;
+        var message = $"{productName}\n{string.Format(CultureInfo.CurrentCulture, Strings.About_Version, FormatVersion(version), edition)}";
         return string.IsNullOrWhiteSpace(copyright)
             ? message
             : $"{message}\n\n{copyright}";

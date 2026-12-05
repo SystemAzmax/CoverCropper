@@ -40,7 +40,7 @@ public class MainWindowXamlTests
         var sections = Load().Descendants(Presentation + "Expander").ToList();
 
         Assert.Equal(new[] { "SelectionSection", "FilterSection" }, sections.Select(e => (string?)e.Attribute(Xaml + "Name")));
-        Assert.Equal(new[] { "選択範囲", "フィルター" }, sections.Select(e => (string?)e.Attribute("Header")));
+        Assert.Equal(new[] { "選択範囲", "フィルター" }, sections.Select(e => Ja(e, "Header")));
         Assert.All(sections, e =>
         {
             Assert.Equal("{StaticResource PanelSectionStyle}", (string?)e.Attribute("Style"));
@@ -72,7 +72,7 @@ public class MainWindowXamlTests
 
         var open = ByName(empty, "EmptyStateOpenButton");
         Assert.Equal("{Binding OpenCommand}", (string?)open.Attribute("Command"));
-        Assert.Equal("開く", (string?)open.Attribute("AutomationProperties.Name"));
+        Assert.Equal("開く", Ja(open, "AutomationProperties.Name"));
         Assert.Equal("{StaticResource EmptyStateButtonStyle}", (string?)open.Attribute("Style"));
     }
 
@@ -98,9 +98,9 @@ public class MainWindowXamlTests
         var help = menu.Elements(Presentation + "MenuItem").Last();
 
         Assert.Equal("HelpMenu", (string?)help.Attribute(Xaml + "Name"));
-        Assert.Equal("ヘルプ(_H)", (string?)help.Attribute("Header"));
+        Assert.Equal("ヘルプ(_H)", Ja(help, "Header"));
         var items = help.Elements(Presentation + "MenuItem").ToList();
-        Assert.Equal(new[] { "このアプリについて(_A)", "ライセンス情報(_L)", "使い方(_U)" }, items.Select(i => (string?)i.Attribute("Header")));
+        Assert.Equal(new[] { "このアプリについて(_A)", "ライセンス情報(_L)", "使い方(_U)" }, items.Select(i => Ja(i, "Header")));
         Assert.Equal("{Binding ShowAboutCommand}", (string?)items[0].Attribute("Command"));
         Assert.Equal("{Binding OpenThirdPartyNoticesCommand}", (string?)items[1].Attribute("Command"));
         Assert.Equal("{Binding OpenUserGuideCommand}", (string?)items[2].Attribute("Command"));
@@ -112,7 +112,7 @@ public class MainWindowXamlTests
         // 実装計画書 21-1（設計書 F-16）: ［表示］の最後に、区切りと［言語 (Language)］。中は［日本語］［English］で、選んである言語にチェック
         var root = Load().Root!;
         Assert.Equal("clr-namespace:WebDeza.Resources", (string?)root.Attribute(XNamespace.Xmlns + "res"));
-        var view = ByName(root, "MainMenu").Elements(Presentation + "MenuItem").Single(m => (string?)m.Attribute("Header") == "表示(_V)");
+        var view = ByName(root, "MainMenu").Elements(Presentation + "MenuItem").Single(m => Ja(m, "Header") == "表示(_V)");
         var children = view.Elements().ToList();
 
         Assert.Equal(Presentation + "Separator", children[^2].Name);
@@ -152,7 +152,21 @@ public class MainWindowXamlTests
         app.Descendants().Single(e => (string?)e.Attribute(Xaml + "Key") == key).Value.Trim();
 
     private static string? AutomationName(XElement button) =>
-        (string?)button.Attribute("AutomationProperties.Name") ?? (string?)button.Attribute("Content");
+        Ja(button, "AutomationProperties.Name") ?? Ja(button, "Content");
+
+    /// <summary>
+    /// 属性の値。リソースの参照（{x:Static res:Strings.キー}）は、日本語のリソースの値にする（実装計画書 21-2。
+    /// 画面の文字列をリソースに移しても、UI テストが探す日本語の名前が変わっていないことを確かめるため）
+    /// </summary>
+    internal static string? Ja(XElement element, string attribute)
+    {
+        var value = (string?)element.Attribute(attribute);
+        const string prefix = "{x:Static res:Strings.";
+        if (value is null || !value.StartsWith(prefix, StringComparison.Ordinal)) return value;
+        var key = value[prefix.Length..^1];
+        return WebDeza.Resources.Strings.ResourceManager.GetString(key, System.Globalization.CultureInfo.GetCultureInfo("ja-JP"))
+            ?? throw new InvalidOperationException($"リソースに {key} がありません");
+    }
 
     private static XDocument Load() => XDocument.Load(FindRepoFile("WebDeza", "Views", "MainWindow.xaml"));
 

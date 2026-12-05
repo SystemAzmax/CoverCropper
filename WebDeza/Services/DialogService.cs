@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using WebDeza.Imaging.Formats;
+using WebDeza.Resources;
 using WebDeza.ViewModels;
 using WebDeza.Views.Dialogs;
 
@@ -87,7 +88,7 @@ public sealed class DialogService : IDialogService
 
     public string? ShowFolderDialog(string? initialDirectory)
     {
-        var dialog = new OpenFolderDialog { Title = "出力先フォルダを選択", Multiselect = false };
+        var dialog = new OpenFolderDialog { Title = Strings.Dialog_SelectOutputFolder, Multiselect = false };
         if (!string.IsNullOrEmpty(initialDirectory) && Directory.Exists(initialDirectory))
             dialog.InitialDirectory = initialDirectory;
 
@@ -110,7 +111,7 @@ public sealed class DialogService : IDialogService
     {
         var dialog = new OpenFileDialog
         {
-            Title = "画像を開く",
+            Title = Strings.Dialog_OpenImage,
             Filter = filter,
             Multiselect = true,
             CheckFileExists = true,
@@ -161,7 +162,7 @@ public static class OpenFileFilter
         var parts = new List<string>();
         var all = formats.Decodable.SelectMany(f => f.Extensions).Select(Pattern).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (all.Count > 0)
-            parts.Add($"画像ファイル|{string.Join(";", all)}");
+            parts.Add($"{Strings.Dialog_ImageFiles}|{string.Join(";", all)}");
 
         foreach (var format in formats.Decodable)
         {
@@ -169,7 +170,7 @@ public static class OpenFileFilter
             parts.Add($"{format.DisplayName} ({patterns})|{patterns}");
         }
 
-        parts.Add("すべてのファイル|*.*");
+        parts.Add($"{Strings.Dialog_AllFiles}|*.*");
         return string.Join("|", parts);
 
         static string Pattern(string extension) => "*" + (extension.StartsWith('.') ? extension : "." + extension);

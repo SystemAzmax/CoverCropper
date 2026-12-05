@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using System.Windows.Media;
+using WebDeza.Resources;
 
 namespace WebDeza.Views.Canvas;
 
@@ -10,7 +11,7 @@ public sealed class HandToolFactory : ICanvasToolFactory
 
     public string Id => ToolId;
 
-    public string DisplayName => "手のひら";
+    public string DisplayName => Strings.Tool_Hand;
 
     public Key Shortcut => Key.H;
 

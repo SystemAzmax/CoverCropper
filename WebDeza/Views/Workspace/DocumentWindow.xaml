@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:WebDeza.ViewModels"
+             xmlns:res="clr-namespace:WebDeza.Resources"
              xmlns:canvas="clr-namespace:WebDeza.Views.Canvas"
              xmlns:local="clr-namespace:WebDeza.Views.Workspace"
              mc:Ignorable="d"
@@ -34,7 +35,7 @@
                         LostMouseCapture="OnDragLostMouseCapture">
                     <DockPanel>
                         <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource TitleBarButtonStyle}"
-                                Content="&#xE8BB;" ToolTip="閉じる (Ctrl+W)"
+                                Content="&#xE8BB;" ToolTip="{x:Static res:Strings.DocumentWindow_Close_ToolTip}"
                                 CommandParameter="{Binding}"
                                 Command="{Binding CloseCommand, RelativeSource={RelativeSource AncestorType=local:DocumentWorkspace}}" />
                         <Button x:Name="MaximizeButton" DockPanel.Dock="Right" Style="{StaticResource TitleBarButtonStyle}"

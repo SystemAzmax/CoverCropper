@@ -442,11 +442,12 @@ public sealed class MainViewModelCommandTests : IDisposable
     }
 
     [Theory]
-    [InlineData("元に戻す", null, "U", "元に戻す(_U)")]
-    [InlineData("元に戻す", "ぼかし", "U", "元に戻す: ぼかし(_U)")]
-    [InlineData("やり直し", "a_b", "R", "やり直し: a__b(_R)")] // 「_」はアクセスキーの印にしない
-    public void HistoryHeader_Format(string action, string? name, string key, string expected)
-        => Assert.Equal(expected, MainViewModel.HistoryHeader(action, name, key));
+    [InlineData("元に戻す(_U)", "元に戻す: {0}(_U)", null, "元に戻す(_U)")]
+    [InlineData("元に戻す(_U)", "元に戻す: {0}(_U)", "ぼかし", "元に戻す: ぼかし(_U)")]
+    [InlineData("やり直し(_R)", "やり直し: {0}(_R)", "a_b", "やり直し: a__b(_R)")] // 「_」はアクセスキーの印にしない
+    [InlineData("_Undo", "_Undo: {0}", "Crop", "_Undo: Crop")]                   // 英語（設計書 F-16）
+    public void HistoryHeader_Format(string header, string namedFormat, string? name, string expected)
+        => Assert.Equal(expected, MainViewModel.HistoryHeader(name, header, namedFormat));
 
     // ---------------------------------------------------------------- 切り抜き（V33。9-1）
 

@@ -6,6 +6,7 @@ using WebDeza.Core;
 using WebDeza.Imaging;
 using WebDeza.Imaging.Filters;
 using WebDeza.Imaging.Parameters;
+using WebDeza.Resources;
 
 namespace WebDeza.ViewModels;
 
@@ -162,7 +163,7 @@ public sealed partial class FilterPanelViewModel : ObservableObject
     }
 
     /// <summary>対象の表示: 選択範囲があれば「対象: 選択範囲」、無ければ「対象: 画像全体」（画像が無ければ空）</summary>
-    public string TargetText => _document is null ? "" : _document.Selection is null ? "対象: 画像全体" : "対象: 選択範囲";
+    public string TargetText => _document is null ? "" : _document.Selection is null ? Strings.Panel_Filter_TargetImage : Strings.Panel_Filter_TargetSelection;
 
     /// <summary>
     /// プレビューの計算（頼まれた分が終わると完了する。何もしていなければ完了済み）。テストで、プレビューが出るのを待つのに使う

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using WebDeza.Resources;
 
 namespace WebDeza.ViewModels;
 
@@ -57,12 +58,12 @@ public sealed partial class AspectOptionViewModel : ObservableObject
     /// <summary>選択欄の項目（設計書 F-04 の順: 自由 / 元画像と同じ / 1:1 / 4:3 / 3:2 / 16:9 / カスタム）</summary>
     public static IReadOnlyList<AspectOptionViewModel> CreateAll() =>
     [
-        new(AspectChoice.Free, "自由"),
-        new(AspectChoice.Original, "元画像と同じ"),
+        new(AspectChoice.Free, Strings.Aspect_Free),
+        new(AspectChoice.Original, Strings.Aspect_Original),
         new(AspectChoice.Preset, "1:1", 1, 1),
         new(AspectChoice.Preset, "4:3", 4, 3),
         new(AspectChoice.Preset, "3:2", 3, 2),
         new(AspectChoice.Preset, "16:9", 16, 9),
-        new(AspectChoice.Custom, "カスタム"),
+        new(AspectChoice.Custom, Strings.Aspect_Custom),
     ];
 }

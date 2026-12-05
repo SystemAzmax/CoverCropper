@@ -19,7 +19,7 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 | `App.xaml(.cs)` | 起動。例外ハンドラー、登録、ViewModel とウィンドウの組み立て。`App.xaml` に色・スタイルのリソースをまとめてある |
 | `Assets/AppIcon.ico` | アイコン（`tools/IconGenerator` の `--app webdeza` で作る。`doc/BuildGuide.md`） |
 | `AppInfo.cs` | 製品名 `"webDeza"`（データフォルダ名などの識別子に使う。画面に出すアプリ名は `Services/AppInfoProvider`） |
-| `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M32）。M32 はリソースから出す（ほかは実装計画書の 21-2 で移す） |
+| `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M32）の入口。文はリソース（キーは `M01_…` のように ID から）から出し、値は `Messages.Format`（`CurrentCulture`）で入れる |
 | `Resources/Strings.resx`・`Strings.ja.resx` | 画面の文字列（英語が既定の言語、日本語はサテライト `ja\webDeza.resources.dll`。設計書 F-16）。ビルドのときに obj に型付きのクラス `WebDeza.Resources.Strings` ができる |
 | `ThirdPartyNotices.txt` | ［ヘルプ］→［ライセンス情報］で開くライセンス表示。手で直さず、`tools/notices/build-notices.sh` で作る（`doc/BuildGuide.md`） |
 | `Composition/AppModules.cs` | 登録の入口。形式・フィルターは `ImagingModules` に任せ、道具（選択・手のひら）をここで登録 |
@@ -250,7 +250,7 @@ WPF には MDI が無いので自作している。
 | 形式 | `IImageFormat` を実装して `ImagingModules` に登録。「開く」の種類・D&D・保存の形式・オプションの入力欄は自動 |
 | 道具 | `ICanvasToolFactory` と `ICanvasTool` を実装し、`Composition/AppModules.cs` に `tools.Register(...)` を 1 行。ボタンとキーは自動。ボタンのアイコンは `IconGlyph` に Segoe Fluent Icons の文字を返す（省くとキーの文字） |
 | 画像を変えるメニューの操作 | `MainViewModel` に `[RelayCommand]` を足し、中で `ApplyEditAsync(document, 名前, (image, token) => ..., ...)` を呼ぶ。`IsBusy` の `[NotifyCanExecuteChangedFor]` にもコマンドを足す |
-| メッセージ | `Messages.cs` に定数か関数を足す（設計書 4.7 の番号を付ける） |
+| メッセージ | 文を `Resources/Strings.resx` と `Strings.ja.resx` に足し（キーは設計書 4.7 の番号から始める）、`Messages.cs` にプロパティか関数を足す |
 | 画面の文字列 | `Resources/Strings.resx`（英語）と `Strings.ja.resx`（日本語）の両方に同じキーを足し（`StringsResourceTests` が抜けを見つける）、XAML は `{x:Static res:Strings.キー}`、C# は `Strings.キー` で参照する。英語は設計書 F-16 の用語の対訳に従う |
 | 設定の項目 | `Models/AppSettings.cs` にプロパティを足し、`SettingsService.Load` で検証する（古い設定との互換は不要という方針） |
 
@@ -263,3 +263,4 @@ WPF には MDI が無いので自作している。
 - **XAML の `{x:Static res:Strings.…}`**: WPF は XAML をコンパイルするときに仮のプロジェクト（`*_wpftmp.csproj`）を作り、そこでは obj に作った `Strings` が見えない。そのため csproj で、XAML のコンパイルの前に `Strings` を作り（`GenerateStringsBeforeMarkup`）、仮のプロジェクトにだけコンパイルに足している。
 - **設定は書き換えてよい**（開発中）。exe を起動すると本物の `%APPDATA%\webDeza\settings.json` が変わる。
 - UI の変更は `WebDeza.UiTests`（FlaUI）にも影響する。UI テストはコントロールを `x:Name`（UI Automation の AutomationId になる）・表示名・コントロールの種類で探しているので、これらを変えたら UI テストも直す。D&D 中のハイライトは、色（`#3A96DD`）の画素を数えて確かめている（T03）ので、ハイライトの色を変えるときと、ワークスペースにこの色のものを足すとき（画像が無いときの案内など）は、`WebDezaApp.DropHighlightPixels` と合わせる。
+- **画面の文字はリソースから出す**（設計書 F-16）。XAML に日本語を直接書かない（`XamlStringsTests` が見つける）。UI テストは日本語の画面で、ボタンやメニューを日本語の名前で探すので、日本語の resx の値（ツールバーの `AutomationProperties.Name` など）を変えるときは UI テストも直す。英語を足したら、メニューのアクセスキーが重ならないか（`XamlStringsTests`）を見る。

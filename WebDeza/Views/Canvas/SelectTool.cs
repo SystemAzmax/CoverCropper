@@ -3,6 +3,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using WebDeza.Imaging;
 using WebDeza.Imaging.Editing;
+using WebDeza.Resources;
 
 namespace WebDeza.Views.Canvas;
 
@@ -13,7 +14,7 @@ public sealed class SelectToolFactory : ICanvasToolFactory
 
     public string Id => ToolId;
 
-    public string DisplayName => "選択";
+    public string DisplayName => Strings.Tool_Select;
 
     public Key Shortcut => Key.M;
 

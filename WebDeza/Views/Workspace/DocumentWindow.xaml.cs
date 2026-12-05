@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using WebDeza.ViewModels;
 using WebDeza.Views.Canvas;
+using WebDeza.Resources;
 
 namespace WebDeza.Views.Workspace;
 
@@ -101,7 +102,7 @@ public partial class DocumentWindow : UserControl
     private void UpdateMaximizedState()
     {
         MaximizeButton.Content = IsMaximized ? RestoreGlyph : MaximizeGlyph;
-        MaximizeButton.ToolTip = IsMaximized ? "元に戻す" : "最大化";
+        MaximizeButton.ToolTip = IsMaximized ? Strings.DocumentWindow_Restore_ToolTip : Strings.DocumentWindow_Maximize_ToolTip;
         ResizeGrips.Visibility = IsMaximized ? Visibility.Collapsed : Visibility.Visible;
     }
 

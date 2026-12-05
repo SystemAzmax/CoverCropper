@@ -26,4 +26,512 @@
     <value>次の起動から表示の言語が切り替わります。
 The display language will change the next time you start webDeza.</value>
   </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>ファイル(_F)</value>
+  </data>
+  <data name="Menu_File_New" xml:space="preserve">
+    <value>新規画像作成(_N)…</value>
+  </data>
+  <data name="Menu_File_Open" xml:space="preserve">
+    <value>開く(_O)…</value>
+  </data>
+  <data name="Menu_File_Close" xml:space="preserve">
+    <value>閉じる(_C)</value>
+  </data>
+  <data name="Menu_File_CloseAll" xml:space="preserve">
+    <value>すべて閉じる(_L)</value>
+  </data>
+  <data name="Menu_File_Save" xml:space="preserve">
+    <value>上書き保存(_S)</value>
+  </data>
+  <data name="Menu_File_Export" xml:space="preserve">
+    <value>保存(_E)…</value>
+  </data>
+  <data name="Menu_File_ExportAll" xml:space="preserve">
+    <value>すべて保存(_A)…</value>
+  </data>
+  <data name="Menu_File_Exit" xml:space="preserve">
+    <value>終了(_X)</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>編集(_E)</value>
+  </data>
+  <data name="Menu_Edit_Undo" xml:space="preserve">
+    <value>元に戻す(_U)</value>
+  </data>
+  <data name="Menu_Edit_UndoNamed" xml:space="preserve">
+    <value>元に戻す: {0}(_U)</value>
+  </data>
+  <data name="Menu_Edit_Redo" xml:space="preserve">
+    <value>やり直し(_R)</value>
+  </data>
+  <data name="Menu_Edit_RedoNamed" xml:space="preserve">
+    <value>やり直し: {0}(_R)</value>
+  </data>
+  <data name="Menu_Edit_Copy" xml:space="preserve">
+    <value>コピー(_C)</value>
+  </data>
+  <data name="Menu_Edit_Cut" xml:space="preserve">
+    <value>切り取り(_T)</value>
+  </data>
+  <data name="Menu_Edit_Paste" xml:space="preserve">
+    <value>貼り付け(_P)</value>
+  </data>
+  <data name="Menu_Edit_PasteTransparent" xml:space="preserve">
+    <value>透過貼り付け(_A)…</value>
+  </data>
+  <data name="Menu_Edit_Duplicate" xml:space="preserve">
+    <value>画像複製(_D)</value>
+  </data>
+  <data name="Menu_Selection" xml:space="preserve">
+    <value>選択範囲(_S)</value>
+  </data>
+  <data name="Menu_Selection_SelectAll" xml:space="preserve">
+    <value>すべて選択(_A)</value>
+  </data>
+  <data name="Menu_Selection_Deselect" xml:space="preserve">
+    <value>選択の取り消し(_D)</value>
+  </data>
+  <data name="Menu_Selection_SelectTool" xml:space="preserve">
+    <value>領域選択(_M)</value>
+  </data>
+  <data name="Menu_Image" xml:space="preserve">
+    <value>画像(_I)</value>
+  </data>
+  <data name="Menu_Image_Crop" xml:space="preserve">
+    <value>選択範囲で切り抜き(_P)</value>
+  </data>
+  <data name="Menu_Image_RotateRight" xml:space="preserve">
+    <value>右に 90° 回転(_R)</value>
+  </data>
+  <data name="Menu_Image_RotateLeft" xml:space="preserve">
+    <value>左に 90° 回転(_L)</value>
+  </data>
+  <data name="Menu_Image_FlipHorizontal" xml:space="preserve">
+    <value>左右反転(_H)</value>
+  </data>
+  <data name="Menu_Image_FlipVertical" xml:space="preserve">
+    <value>上下反転(_V)</value>
+  </data>
+  <data name="Menu_Image_Rotate" xml:space="preserve">
+    <value>回転(_T)…</value>
+  </data>
+  <data name="Menu_Image_Resize" xml:space="preserve">
+    <value>画像サイズ(_S)…</value>
+  </data>
+  <data name="Menu_Filter" xml:space="preserve">
+    <value>フィルター(_T)</value>
+  </data>
+  <data name="Menu_Filter_BrightnessContrast" xml:space="preserve">
+    <value>明度・コントラスト調整…</value>
+  </data>
+  <data name="Menu_Filter_Levels" xml:space="preserve">
+    <value>ガンマ・レベル補正…</value>
+  </data>
+  <data name="Menu_Filter_HueSaturation" xml:space="preserve">
+    <value>色相・彩度調整…</value>
+  </data>
+  <data name="Menu_Filter_Sharpen" xml:space="preserve">
+    <value>シャープ…</value>
+  </data>
+  <data name="Menu_Filter_Sepia" xml:space="preserve">
+    <value>セピア調</value>
+  </data>
+  <data name="Menu_Filter_Grayscale" xml:space="preserve">
+    <value>グレイスケール</value>
+  </data>
+  <data name="Menu_Filter_Invert" xml:space="preserve">
+    <value>ネガポジ反転</value>
+  </data>
+  <data name="Menu_Filter_Emboss" xml:space="preserve">
+    <value>エンボス</value>
+  </data>
+  <data name="Menu_Filter_LineArt" xml:space="preserve">
+    <value>CG原画調変換</value>
+  </data>
+  <data name="Menu_Filter_Brick" xml:space="preserve">
+    <value>レンガ模様…</value>
+  </data>
+  <data name="Menu_Filter_Raster" xml:space="preserve">
+    <value>ラスタ効果…</value>
+  </data>
+  <data name="Menu_Filter_Mosaic" xml:space="preserve">
+    <value>モザイク…</value>
+  </data>
+  <data name="Menu_Filter_ColorBlend" xml:space="preserve">
+    <value>カラー合成…</value>
+  </data>
+  <data name="Menu_Filter_Denoise" xml:space="preserve">
+    <value>ノイズ除去…</value>
+  </data>
+  <data name="Menu_Filter_Edges" xml:space="preserve">
+    <value>エッジ抽出</value>
+  </data>
+  <data name="Menu_Batch" xml:space="preserve">
+    <value>一括処理(_B)</value>
+  </data>
+  <data name="Menu_Batch_Convert" xml:space="preserve">
+    <value>一括フォーマット変換(_F)…</value>
+  </data>
+  <data name="Menu_Batch_Resize" xml:space="preserve">
+    <value>一括拡大縮小(_R)…</value>
+  </data>
+  <data name="Menu_Batch_Rotate" xml:space="preserve">
+    <value>一括回転(_T)…</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>表示(_V)</value>
+  </data>
+  <data name="Menu_View_ZoomIn" xml:space="preserve">
+    <value>表示拡大(_I)</value>
+  </data>
+  <data name="Menu_View_ZoomOut" xml:space="preserve">
+    <value>表示縮小(_O)</value>
+  </data>
+  <data name="Menu_View_ZoomLevel" xml:space="preserve">
+    <value>表示サイズ(_S)…</value>
+  </data>
+  <data name="Menu_View_Fit" xml:space="preserve">
+    <value>全体表示(_F)</value>
+  </data>
+  <data name="Menu_View_ActualSize" xml:space="preserve">
+    <value>100%(_A)</value>
+  </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>ウィンドウ(_W)</value>
+  </data>
+  <data name="Menu_Window_Cascade" xml:space="preserve">
+    <value>重ねて表示(_C)</value>
+  </data>
+  <data name="Menu_Window_Tile" xml:space="preserve">
+    <value>並べて表示(_T)</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>ヘルプ(_H)</value>
+  </data>
+  <data name="Menu_Help_About" xml:space="preserve">
+    <value>このアプリについて(_A)</value>
+  </data>
+  <data name="Menu_Help_License" xml:space="preserve">
+    <value>ライセンス情報(_L)</value>
+  </data>
+  <data name="Menu_Help_UserGuide" xml:space="preserve">
+    <value>使い方(_U)</value>
+  </data>
+  <data name="Common_Open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="Common_OpenImage_ToolTip" xml:space="preserve">
+    <value>画像を開く (Ctrl+O)</value>
+  </data>
+  <data name="Toolbar_Export_Name" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Toolbar_Export_ToolTip" xml:space="preserve">
+    <value>保存 (Ctrl+E)</value>
+  </data>
+  <data name="Toolbar_Undo_Name" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Toolbar_Redo_Name" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="Toolbar_Fit_Name" xml:space="preserve">
+    <value>全体</value>
+  </data>
+  <data name="Toolbar_Fit_ToolTip" xml:space="preserve">
+    <value>全体表示 (Ctrl+0)</value>
+  </data>
+  <data name="Toolbar_ZoomOut_Name" xml:space="preserve">
+    <value>－</value>
+  </data>
+  <data name="Toolbar_ZoomOut_ToolTip" xml:space="preserve">
+    <value>表示縮小 (Ctrl+-)</value>
+  </data>
+  <data name="Toolbar_ZoomIn_Name" xml:space="preserve">
+    <value>＋</value>
+  </data>
+  <data name="Toolbar_ZoomIn_ToolTip" xml:space="preserve">
+    <value>表示拡大 (Ctrl++)</value>
+  </data>
+  <data name="History_Undo" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="History_Redo" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="Panel_Selection" xml:space="preserve">
+    <value>選択範囲</value>
+  </data>
+  <data name="Panel_Selection_X_ToolTip" xml:space="preserve">
+    <value>左端の位置 (px)</value>
+  </data>
+  <data name="Panel_Selection_Y_ToolTip" xml:space="preserve">
+    <value>上端の位置 (px)</value>
+  </data>
+  <data name="Panel_Selection_Width" xml:space="preserve">
+    <value>幅</value>
+  </data>
+  <data name="Panel_Selection_Width_ToolTip" xml:space="preserve">
+    <value>幅 (px)</value>
+  </data>
+  <data name="Panel_Selection_Height" xml:space="preserve">
+    <value>高さ</value>
+  </data>
+  <data name="Panel_Selection_Height_ToolTip" xml:space="preserve">
+    <value>高さ (px)</value>
+  </data>
+  <data name="Panel_Selection_Aspect" xml:space="preserve">
+    <value>比率</value>
+  </data>
+  <data name="Panel_Selection_Aspect_ToolTip" xml:space="preserve">
+    <value>選択範囲の比率</value>
+  </data>
+  <data name="Panel_Selection_Swap_ToolTip" xml:space="preserve">
+    <value>縦横を入れ替え</value>
+  </data>
+  <data name="Panel_Selection_CustomAspect" xml:space="preserve">
+    <value>幅:高さ</value>
+  </data>
+  <data name="Panel_Selection_CustomWidth_ToolTip" xml:space="preserve">
+    <value>比率の幅 (1〜10000)</value>
+  </data>
+  <data name="Panel_Selection_CustomHeight_ToolTip" xml:space="preserve">
+    <value>比率の高さ (1〜10000)</value>
+  </data>
+  <data name="Panel_Selection_SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="Panel_Selection_SelectAll_ToolTip" xml:space="preserve">
+    <value>すべて選択 (Ctrl+A)</value>
+  </data>
+  <data name="Panel_Selection_Deselect" xml:space="preserve">
+    <value>解除</value>
+  </data>
+  <data name="Panel_Selection_Deselect_ToolTip" xml:space="preserve">
+    <value>選択の取り消し (Ctrl+D)</value>
+  </data>
+  <data name="Panel_Selection_Crop" xml:space="preserve">
+    <value>切り抜き</value>
+  </data>
+  <data name="Panel_Selection_Crop_ToolTip" xml:space="preserve">
+    <value>選択範囲で切り抜き (Ctrl+Shift+X)</value>
+  </data>
+  <data name="Panel_Filter" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="Panel_Filter_Apply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Panel_Filter_Apply_ToolTip" xml:space="preserve">
+    <value>フィルターをかける（元に戻せる）</value>
+  </data>
+  <data name="Panel_Filter_Reset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="Panel_Filter_Reset_ToolTip" xml:space="preserve">
+    <value>すべての値を既定値に戻す</value>
+  </data>
+  <data name="Panel_Filter_TargetImage" xml:space="preserve">
+    <value>対象: 画像全体</value>
+  </data>
+  <data name="Panel_Filter_TargetSelection" xml:space="preserve">
+    <value>対象: 選択範囲</value>
+  </data>
+  <data name="Aspect_Free" xml:space="preserve">
+    <value>自由</value>
+  </data>
+  <data name="Aspect_Original" xml:space="preserve">
+    <value>元画像と同じ</value>
+  </data>
+  <data name="Aspect_Custom" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="Parameter_ResetByDoubleClick_ToolTip" xml:space="preserve">
+    <value>ダブルクリックで既定値に戻す</value>
+  </data>
+  <data name="Parameter_Palette" xml:space="preserve">
+    <value>パレット</value>
+  </data>
+  <data name="Parameter_Palette_ToolTip" xml:space="preserve">
+    <value>パレットから選ぶ</value>
+  </data>
+  <data name="Parameter_MoreColors" xml:space="preserve">
+    <value>その他の色…</value>
+  </data>
+  <data name="Parameter_CurrentColor_ToolTip" xml:space="preserve">
+    <value>今の色</value>
+  </data>
+  <data name="Status_Image" xml:space="preserve">
+    <value>画像: {0}×{1}</value>
+  </data>
+  <data name="Status_Selection" xml:space="preserve">
+    <value>選択範囲: ({0}, {1}) {2}×{3}</value>
+  </data>
+  <data name="Status_Separator" xml:space="preserve">
+    <value> ／ </value>
+  </data>
+  <data name="Edit_Crop" xml:space="preserve">
+    <value>切り抜き</value>
+  </data>
+  <data name="Edit_RotateRight" xml:space="preserve">
+    <value>右に 90° 回転</value>
+  </data>
+  <data name="Edit_RotateLeft" xml:space="preserve">
+    <value>左に 90° 回転</value>
+  </data>
+  <data name="Edit_FlipHorizontal" xml:space="preserve">
+    <value>左右反転</value>
+  </data>
+  <data name="Edit_FlipVertical" xml:space="preserve">
+    <value>上下反転</value>
+  </data>
+  <data name="Edit_Resize" xml:space="preserve">
+    <value>画像サイズの変更</value>
+  </data>
+  <data name="DocumentWindow_Close_ToolTip" xml:space="preserve">
+    <value>閉じる (Ctrl+W)</value>
+  </data>
+  <data name="DocumentWindow_Restore_ToolTip" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="DocumentWindow_Maximize_ToolTip" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Tool_Select" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="Tool_Hand" xml:space="preserve">
+    <value>手のひら</value>
+  </data>
+  <data name="Dialog_SelectOutputFolder" xml:space="preserve">
+    <value>出力先フォルダを選択</value>
+  </data>
+  <data name="Dialog_OpenImage" xml:space="preserve">
+    <value>画像を開く</value>
+  </data>
+  <data name="Dialog_ImageFiles" xml:space="preserve">
+    <value>画像ファイル</value>
+  </data>
+  <data name="Dialog_AllFiles" xml:space="preserve">
+    <value>すべてのファイル</value>
+  </data>
+  <data name="Title_About" xml:space="preserve">
+    <value>{0} について</value>
+  </data>
+  <data name="Title_License" xml:space="preserve">
+    <value>ライセンス情報</value>
+  </data>
+  <data name="Title_UserGuide" xml:space="preserve">
+    <value>使い方</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>バージョン {0}（{1}）</value>
+  </data>
+  <data name="About_StoreEdition" xml:space="preserve">
+    <value>ストア版</value>
+  </data>
+  <data name="About_ExeEdition" xml:space="preserve">
+    <value>exe 版</value>
+  </data>
+  <data name="M01_UnsupportedFormat" xml:space="preserve">
+    <value>対応していないファイル形式です。</value>
+  </data>
+  <data name="M02_LoadFailed" xml:space="preserve">
+    <value>画像を読み込めませんでした。（{0}）</value>
+  </data>
+  <data name="M04_Exported" xml:space="preserve">
+    <value>保存しました: {0}（{1}）</value>
+  </data>
+  <data name="M05_OutputFolderNotSet" xml:space="preserve">
+    <value>出力先フォルダが未設定です。フォルダを選択してください。</value>
+  </data>
+  <data name="M06_OutputFolderNotFound" xml:space="preserve">
+    <value>出力先フォルダが見つかりません: {0}</value>
+  </data>
+  <data name="M07_ExportFailed" xml:space="preserve">
+    <value>保存に失敗しました。（{0}）</value>
+  </data>
+  <data name="M09_Opened" xml:space="preserve">
+    <value>{0} 件を開きました。</value>
+  </data>
+  <data name="M09_OpenedWithUnsupported" xml:space="preserve">
+    <value>{0} 件を開きました。非対応 {1} 件を除きました。</value>
+  </data>
+  <data name="M11_BatchFinished" xml:space="preserve">
+    <value>一括保存が終わりました。成功 {0} 件 ／ 失敗 {1} 件 ／ 合計 {2}</value>
+  </data>
+  <data name="M11_FailedHeader" xml:space="preserve">
+    <value>失敗した画像:</value>
+  </data>
+  <data name="M11_FailedItem" xml:space="preserve">
+    <value>・{0}（{1}）</value>
+  </data>
+  <data name="M12_BatchCancelled" xml:space="preserve">
+    <value>一括保存を中止しました（{0} 件保存済み）。</value>
+  </data>
+  <data name="M14_FolderHasNoImages" xml:space="preserve">
+    <value>フォルダに対応する画像がありませんでした。</value>
+  </data>
+  <data name="M15_OverLimit" xml:space="preserve">
+    <value>同時に開けるのは {0} 枚までです。{1} 件は開きませんでした。</value>
+  </data>
+  <data name="M16_ConfirmClose" xml:space="preserve">
+    <value>「{0}」には保存していない編集があります。閉じますか？</value>
+  </data>
+  <data name="M16_ConfirmCloseAll" xml:space="preserve">
+    <value>保存していない編集がある画像が {0} 枚あります。すべて閉じますか？</value>
+  </data>
+  <data name="M17_ConfirmExit" xml:space="preserve">
+    <value>保存していない編集があります。終了しますか？</value>
+  </data>
+  <data name="M20_SettingsLoadFailed" xml:space="preserve">
+    <value>設定ファイルを読み込めなかったため、既定値で起動しました。</value>
+  </data>
+  <data name="M21_Requirement" xml:space="preserve">
+    <value>この形式を読むには {0} が必要です。</value>
+  </data>
+  <data name="M24_AlphaFlattened" xml:space="preserve">
+    <value>{0} は透過を保てないため、透過部分を背景色で塗ります。</value>
+  </data>
+  <data name="M25_FormatNotFound" xml:space="preserve">
+    <value>形式「{0}」が見つからないため、JPEG にしました。</value>
+  </data>
+  <data name="M26_OverSizeLimit" xml:space="preserve">
+    <value>品質をいちばん低くしても上限（{0}）を超えます（{1}）。</value>
+  </data>
+  <data name="M27_CannotDecodeResult" xml:space="preserve">
+    <value>この形式は読み直せないため、圧縮後の画像を表示できません（サイズは表示します）。</value>
+  </data>
+  <data name="M28_EditFailed" xml:space="preserve">
+    <value>編集できませんでした。（{0}）</value>
+  </data>
+  <data name="M29_OpenFailed" xml:space="preserve">
+    <value>{0} 件を開けませんでした。</value>
+  </data>
+  <data name="M30_LicenseOpenFailed" xml:space="preserve">
+    <value>ライセンス情報のファイルを開けませんでした。
+
+ファイル: {0}
+詳細: {1}</value>
+  </data>
+  <data name="M31_UserGuideOpenFailed" xml:space="preserve">
+    <value>使い方ガイドを開けませんでした。
+
+URL: {0}
+詳細: {1}</value>
+  </data>
+  <data name="Message_OutOfMemory" xml:space="preserve">
+    <value>メモリが不足しています</value>
+  </data>
+  <data name="Message_Placeholder" xml:space="preserve">
+    <value>ここに画像やフォルダをドラッグ＆ドロップ、または［開く］</value>
+  </data>
+  <data name="Message_UnexpectedError" xml:space="preserve">
+    <value>予期しないエラーが発生しました。
+{0}
+
+詳細はログを確認してください:
+{1}</value>
+  </data>
 </root>

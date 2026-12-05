@@ -15,9 +15,9 @@ webDeza 本体（ViewModel・サービス・View の計算）と、アプリ共�
 |---|---|---|
 | `Core/` | WebDeza.Core | `AppLogTests`・`AppPathsTests`・`FileSizeFormatterTests`・`JsonSettingsServiceTests`・`OutputFileNamerTests` |
 | `Services/` | webDeza のサービス | `ExportServiceTests`・`ExportPreviewServiceTests`・`BatchExporterTests`・`FileCollectorTests`・`SettingsServiceTests`・`ParameterValuesJsonConverterTests`・`OpenFileFilterTests`・`AppAboutInfoTests`・`AppDisplayNameTests`・`AppInfoProviderTests`（この 3 つは StoreReleaseKit のひな形のまま）・`ThirdPartyNoticesTests`（ライセンス表示のファイルと csproj のパッケージ）・`DisplayLanguageTests`（表示の言語の決め方。`Apply` を確かめるクラスは、プロセス全体の言語を変えるので並列にしない） |
-| `Resources/` | 画面の文字列 | `StringsResourceTests`（英語と日本語の resx のキーと `{0}` の番号がそろっているか、各言語の値が出るか） |
+| `Resources/` | 画面の文字列 | `XamlStringsTests`（XAML が参照するキーが resx にあるか・移した XAML に日本語が残っていないか・言語ごとにメニューのアクセスキーが重ならないか）・`StringsResourceTests`（英語と日本語の resx のキーと `{0}` の番号がそろっているか、各言語の値が出るか） |
 | `ViewModels/` | ViewModel | `MainViewModel*Tests`（開く・コマンド・画像の一覧・比率・保存・一括保存・すぐかけるフィルターに分割）・`DocumentViewModelTests`・`FilterPanelViewModelTests`・`ExportDialog*Tests`・`ParameterViewModelTests` など |
-| `Views/` | View の計算（純粋関数） | `ViewTransformTests`・`WindowLayoutTests`・`SelectToolTests`・`ToolTests`・`EditorCanvasTests`・`FilterMenuLayoutTests`・`PreviewViewportTests`・`WindowPlacementTests`・`MainWindowXamlTests`（MainWindow.xaml と App.xaml を XML として読み、UI テストが頼る名前やスタイルの決まりを確かめる） |
+| `Views/` | View の計算（純粋関数） | `ViewTransformTests`・`WindowLayoutTests`・`SelectToolTests`・`ToolTests`・`EditorCanvasTests`・`FilterMenuLayoutTests`・`PreviewViewportTests`・`WindowPlacementTests`・`MainWindowXamlTests`（MainWindow.xaml と App.xaml を XML として読み、UI テストが頼る名前やスタイルの決まりを確かめる。リソースの参照は `Ja` で日本語の値に読み替える） |
 | 直下 | 登録と拡張 | `AppModulesTests`（標準の登録）・`ExtensionTests`（足すだけで画面に出ること） |
 | 直下 | 補助 | `Fakes.cs`・`TestSupport.cs`・`TestCulture.cs` |
 

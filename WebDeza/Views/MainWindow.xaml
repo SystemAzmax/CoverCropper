@@ -56,79 +56,79 @@
              IsEnabled="False" の項目は、コマンドを作るステップ（括弧の中）で、ツールバーと同じコマンドにつなぐ。
              「将来」の項目は設計書 8 章の将来拡張で、どんな機能が入るかが分かるように、作るまで無効のまま置いておく -->
         <Menu x:Name="MainMenu" DockPanel.Dock="Top">
-            <MenuItem Header="ファイル(_F)">
-                <MenuItem Header="新規画像作成(_N)…" InputGestureText="Ctrl+N" IsEnabled="False" />    <!-- 将来 -->
-                <MenuItem Header="開く(_O)…" InputGestureText="Ctrl+O" Command="{Binding OpenCommand}" />
-                <MenuItem Header="閉じる(_C)" InputGestureText="Ctrl+W" Command="{Binding CloseCommand}" />
-                <MenuItem Header="すべて閉じる(_L)" Command="{Binding CloseAllCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Menu_File}">
+                <MenuItem Header="{x:Static res:Strings.Menu_File_New}" InputGestureText="Ctrl+N" IsEnabled="False" />    <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_File_Open}" InputGestureText="Ctrl+O" Command="{Binding OpenCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_File_Close}" InputGestureText="Ctrl+W" Command="{Binding CloseCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_File_CloseAll}" Command="{Binding CloseAllCommand}" />
                 <Separator />
-                <MenuItem Header="上書き保存(_S)" InputGestureText="Ctrl+S" IsEnabled="False" />        <!-- 将来 -->
-                <MenuItem Header="保存(_E)…" InputGestureText="Ctrl+E" Command="{Binding ExportCommand}" />
-                <MenuItem Header="すべて保存(_A)…" InputGestureText="Ctrl+Shift+E" Command="{Binding ExportAllCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_File_Save}" InputGestureText="Ctrl+S" IsEnabled="False" />        <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_File_Export}" InputGestureText="Ctrl+E" Command="{Binding ExportCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_File_ExportAll}" InputGestureText="Ctrl+Shift+E" Command="{Binding ExportAllCommand}" />
                 <Separator />
-                <MenuItem Header="終了(_X)" Command="{Binding ExitCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_File_Exit}" Command="{Binding ExitCommand}" />
             </MenuItem>
-            <MenuItem Header="編集(_E)">
+            <MenuItem Header="{x:Static res:Strings.Menu_Edit}">
                 <!-- 操作の名前を出す（例: 「元に戻す: 切り抜き」。設計書 F-07） -->
                 <MenuItem x:Name="UndoMenuItem" Header="{Binding UndoHeader}" InputGestureText="Ctrl+Z" Command="{Binding UndoCommand}" />
                 <MenuItem x:Name="RedoMenuItem" Header="{Binding RedoHeader}" InputGestureText="Ctrl+Y" Command="{Binding RedoCommand}" />
                 <Separator />
-                <MenuItem Header="コピー(_C)" InputGestureText="Ctrl+C" IsEnabled="False" />          <!-- 将来 -->
-                <MenuItem Header="切り取り(_T)" InputGestureText="Ctrl+X" IsEnabled="False" />        <!-- 将来 -->
-                <MenuItem Header="貼り付け(_P)" InputGestureText="Ctrl+V" IsEnabled="False" />        <!-- 将来 -->
-                <MenuItem Header="透過貼り付け(_A)…" IsEnabled="False" />                             <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Edit_Copy}" InputGestureText="Ctrl+C" IsEnabled="False" />          <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Edit_Cut}" InputGestureText="Ctrl+X" IsEnabled="False" />        <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Edit_Paste}" InputGestureText="Ctrl+V" IsEnabled="False" />        <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Edit_PasteTransparent}" IsEnabled="False" />                             <!-- 将来 -->
                 <Separator />
-                <MenuItem Header="画像複製(_D)" IsEnabled="False" />                                  <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Edit_Duplicate}" IsEnabled="False" />                                  <!-- 将来 -->
             </MenuItem>
-            <MenuItem Header="選択範囲(_S)">
-                <MenuItem Header="すべて選択(_A)" InputGestureText="Ctrl+A" Command="{Binding SelectAllCommand}" />
-                <MenuItem Header="選択の取り消し(_D)" InputGestureText="Ctrl+D" Command="{Binding DeselectCommand}" />
-                <MenuItem Header="領域選択(_M)" InputGestureText="M" Command="{Binding UseSelectToolCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Menu_Selection}">
+                <MenuItem Header="{x:Static res:Strings.Menu_Selection_SelectAll}" InputGestureText="Ctrl+A" Command="{Binding SelectAllCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Selection_Deselect}" InputGestureText="Ctrl+D" Command="{Binding DeselectCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Selection_SelectTool}" InputGestureText="M" Command="{Binding UseSelectToolCommand}" />
             </MenuItem>
-            <MenuItem Header="画像(_I)">
-                <MenuItem Header="選択範囲で切り抜き(_P)" InputGestureText="Ctrl+Shift+X" Command="{Binding CropCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Menu_Image}">
+                <MenuItem Header="{x:Static res:Strings.Menu_Image_Crop}" InputGestureText="Ctrl+Shift+X" Command="{Binding CropCommand}" />
                 <Separator />
-                <MenuItem Header="右に 90° 回転(_R)" InputGestureText="Ctrl+R" Command="{Binding RotateRightCommand}" />
-                <MenuItem Header="左に 90° 回転(_L)" InputGestureText="Ctrl+Shift+R" Command="{Binding RotateLeftCommand}" />
-                <MenuItem Header="左右反転(_H)" Command="{Binding FlipHorizontalCommand}" />
-                <MenuItem Header="上下反転(_V)" Command="{Binding FlipVerticalCommand}" />
-                <MenuItem Header="回転(_T)…" IsEnabled="False" />                                     <!-- 将来（任意角度） -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Image_RotateRight}" InputGestureText="Ctrl+R" Command="{Binding RotateRightCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Image_RotateLeft}" InputGestureText="Ctrl+Shift+R" Command="{Binding RotateLeftCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Image_FlipHorizontal}" Command="{Binding FlipHorizontalCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Image_FlipVertical}" Command="{Binding FlipVerticalCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Image_Rotate}" IsEnabled="False" />                                     <!-- 将来（任意角度） -->
                 <Separator />
-                <MenuItem Header="画像サイズ(_S)…" Command="{Binding ResizeImageCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Image_Resize}" Command="{Binding ResizeImageCommand}" />
             </MenuItem>
             <!-- サブメニューに分けない（設計書 F-06・4.3）。ここには、利用者が挙げたフィルターを、その順に無効の項目として並べる。
                  Tag はそのフィルターの ID。MainWindow.xaml.cs の BuildFilterMenu が、登録されたフィルターと ID が合う項目を
                  同じ位置でそのフィルターの項目に置き換え、利用者が挙げたものに無いフィルター（ぼかしなど）を先頭に登録順に入れる
                  （並べ方は FilterMenuLayout）。パラメーターの無いフィルターは「…」を付けない。タイリングは作らない -->
-            <MenuItem x:Name="FilterMenu" Header="フィルター(_T)">
-                <MenuItem Header="明度・コントラスト調整…" Tag="brightness-contrast" IsEnabled="False" />
-                <MenuItem Header="ガンマ・レベル補正…" Tag="levels" IsEnabled="False" />
-                <MenuItem Header="色相・彩度調整…" Tag="hue-saturation" IsEnabled="False" />
-                <MenuItem Header="シャープ…" Tag="sharpen" IsEnabled="False" />
-                <MenuItem Header="セピア調" Tag="sepia" IsEnabled="False" />
-                <MenuItem Header="グレイスケール" Tag="grayscale" IsEnabled="False" />
-                <MenuItem Header="ネガポジ反転" Tag="invert" IsEnabled="False" />
-                <MenuItem Header="エンボス" Tag="emboss" IsEnabled="False" />
-                <MenuItem Header="CG原画調変換" Tag="line-art" IsEnabled="False" />
-                <MenuItem Header="レンガ模様…" Tag="brick" IsEnabled="False" />
-                <MenuItem Header="ラスタ効果…" Tag="raster" IsEnabled="False" />
-                <MenuItem Header="モザイク…" Tag="mosaic" IsEnabled="False" />
-                <MenuItem Header="カラー合成…" Tag="color-blend" IsEnabled="False" />
-                <MenuItem Header="ノイズ除去…" Tag="denoise" IsEnabled="False" />
-                <MenuItem Header="エッジ抽出" Tag="edges" IsEnabled="False" />
+            <MenuItem x:Name="FilterMenu" Header="{x:Static res:Strings.Menu_Filter}">
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_BrightnessContrast}" Tag="brightness-contrast" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Levels}" Tag="levels" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_HueSaturation}" Tag="hue-saturation" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Sharpen}" Tag="sharpen" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Sepia}" Tag="sepia" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Grayscale}" Tag="grayscale" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Invert}" Tag="invert" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Emboss}" Tag="emboss" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_LineArt}" Tag="line-art" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Brick}" Tag="brick" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Raster}" Tag="raster" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Mosaic}" Tag="mosaic" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_ColorBlend}" Tag="color-blend" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Denoise}" Tag="denoise" IsEnabled="False" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Filter_Edges}" Tag="edges" IsEnabled="False" />
             </MenuItem>
-            <MenuItem Header="一括処理(_B)">
-                <MenuItem Header="一括フォーマット変換(_F)…" IsEnabled="False" />                     <!-- 将来 -->
-                <MenuItem Header="一括拡大縮小(_R)…" IsEnabled="False" />                             <!-- 将来 -->
-                <MenuItem Header="一括回転(_T)…" IsEnabled="False" />                                 <!-- 将来 -->
+            <MenuItem Header="{x:Static res:Strings.Menu_Batch}">
+                <MenuItem Header="{x:Static res:Strings.Menu_Batch_Convert}" IsEnabled="False" />                     <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Batch_Resize}" IsEnabled="False" />                             <!-- 将来 -->
+                <MenuItem Header="{x:Static res:Strings.Menu_Batch_Rotate}" IsEnabled="False" />                                 <!-- 将来 -->
             </MenuItem>
-            <MenuItem Header="表示(_V)">
-                <MenuItem Header="表示拡大(_I)" InputGestureText="Ctrl++" Command="{Binding ZoomInCommand}" />
-                <MenuItem Header="表示縮小(_O)" InputGestureText="Ctrl+-" Command="{Binding ZoomOutCommand}" />
-                <MenuItem Header="表示サイズ(_S)…" IsEnabled="False" />                               <!-- 将来 -->
+            <MenuItem Header="{x:Static res:Strings.Menu_View}">
+                <MenuItem Header="{x:Static res:Strings.Menu_View_ZoomIn}" InputGestureText="Ctrl++" Command="{Binding ZoomInCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_View_ZoomOut}" InputGestureText="Ctrl+-" Command="{Binding ZoomOutCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_View_ZoomLevel}" IsEnabled="False" />                               <!-- 将来 -->
                 <Separator />
-                <MenuItem Header="全体表示(_F)" InputGestureText="Ctrl+0" Command="{Binding ZoomToFitCommand}" />
-                <MenuItem Header="100%(_A)" InputGestureText="Ctrl+1" Command="{Binding ZoomToActualSizeCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_View_Fit}" InputGestureText="Ctrl+0" Command="{Binding ZoomToFitCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_View_ActualSize}" InputGestureText="Ctrl+1" Command="{Binding ZoomToActualSizeCommand}" />
                 <!-- 表示の言語（設計書 F-16）。選んだ言語にチェックを付け、次の起動から切り替わる -->
                 <Separator />
                 <MenuItem x:Name="LanguageMenu" Header="{x:Static res:Strings.Menu_View_Language}">
@@ -139,16 +139,16 @@
                 </MenuItem>
             </MenuItem>
             <!-- 区切りの後に、開いている画像の一覧（アクティブな画像に印）を、メニューを開くたびに作る（MainWindow.xaml.cs） -->
-            <MenuItem x:Name="WindowMenu" Header="ウィンドウ(_W)" SubmenuOpened="OnWindowMenuOpened">
-                <MenuItem Header="重ねて表示(_C)" Command="{Binding CascadeWindowsCommand}" />
-                <MenuItem Header="並べて表示(_T)" Command="{Binding TileWindowsCommand}" />
+            <MenuItem x:Name="WindowMenu" Header="{x:Static res:Strings.Menu_Window}" SubmenuOpened="OnWindowMenuOpened">
+                <MenuItem Header="{x:Static res:Strings.Menu_Window_Cascade}" Command="{Binding CascadeWindowsCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Window_Tile}" Command="{Binding TileWindowsCommand}" />
                 <Separator x:Name="WindowListSeparator" />
             </MenuItem>
             <!-- アプリの情報（設計書 F-15。StoreReleaseKit の「アプリの情報」の 3 つを、この順に並べる） -->
-            <MenuItem x:Name="HelpMenu" Header="ヘルプ(_H)">
-                <MenuItem Header="このアプリについて(_A)" Command="{Binding ShowAboutCommand}" />
-                <MenuItem Header="ライセンス情報(_L)" Command="{Binding OpenThirdPartyNoticesCommand}" />
-                <MenuItem Header="使い方(_U)" Command="{Binding OpenUserGuideCommand}" />
+            <MenuItem x:Name="HelpMenu" Header="{x:Static res:Strings.Menu_Help}">
+                <MenuItem Header="{x:Static res:Strings.Menu_Help_About}" Command="{Binding ShowAboutCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Help_License}" Command="{Binding OpenThirdPartyNoticesCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Menu_Help_UserGuide}" Command="{Binding OpenUserGuideCommand}" />
             </MenuItem>
         </Menu>
 
@@ -157,25 +157,25 @@
              アイコンにする前のボタンの文字のままにする（UI テストが名前でボタンを探すため。実装計画書 19-1） -->
         <Border DockPanel.Dock="Top" Padding="6,4" BorderThickness="0,1,0,1" Style="{StaticResource AreaBorderStyle}">
             <StackPanel x:Name="ToolbarArea" Orientation="Horizontal">
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE838;" AutomationProperties.Name="開く"
-                        Command="{Binding OpenCommand}" ToolTip="画像を開く (Ctrl+O)" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE74E;" AutomationProperties.Name="保存"
-                        Command="{Binding ExportCommand}" ToolTip="保存 (Ctrl+E)" />
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE838;" AutomationProperties.Name="{x:Static res:Strings.Common_Open}"
+                        Command="{Binding OpenCommand}" ToolTip="{x:Static res:Strings.Common_OpenImage_ToolTip}" />
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE74E;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_Export_Name}"
+                        Command="{Binding ExportCommand}" ToolTip="{x:Static res:Strings.Toolbar_Export_ToolTip}" />
                 <Border Style="{StaticResource ToolbarSeparatorStyle}" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE7A7;" AutomationProperties.Name="元に戻す"
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE7A7;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_Undo_Name}"
                         Command="{Binding UndoCommand}" ToolTip="{Binding UndoToolTip}" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE7A6;" AutomationProperties.Name="やり直し"
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE7A6;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_Redo_Name}"
                         Command="{Binding RedoCommand}" ToolTip="{Binding RedoToolTip}" />
                 <Border Style="{StaticResource ToolbarSeparatorStyle}" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE9A6;" AutomationProperties.Name="全体"
-                        Command="{Binding ZoomToFitCommand}" ToolTip="全体表示 (Ctrl+0)" />
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE9A6;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_Fit_Name}"
+                        Command="{Binding ZoomToFitCommand}" ToolTip="{x:Static res:Strings.Toolbar_Fit_ToolTip}" />
                 <!-- 100% は合うアイコンが無いので、文字のまま -->
                 <Button Style="{StaticResource ToolbarButtonStyle}" Content="100%"
                         Command="{Binding ZoomToActualSizeCommand}" ToolTip="100% (Ctrl+1)" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE71F;" AutomationProperties.Name="－"
-                        Command="{Binding ZoomOutCommand}" ToolTip="表示縮小 (Ctrl+-)" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE8A3;" AutomationProperties.Name="＋"
-                        Command="{Binding ZoomInCommand}" ToolTip="表示拡大 (Ctrl++)" />
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE71F;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_ZoomOut_Name}"
+                        Command="{Binding ZoomOutCommand}" ToolTip="{x:Static res:Strings.Toolbar_ZoomOut_ToolTip}" />
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE8A3;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_ZoomIn_Name}"
+                        Command="{Binding ZoomInCommand}" ToolTip="{x:Static res:Strings.Toolbar_ZoomIn_ToolTip}" />
             </StackPanel>
         </Border>
 
@@ -198,7 +198,7 @@
                         </Style>
                     </StackPanel.Resources>
                     <!-- 「選択範囲」（設計書 4.1・F-04） -->
-                    <Expander x:Name="SelectionSection" Header="選択範囲" Tag="&#xEF20;" IsExpanded="True"
+                    <Expander x:Name="SelectionSection" Header="{x:Static res:Strings.Panel_Selection}" Tag="&#xEF20;" IsExpanded="True"
                               Style="{StaticResource PanelSectionStyle}">
                         <StackPanel>
                             <!-- 数値の入力欄: Enter かフォーカスが外れたときに当てはめる（Esc で元の値に戻す） -->
@@ -230,13 +230,13 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="X" />
-                                <TextBox x:Name="SelectionXInput" Grid.Row="0" Grid.Column="1" Text="{Binding XText}" ToolTip="左端の位置 (px)" />
+                                <TextBox x:Name="SelectionXInput" Grid.Row="0" Grid.Column="1" Text="{Binding XText}" ToolTip="{x:Static res:Strings.Panel_Selection_X_ToolTip}" />
                                 <TextBlock Grid.Row="0" Grid.Column="2" Text="Y" />
-                                <TextBox x:Name="SelectionYInput" Grid.Row="0" Grid.Column="3" Text="{Binding YText}" ToolTip="上端の位置 (px)" Margin="0,2,0,2" />
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="幅" />
-                                <TextBox x:Name="SelectionWidthInput" Grid.Row="1" Grid.Column="1" Text="{Binding WidthText}" ToolTip="幅 (px)" />
-                                <TextBlock Grid.Row="1" Grid.Column="2" Text="高さ" />
-                                <TextBox x:Name="SelectionHeightInput" Grid.Row="1" Grid.Column="3" Text="{Binding HeightText}" ToolTip="高さ (px)" Margin="0,2,0,2" />
+                                <TextBox x:Name="SelectionYInput" Grid.Row="0" Grid.Column="3" Text="{Binding YText}" ToolTip="{x:Static res:Strings.Panel_Selection_Y_ToolTip}" Margin="0,2,0,2" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.Panel_Selection_Width}" />
+                                <TextBox x:Name="SelectionWidthInput" Grid.Row="1" Grid.Column="1" Text="{Binding WidthText}" ToolTip="{x:Static res:Strings.Panel_Selection_Width_ToolTip}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Static res:Strings.Panel_Selection_Height}" />
+                                <TextBox x:Name="SelectionHeightInput" Grid.Row="1" Grid.Column="3" Text="{Binding HeightText}" ToolTip="{x:Static res:Strings.Panel_Selection_Height_ToolTip}" Margin="0,2,0,2" />
                             </Grid>
                             <!-- 比率（全画像で共通。設定に保存する）。変えると、今の選択範囲を中心を保って新しい比率に合わせる -->
                             <Grid Margin="0,6,0,0"> <!-- 上の入力欄の下の 2 と合わせて 8 -->
@@ -245,10 +245,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="比率" />
+                                <TextBlock Text="{x:Static res:Strings.Panel_Selection_Aspect}" />
                                 <!-- 項目の文字は［縦横を入れ替え］で 4:3 ↔ 3:4 と変わるので、DisplayMemberPath ではなくバインドで出す（選んでいる項目の表示も変わるように） -->
                                 <ComboBox x:Name="SelectionAspectCombo" Grid.Column="1" ItemsSource="{Binding AspectOptions}"
-                                          SelectedItem="{Binding SelectedAspect}" TextSearch.TextPath="Label" ToolTip="選択範囲の比率">
+                                          SelectedItem="{Binding SelectedAspect}" TextSearch.TextPath="Label" ToolTip="{x:Static res:Strings.Panel_Selection_Aspect_ToolTip}">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:AspectOptionViewModel}">
                                             <TextBlock Text="{Binding Label}" Margin="0" />
@@ -256,7 +256,7 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
                                 <Button x:Name="SwapAspectButton" Grid.Column="2" Content="⇄" Command="{Binding SwapAspectCommand}"
-                                        ToolTip="縦横を入れ替え" Margin="8,0,0,0" MinWidth="36" />
+                                        ToolTip="{x:Static res:Strings.Panel_Selection_Swap_ToolTip}" Margin="8,0,0,0" MinWidth="36" />
                             </Grid>
                             <!-- カスタムの比率（幅:高さ。1〜10000） -->
                             <Grid x:Name="CustomAspectArea" Margin="0,4,0,0"
@@ -267,25 +267,25 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="幅:高さ" />
+                                <TextBlock Text="{x:Static res:Strings.Panel_Selection_CustomAspect}" />
                                 <TextBox x:Name="CustomAspectWidthInput" Grid.Column="1" Text="{Binding CustomAspectWidthText}"
-                                         ToolTip="比率の幅 (1〜10000)" Margin="0,2,0,2" MaxLength="6" />
+                                         ToolTip="{x:Static res:Strings.Panel_Selection_CustomWidth_ToolTip}" Margin="0,2,0,2" MaxLength="6" />
                                 <TextBlock Grid.Column="2" Text=":" Margin="8,0,8,0" />
                                 <TextBox x:Name="CustomAspectHeightInput" Grid.Column="3" Text="{Binding CustomAspectHeightText}"
-                                         ToolTip="比率の高さ (1〜10000)" Margin="0,2,0,2" MaxLength="6" />
+                                         ToolTip="{x:Static res:Strings.Panel_Selection_CustomHeight_ToolTip}" Margin="0,2,0,2" MaxLength="6" />
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="{StaticResource GroupMargin}">
-                                <Button Content="すべて選択" Command="{Binding SelectAllCommand}" ToolTip="すべて選択 (Ctrl+A)" />
-                                <Button Content="解除" Command="{Binding DeselectCommand}" ToolTip="選択の取り消し (Ctrl+D)" />
+                                <Button Content="{x:Static res:Strings.Panel_Selection_SelectAll}" Command="{Binding SelectAllCommand}" ToolTip="{x:Static res:Strings.Panel_Selection_SelectAll_ToolTip}" />
+                                <Button Content="{x:Static res:Strings.Panel_Selection_Deselect}" Command="{Binding DeselectCommand}" ToolTip="{x:Static res:Strings.Panel_Selection_Deselect_ToolTip}" />
                             </StackPanel>
                             <!-- 画像を選択範囲の大きさにする（選択範囲が無いときは無効）。このセクションの主な操作なので、アクセントの色 -->
-                            <Button x:Name="CropButton" Content="切り抜き" Command="{Binding CropCommand}" Style="{StaticResource PanelPrimaryButtonStyle}"
-                                    ToolTip="選択範囲で切り抜き (Ctrl+Shift+X)" HorizontalAlignment="Left" Margin="{StaticResource GroupMargin}" />
+                            <Button x:Name="CropButton" Content="{x:Static res:Strings.Panel_Selection_Crop}" Command="{Binding CropCommand}" Style="{StaticResource PanelPrimaryButtonStyle}"
+                                    ToolTip="{x:Static res:Strings.Panel_Selection_Crop_ToolTip}" HorizontalAlignment="Left" Margin="{StaticResource GroupMargin}" />
                         </StackPanel>
                     </Expander>
 
                     <!-- 「フィルター」（設計書 4.1・F-06）。値を変えると、キャンバスにプレビューが出る。［適用］で確定する -->
-                    <Expander x:Name="FilterSection" Header="フィルター" Tag="&#xE790;" IsExpanded="{Binding IsExpanded}"
+                    <Expander x:Name="FilterSection" Header="{x:Static res:Strings.Panel_Filter}" Tag="&#xE790;" IsExpanded="{Binding IsExpanded}"
                               Style="{StaticResource PanelSectionStyle}" DataContext="{Binding FilterPanel}">
                         <Expander.Resources>
                             <!-- 入力欄は、パラメーターの記述から自動で作る（ParameterTemplates.xaml）。
@@ -297,7 +297,7 @@
                         </Expander.Resources>
                         <StackPanel>
                             <ComboBox x:Name="FilterCombo" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
-                                      DisplayMemberPath="DisplayName" ToolTip="フィルター" />
+                                      DisplayMemberPath="DisplayName" ToolTip="{x:Static res:Strings.Panel_Filter}" />
                             <ContentControl x:Name="FilterInputs" Content="{Binding}" Focusable="False" Margin="{StaticResource GroupMargin}"
                                             Grid.IsSharedSizeScope="True"
                                             ContentTemplate="{StaticResource FilterParametersTemplate}" />
@@ -305,10 +305,10 @@
                                        Style="{StaticResource PanelLabelStyle}" />
                             <StackPanel Orientation="Horizontal" Margin="{StaticResource GroupMargin}">
                                 <!-- このセクションの主な操作なので、アクセントの色 -->
-                                <Button x:Name="FilterApplyButton" Content="適用" Command="{Binding ApplyCommand}" Style="{StaticResource PanelPrimaryButtonStyle}"
-                                        ToolTip="フィルターをかける（元に戻せる）" />
-                                <Button x:Name="FilterResetButton" Content="リセット" Command="{Binding ResetCommand}"
-                                        ToolTip="すべての値を既定値に戻す" />
+                                <Button x:Name="FilterApplyButton" Content="{x:Static res:Strings.Panel_Filter_Apply}" Command="{Binding ApplyCommand}" Style="{StaticResource PanelPrimaryButtonStyle}"
+                                        ToolTip="{x:Static res:Strings.Panel_Filter_Apply_ToolTip}" />
+                                <Button x:Name="FilterResetButton" Content="{x:Static res:Strings.Panel_Filter_Reset}" Command="{Binding ResetCommand}"
+                                        ToolTip="{x:Static res:Strings.Panel_Filter_Reset_ToolTip}" />
                             </StackPanel>
                         </StackPanel>
                     </Expander>
@@ -359,10 +359,10 @@
                     <TextBlock x:Name="PlaceholderText" Text="{x:Static root:Messages.Placeholder}"
                                Style="{StaticResource EmptyStateTextStyle}" IsHitTestVisible="False" />
                     <Button x:Name="EmptyStateOpenButton" Style="{StaticResource EmptyStateButtonStyle}"
-                            Command="{Binding OpenCommand}" ToolTip="画像を開く (Ctrl+O)" AutomationProperties.Name="開く">
+                            Command="{Binding OpenCommand}" ToolTip="{x:Static res:Strings.Common_OpenImage_ToolTip}" AutomationProperties.Name="{x:Static res:Strings.Common_Open}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE838;" FontFamily="{StaticResource IconFontFamily}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBlock Text="開く" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static res:Strings.Common_Open}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>

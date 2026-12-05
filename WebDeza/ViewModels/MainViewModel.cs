@@ -15,6 +15,7 @@ using WebDeza.Imaging.Geometry;
 using WebDeza.Imaging.Operations;
 using WebDeza.Imaging.Parameters;
 using WebDeza.Models;
+using WebDeza.Resources;
 using WebDeza.Services;
 using WebDeza.Views.Canvas;
 
@@ -62,7 +63,7 @@ public sealed partial class MainViewModel : ObservableObject
         Settings = loaded.Settings;
         if (loaded.Messages.Count > 0)
         {
-            StatusMessage = string.Join(" ／ ", loaded.Messages);
+            StatusMessage = string.Join(Strings.Status_Separator, loaded.Messages);
             _log.Write($"Settings: {string.Join(" / ", loaded.Messages)} ({settingsService.FilePath})");
         }
 
@@ -185,12 +186,12 @@ public sealed partial class MainViewModel : ObservableObject
             var parts = new List<string>();
             if (ActiveDocument is { } document)
             {
-                parts.Add($"画像: {document.ImageWidth}×{document.ImageHeight}");
-                if (document.Selection is { } s) parts.Add($"選択範囲: ({s.X}, {s.Y}) {s.Width}×{s.Height}");
+                parts.Add(Messages.Format(Strings.Status_Image, document.ImageWidth, document.ImageHeight));
+                if (document.Selection is { } s) parts.Add(Messages.Format(Strings.Status_Selection, s.X, s.Y, s.Width, s.Height));
                 if (document.ZoomPercent > 0) parts.Add(FormatZoomPercent(document.ZoomPercent));
             }
             if (!string.IsNullOrEmpty(StatusMessage)) parts.Add(StatusMessage);
-            return string.Join(" ／ ", parts);
+            return string.Join(Strings.Status_Separator, parts);
         }
     }
 
@@ -559,25 +560,23 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>メニュー［編集］の［元に戻す］の文字（例: 「元に戻す: 切り抜き(_U)」。設計書 F-07）</summary>
-    public string UndoHeader => HistoryHeader("元に戻す", ActiveDocument?.UndoName, "U");
+    public string UndoHeader => HistoryHeader(ActiveDocument?.UndoName, Strings.Menu_Edit_Undo, Strings.Menu_Edit_UndoNamed);
 
     /// <summary>メニュー［編集］の［やり直し］の文字（例: 「やり直し: 切り抜き(_R)」）</summary>
-    public string RedoHeader => HistoryHeader("やり直し", ActiveDocument?.RedoName, "R");
+    public string RedoHeader => HistoryHeader(ActiveDocument?.RedoName, Strings.Menu_Edit_Redo, Strings.Menu_Edit_RedoNamed);
 
     /// <summary>ツールバーの［元に戻す］のツールチップ（例: 「元に戻す: 切り抜き (Ctrl+Z)」）</summary>
-    public string UndoToolTip => HistoryToolTip("元に戻す", ActiveDocument?.UndoName, "Ctrl+Z");
+    public string UndoToolTip => HistoryToolTip(Strings.History_Undo, ActiveDocument?.UndoName, "Ctrl+Z");
 
     /// <summary>ツールバーの［やり直し］のツールチップ（例: 「やり直し: 切り抜き (Ctrl+Y)」）</summary>
-    public string RedoToolTip => HistoryToolTip("やり直し", ActiveDocument?.RedoName, "Ctrl+Y");
+    public string RedoToolTip => HistoryToolTip(Strings.History_Redo, ActiveDocument?.RedoName, "Ctrl+Y");
 
     /// <summary>
-    /// 元に戻す・やり直しのメニューの文字。操作の名前があれば「{動作}: {名前}(_{キー})」、無ければ「{動作}(_{キー})」。
-    /// 名前の「_」は、アクセスキーの印と見なされないように「__」にする
+    /// 元に戻す・やり直しのメニューの文字。操作の名前があれば <paramref name="namedFormat"/>（例: 「元に戻す: {0}(_U)」）に名前を入れ、
+    /// 無ければ <paramref name="header"/>（例: 「元に戻す(_U)」）。名前の「_」は、アクセスキーの印と見なされないように「__」にする
     /// </summary>
-    public static string HistoryHeader(string action, string? operationName, string accessKey)
-        => operationName is null
-            ? $"{action}(_{accessKey})"
-            : $"{action}: {operationName.Replace("_", "__")}(_{accessKey})";
+    public static string HistoryHeader(string? operationName, string header, string namedFormat)
+        => operationName is null ? header : Messages.Format(namedFormat, operationName.Replace("_", "__"));
 
     private static string HistoryToolTip(string action, string? operationName, string gesture)
         => operationName is null ? $"{action} ({gesture})" : $"{action}: {operationName} ({gesture})";
@@ -596,7 +595,7 @@ public sealed partial class MainViewModel : ObservableObject
     // ---------------------------------------------------------------- 画像の編集（メニュー［画像］。設計書 F-04・F-05）
 
     /// <summary>切り抜きの、元に戻す・やり直しのメニューに出す名前</summary>
-    public const string CropEditName = "切り抜き";
+    public static string CropEditName => Strings.Edit_Crop;
 
     private bool CanCrop => !IsBusy && ActiveDocument?.Selection is not null;
 
@@ -614,16 +613,16 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>右に 90° 回転の、元に戻す・やり直しのメニューに出す名前（メニューの項目と同じ）</summary>
-    public const string RotateRightEditName = "右に 90° 回転";
+    public static string RotateRightEditName => Strings.Edit_RotateRight;
 
     /// <summary>左に 90° 回転の名前</summary>
-    public const string RotateLeftEditName = "左に 90° 回転";
+    public static string RotateLeftEditName => Strings.Edit_RotateLeft;
 
     /// <summary>左右反転の名前</summary>
-    public const string FlipHorizontalEditName = "左右反転";
+    public static string FlipHorizontalEditName => Strings.Edit_FlipHorizontal;
 
     /// <summary>上下反転の名前</summary>
-    public const string FlipVerticalEditName = "上下反転";
+    public static string FlipVerticalEditName => Strings.Edit_FlipVertical;
 
     private bool CanEditImage => !IsBusy && ActiveDocument is not null;
 
@@ -668,7 +667,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>画像サイズの変更の、元に戻す・やり直しのメニューに出す名前</summary>
-    public const string ResizeEditName = "画像サイズの変更";
+    public static string ResizeEditName => Strings.Edit_Resize;
 
     /// <summary>
     /// ［画像］→［画像サイズ…］（設計書 F-05）。ダイアログで幅と高さを決め、OK なら Lanczos3 で大きさを変える。
@@ -956,8 +955,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(result);
         var message = Messages.M11_BatchFinished(result.SucceededCount, result.FailedCount, FileSizeFormatter.Format(result.TotalBytes));
-        var failed = result.Items.Where(i => !i.Succeeded).Select(i => $"・{i.FileName}（{i.Error}）").ToList();
-        return failed.Count == 0 ? message : message + "\n\n失敗した画像:\n" + string.Join("\n", failed);
+        var failed = result.Items.Where(i => !i.Succeeded).Select(i => Messages.Format(Strings.M11_FailedItem, i.FileName, i.Error)).ToList();
+        return failed.Count == 0 ? message : message + "\n\n" + Strings.M11_FailedHeader + "\n" + string.Join("\n", failed);
     }
 
     /// <summary>
@@ -1088,7 +1087,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     [RelayCommand]
     private void ShowAbout()
-        => _dialogs.ShowMessage(AppInfoProvider.CreateAboutMessage(), $"{AppInfoProvider.GetProductName()} について");
+        => _dialogs.ShowMessage(AppInfoProvider.CreateAboutMessage(), Messages.Format(Strings.Title_About, AppInfoProvider.GetProductName()));
 
     /// <summary>
     /// メニュー［ヘルプ］→［ライセンス情報］: アプリと同じフォルダの ThirdPartyNotices.txt を既定のアプリ（メモ帳など）で開く。
@@ -1105,7 +1104,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             _log.Error($"Open third-party notices: {path}", ex);
-            _dialogs.ShowMessage(Messages.M30_LicenseOpenFailed(path, ex.Message), "ライセンス情報");
+            _dialogs.ShowMessage(Messages.M30_LicenseOpenFailed(path, ex.Message), Strings.Title_License);
         }
     }
 
@@ -1124,7 +1123,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             _log.Error($"Open user guide: {url}", ex);
-            _dialogs.ShowMessage(Messages.M31_UserGuideOpenFailed(url, ex.Message), "使い方");
+            _dialogs.ShowMessage(Messages.M31_UserGuideOpenFailed(url, ex.Message), Strings.Title_UserGuide);
         }
     }
 
