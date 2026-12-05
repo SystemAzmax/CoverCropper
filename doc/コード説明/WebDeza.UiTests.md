@@ -27,7 +27,7 @@
 | フォルダ | 内容 |
 |---|---|
 | `Infrastructure/` | テストの土台（下の表） |
-| `Scenarios/` | 手動テストの観点ごとのテスト。`T01ProtectOriginalTests`〜`T20SeparationTests` と `T25SettingsTests`（設定の管理。既定値に戻す・2 つのプリセット・書き出しと読み込み）（webDeza）、`R02CoverCropperTests`（CoverCropper） |
+| `Scenarios/` | 手動テストの観点ごとのテスト。`T01ProtectOriginalTests`〜`T20SeparationTests`（T08 は `T08ZoomTests`。ステータスバーの倍率の操作だけ）と `T25SettingsTests`（設定の管理。既定値に戻す・2 つのプリセット・書き出しと読み込み）（webDeza）、`R02CoverCropperTests`（CoverCropper） |
 | `InfrastructureTests/` | 土台そのもののテスト（歯止め・退避・画素の比較・テスト画像など）。こちらは画面を動かさないので普段も実行される |
 
 ### Infrastructure の主なクラス
