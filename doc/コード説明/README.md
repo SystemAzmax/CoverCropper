@@ -65,3 +65,4 @@ CoverCropper ソリューション（`CoverCropper.slnx`）のコードを、プ
 | MVVM | CommunityToolkit.Mvvm（`[ObservableProperty]`・`[RelayCommand]`）。DI コンテナーは使わず、`App.OnStartup` で組み立てる。テストのために、依存はインターフェースかデリゲートで差し替えられるようにする |
 | 差し替え口 | 時刻は `TimeProvider`、ファイルの有無は `Func<string, bool>`、ダイアログは `IDialogService` |
 | テスト | xUnit。`[Theory]` + `[InlineData]` で設計書の例を表にする。一時フォルダは `TempFolder`（`IDisposable`） |
+| 画面の文字列 | webDeza とエンジン・WIC プラグインの利用者に見える文字は、プロジェクトの `Resources/Strings.resx`（英語）と `Strings.ja.resx`（日本語）に書き、コードや XAML に直接書かない（webDeza 設計書 F-16）。プログラムの誤りで出る例外の文とコメントは日本語でよい。CoverCropper・WebDeza.Core・MCP サーバー自身の文は日本語のまま。テストは `TestCulture` で表示言語を日本語に固定し、英語はそのスレッドだけ切り替えて確かめる |

@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 対象 | 設計書 6.4 の手動テスト（T01〜T23） |
+| 対象 | 設計書 6.4 の手動テスト（T01〜T24） |
 | 関連文書 | `webDeza_設計書.md`（2 章・4 章・6.3・6.4・7 章）、`webDeza_実装計画書.md`（6 章・7 章の Q7・12-2） |
-| 範囲 | T01〜T23（設計書 6.4）、R02（CoverCropper の回帰確認。設計書 6.3）。最後に、設計書 7 章の受け入れ基準を照らし合わせる |
-| 時期 | T07・T08・T21・T22 は段階 11 の前に済ませた。T23（MCP サーバー）は段階 18 の後に行う。そのほかは 12-2 の通しで行う |
+| 範囲 | T01〜T24（設計書 6.4）、R02（CoverCropper の回帰確認。設計書 6.3）。最後に、設計書 7 章の受け入れ基準を照らし合わせる |
+| 時期 | T07・T08・T21・T22 は段階 11 の前に済ませた。T23（MCP サーバー）は段階 18 の後、T24（表示の言語）は段階 21 の後に行う。そのほかは 12-2 の通しで行う |
 
 ## 使い方
 
@@ -704,6 +704,46 @@ claude mcp add webdeza -- "<リポジトリのフォルダ>\publish-webdeza-mcp\
 - 使い続けないときは、`claude mcp remove webdeza` で登録を外す。
 
 結果: 2026-12-04 Claude Code（VS Code の拡張機能）が、user スコープで登録した MCP サーバー（`WebDeza.Mcp/bin/Release` の exe）のツールを呼んで確かめた。テスト画像は `%TEMP%\webDeza-uitest\images`、出力先は `%TEMP%\webDeza-mcp-t23\saved`。webDeza 本体は起動していない。ぼかしの後、上限 204,800 バイトで計算したサイズと保存したファイル（`sample_20261204_111134.jpg`）は、どちらも 137,939 バイト（品質 74）。WIC の JPEG は品質 75 を境にサイズが跳ねる（74: 137,939・75: 310,141・85: 281,773 バイト）ので、上限に収まるいちばん高い品質は 74 だった。保存したファイルは、MCP サーバーで開き直して、左上の範囲だけがぼけていることを確かめた。`transparent.png` を背景 #FF0000 の JPEG にすると、透過していた所が赤、半透明の青は紫になった。エラーは 2 つとも、理由の日本語の文だけが返った。記録との差は無く（`formats`・`transparent`・`settings.json`）、一時ファイルも残っていない。webDeza で開く行と、Claude Code を終えた後に `webDeza.Mcp.exe` が残らない行は、利用者が確かめた（2026-12-04 OK）。なお、VS Code の拡張機能は `.claude.json` のプロジェクトのキーが小文字の `c:` で、ターミナルの `claude mcp add`（local）が書く大文字の `C:` のキーを読まないので、`--scope user` で登録した
+
+---
+
+## T24 表示の言語
+
+時期: 段階 21 の後（実装計画書 21-5）。利用者が exe で行う。英語の画面の文言は、設計書 4.3・4.6・4.7・F-06 の英語の表と見比べる。
+
+**準備**
+
+- 設定ファイル（`%APPDATA%\webDeza\settings.json`）の `"Language"` の行を消す（言語を選んでいない、はじめての状態にする）。
+- 画像は、準備の表の `formats`・`transparent`・`batch` を使う。
+
+**言語の決め方と切り替え**
+
+- [ ] 日本語の Windows で起動する → 日本語の画面。［表示］→［言語 (Language)］で［日本語］にチェックが付いている。ログ（`%APPDATA%\webDeza\logs\app.log`）に `Display language: ja (setting: none, system: ja-JP)`
+- [ ] ［English］を選ぶ → M32 が出る（日本語の行が先、続けて英語の行）。チェックが［English］に移る。画面は日本語のまま
+- [ ] もう一度［English］を選ぶ → 何も出ない
+- [ ] 起動し直す → 英語の画面。［View］→［Language］で［English］にチェックが付いている
+- [ ] ［日本語］を選ぶ → M32 が出る（英語の行が先）。続けて［English］を選び直す → M32 は出ない（今の画面の言語に戻したため）
+- [ ] ［日本語］を選んで起動し直す → 日本語の画面に戻る
+- [ ] （英語の Windows がある場合）設定に `"Language"` が無い状態で起動する → 英語の画面
+
+**英語の画面の通し**（英語にして起動し、観点の手順を英語の画面で行う。文字が英語になっていて、はみ出さず、意味が通るかを見る）
+
+- [ ] T07 選択範囲と切り抜き: 編集パネルの Selection（X・Y・Width・Height・Ratio の選択肢 Free / Original / … / Custom・W:H・Select All・Deselect・Crop）、［Image］→［Crop to Selection］
+- [ ] T11 フィルター: メニュー［Filter］の 16 項目（Blur… など）、編集パネルの Filter の選択欄・パラメーターの名前（Radius など。長い名前の Offset every other row なども）・「Target: Selection / Entire image」・Apply・Reset。元に戻すのメニューが「Undo: Blur」のようになる
+- [ ] T13 保存の設定: 保存のダイアログ（タイトル「Export: …」、Side by Side / Result Only・Before / After と見出し・Format と JPEG の Quality / PNG の Interlace / TIFF の Compression・Set quality / Set size limit・Size・Background・File size・Output folder（Change… / Open）・File name・Export / Cancel）。［File］→［Export All…］（タイトル「Export All (n images)」・［Export n Images］・実行中の［Stop］）
+- [ ] T21 子ウィンドウ: タイトルバーのボタンのツールチップ（Close (Ctrl+W)・Maximize / Restore）、［Window］→［Cascade］［Tile］と画像の一覧
+- [ ] T22 メニュー: すべてのメニューの項目とショートカットの表示が英語。Alt キーで、それぞれのメニューのアクセスキー（下線の文字）が重ならない。ツールバーのツールチップ（Open Image (Ctrl+O)・Export (Ctrl+E) など）
+- [ ] 画像サイズのダイアログ（Image Size・Current size・Width・Height・Keep aspect ratio・New size。範囲外の値の文）
+- [ ] メッセージ: `not_image.txt` を開く → M01・M29 が英語。`formats` を開いた後のステータスバー（「Image: …」「Opened n file(s).」）。編集した画像を閉じる・終了する → M16・M17 が英語。上限をとても小さくして保存 → M26 が英語。透過 PNG を JPEG にする → M24 が英語
+- [ ] ［Help］: ［About this app］→ タイトル「About webDeza」・「Version 1.0.0 (exe version)」。［License information］→ ライセンス表示が開く。［User guide］→ 英語の使い方ガイド（`UserGuide.md`）が開く
+- [ ] 大きさ: メインウィンドウを最小（1024×640）にする → 編集パネルとステータスバーがはみ出さない。保存のダイアログを最小（820×560）にする → 設定の欄とボタンがはみ出さない
+- [ ] 明るいモードと暗いモードのそれぞれで → 文字が読める
+
+**日本語の画面が変わっていない**
+
+- [ ] 日本語に戻して起動する → メニュー・ツールバーのツールチップ・編集パネル・保存と画像サイズのダイアログ・メッセージの文字が、段階 20 までと同じ
+
+結果:
 
 ---
 

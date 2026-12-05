@@ -36,6 +36,7 @@ Windows 用の画像ツールを 2 つと、webDeza の MCP サーバーを収�
   - 透過を保てない形式では、透過部分を背景色で塗る。メタデータ（撮影日時・位置情報など）は書き込まない
   - ファイル名は `元ファイル名_yyyyMMdd_HHmmss.拡張子` で、出力先フォルダに保存する。同名がある場合は `_2`, `_3` … を付け、既存のファイルは上書きしない
 - すべて保存（Ctrl+Shift+E）: 開いているすべての画像を、同じ設定で 1 件ずつ保存する（進捗の表示と中止）
+- 表示の言語: 日本語と英語。はじめは Windows の表示言語が日本語なら日本語、それ以外は英語で起動し、［表示］→［言語 (Language)］で選ぶと次の起動から切り替わる（英語の使い方ガイドは [UserGuide.md](https://github.com/SystemAzmax/webDeza/blob/main/docs/UserGuide.md)）
 
 減色（GIF・PNG8 など 256 色以下への変換）は行いません。
 
@@ -83,6 +84,7 @@ claude mcp add webdeza -- "C:\Tools\webDeza-mcp\webDeza.Mcp.exe"
 - 編集はメモリの中だけで行い、`save_image` までファイルには書きません。サーバーが終わると、開いていた画像と編集は消えます。
 - 保存は webDeza と同じ処理で、既にあるファイルと、開いている画像の元ファイルには書きません（上書きしない）。形式・オプション・ファイルサイズの上限（`maxBytes`。JPEG だけ）・背景色（透過を保てない形式のとき）は、毎回引数で指定します（省略すると、形式の既定値・上限なし・白）。
 - パラメーターとオプションの範囲外の数値は範囲に丸め、使った値を結果に返します。無いキー・種類に合わない値はエラーにします。エラーは、理由を日本語の文で返します。
+- 言語の設定は持たず、Windows の表示言語に従います。フィルターと形式の名前・パラメーターの名前と、エンジンから来るエラーの文（対応していない形式など）は、Windows の表示言語が日本語でなければ英語になります。ツールの説明は日本語です。
 
 ## CoverCropper
 
@@ -168,6 +170,6 @@ dotnet test WebDeza.UiTests -c Release --no-build --filter No=T04   # 観点を 
 
 | アプリ | 設定 | ログ |
 |---|---|---|
-| webDeza | `%APPDATA%\webDeza\settings.json`（出力先フォルダ、保存の設定、選択範囲の比率、ウィンドウの位置など） | `%APPDATA%\webDeza\logs\app.log` |
+| webDeza | `%APPDATA%\webDeza\settings.json`（出力先フォルダ、保存の設定、選択範囲の比率、ウィンドウの位置、表示の言語など） | `%APPDATA%\webDeza\logs\app.log` |
 | CoverCropper | `%APPDATA%\CoverCropper\settings.json`（保存先フォルダ、ウィンドウ位置など） | `%APPDATA%\CoverCropper\logs\app.log` |
 | webDeza MCP サーバー | なし（保存の形式などは、ツールの引数で毎回指定する） | 標準エラー出力（警告以上。MCP クライアントのログに出る） |
