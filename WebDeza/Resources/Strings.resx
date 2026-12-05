@@ -897,4 +897,71 @@ The display language is not reset.</value>
   <data name="FilterPreset_SaveTitle" xml:space="preserve">
     <value>Save Filter Preset</value>
   </data>
+  <data name="Menu_File_Settings_Export" xml:space="preserve">
+    <value>_Export Settings…</value>
+  </data>
+  <data name="Menu_File_Settings_Import" xml:space="preserve">
+    <value>_Import Settings…</value>
+  </data>
+  <data name="Dialog_SettingsFiles" xml:space="preserve">
+    <value>webDeza settings</value>
+  </data>
+  <data name="Dialog_ExportSettings" xml:space="preserve">
+    <value>Export Settings</value>
+  </data>
+  <data name="Dialog_ImportSettings" xml:space="preserve">
+    <value>Import Settings</value>
+  </data>
+  <data name="SettingsImport_Title" xml:space="preserve">
+    <value>Import Settings</value>
+  </data>
+  <data name="SettingsImport_Description" xml:space="preserve">
+    <value>Select the settings to import.
+Settings you do not select stay as they are.</value>
+  </data>
+  <data name="SettingsImport_Accept" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="SettingsImport_NotSettings" xml:space="preserve">
+    <value>This is not a webDeza settings file</value>
+  </data>
+  <data name="SettingsImport_TooNew" xml:space="preserve">
+    <value>The file was exported by a newer version of webDeza (version {0})</value>
+  </data>
+  <data name="SettingsImport_Broken" xml:space="preserve">
+    <value>The file is corrupted</value>
+  </data>
+  <data name="SettingsImport_NoItems" xml:space="preserve">
+    <value>The file contains no settings to import</value>
+  </data>
+  <data name="M36_SettingsExportFailed" xml:space="preserve">
+    <value>Could not export the settings. ({0})</value>
+  </data>
+  <data name="M37_SettingsImportFailed" xml:space="preserve">
+    <value>Could not import the settings. ({0})</value>
+  </data>
+  <data name="M38_SettingsImported" xml:space="preserve">
+    <value>Settings were imported: {0}</value>
+  </data>
+  <data name="M38_PresetsSkipped" xml:space="preserve">
+    <value>{1} preset(s) were not imported because up to {0} presets can be saved</value>
+  </data>
+  <data name="M40_SettingsExported" xml:space="preserve">
+    <value>Settings were exported: {0}</value>
+  </data>
+  <data name="SettingsCategory_Folders_ImportDescription" xml:space="preserve">
+    <value>The output folder and the folder first shown in the Open dialog (imported even if the folders do not exist)</value>
+  </data>
+  <data name="SettingsCategory_Export_ImportDescription" xml:space="preserve">
+    <value>Format, options, quality or file size limit, and background color</value>
+  </data>
+  <data name="SettingsCategory_SelectionAspect_ImportDescription" xml:space="preserve">
+    <value>The aspect ratio (selections in open images are fitted to it)</value>
+  </data>
+  <data name="SettingsCategory_ExportPresets_ImportDescription" xml:space="preserve">
+    <value>Presets for the Export dialog (added to the current ones; presets with the same name are overwritten)</value>
+  </data>
+  <data name="SettingsCategory_FilterPresets_ImportDescription" xml:space="preserve">
+    <value>Presets for filters in the Edit panel (added to the current ones; presets with the same name are overwritten)</value>
+  </data>
 </root>

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using WebDeza.Core;
 using WebDeza.Imaging.Filters;
@@ -11,6 +12,15 @@ namespace WebDeza.Services;
 /// <param name="Settings">検証済みの設定</param>
 /// <param name="Messages">出すメッセージ（無ければ空）</param>
 public sealed record SettingsLoadResult(AppSettings Settings, IReadOnlyList<string> Messages);
+
+/// <summary>設定の書き出しのファイルを読んだ結果（設計書 F-17）</summary>
+/// <param name="Settings">ファイルの値（検証済み。ファイルに無い項目は既定値）</param>
+/// <param name="Categories">ファイルにあるまとまり（読み込むダイアログに並べるもの）</param>
+/// <param name="Messages">保存の設定を読み込むときに出すメッセージ（登録されていない形式の M25。無ければ空）</param>
+public sealed record SettingsImportResult(AppSettings Settings, SettingsCategory Categories, IReadOnlyList<string> Messages);
+
+/// <summary>設定の書き出しのファイルを読めなかった（メッセージは M37 の詳細に入れる、利用者向けの理由）</summary>
+public sealed class SettingsImportException(string message, Exception? innerException = null) : Exception(message, innerException);
 
 /// <summary>
 /// 設定（%APPDATA%\webDeza\settings.json）の読み書きと、値の検証（設計書 F-12）。
@@ -27,6 +37,12 @@ public sealed class SettingsService
     {
         WriteIndented = true,
         Converters = { new ParameterValuesJsonConverter() },
+    };
+
+    /// <summary>書き出しの書き方: 人が開いて読むこともあるので、日本語などはエスケープせずにそのまま書く（読むときは同じ）</summary>
+    private static readonly JsonSerializerOptions ExportJsonOptions = new(JsonOptions)
+    {
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     private readonly FormatRegistry _formats;
@@ -130,6 +146,171 @@ public sealed class SettingsService
         // フィルターのプリセットも、登録されていないフィルターのものを含めて、すべて消す
         if (categories.HasFlag(SettingsCategory.FilterPresets))
             settings.FilterPresets = new List<FilterPresetData>();
+    }
+
+    // ---------------------------------------------------------------- 書き出し・読み込み（設計書 F-17。実装計画書 22-5）
+
+    /// <summary>
+    /// 設定をファイルに書き出す（<see cref="SettingsExportFile"/> の形。一時ファイル（{パス}.tmp）に書いてから置き換える）。
+    /// ウィンドウの位置と大きさ・保存のダイアログの大きさと比較のしかた・表示の言語は書かない（Q23 ⑤）。
+    /// 書けなければ例外（IOException・UnauthorizedAccessException など。呼ぶ側で M36 を出す）
+    /// </summary>
+    public void ExportTo(AppSettings settings, string path)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        var file = new SettingsExportFile
+        {
+            OutputFolder = settings.OutputFolder,
+            LastOpenFolder = settings.LastOpenFolder,
+            Export = settings.Export,
+            SelectionAspect = settings.SelectionAspect,
+            ExportPresets = settings.ExportPresets,
+            FilterPresets = settings.FilterPresets,
+        };
+        var json = JsonSerializer.Serialize(file, ExportJsonOptions);
+        var tempPath = path + ".tmp";
+        try
+        {
+            File.WriteAllText(tempPath, json);
+            File.Move(tempPath, path, overwrite: true);
+        }
+        catch
+        {
+            TryDelete(tempPath);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// 設定の書き出しのファイルを読み、値を検証して返す（設定ファイルを読むときと同じ検証。ファイルに無い項目は既定値）。
+    /// webDeza の設定でない・壊れている・新しい版で書き出した・読めない・読み込める項目が無いときは <see cref="SettingsImportException"/>
+    /// </summary>
+    public SettingsImportResult ImportFrom(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        string json;
+        try
+        {
+            json = File.ReadAllText(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            throw new SettingsImportException(ex.Message, ex);
+        }
+
+        var categories = SettingsCategory.None;
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty(nameof(SettingsExportFile.Format), out var format)
+                || format.ValueKind != JsonValueKind.String
+                || !string.Equals(format.GetString(), SettingsExportFile.FormatName, StringComparison.Ordinal)
+                || !root.TryGetProperty(nameof(SettingsExportFile.Version), out var version)
+                || version.ValueKind != JsonValueKind.Number
+                || !version.TryGetInt32(out int number)
+                || number < 1)
+            {
+                throw new SettingsImportException(WebDeza.Resources.Strings.SettingsImport_NotSettings);
+            }
+            if (number > SettingsExportFile.CurrentVersion)
+                throw new SettingsImportException(WebDeza.Messages.Format(WebDeza.Resources.Strings.SettingsImport_TooNew, number));
+
+            // ファイルにある（null でない）項目のまとまりだけを、読み込めるものにする
+            bool Has(string name) => root.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null;
+            if (Has(nameof(SettingsExportFile.OutputFolder)) || Has(nameof(SettingsExportFile.LastOpenFolder))) categories |= SettingsCategory.Folders;
+            if (Has(nameof(SettingsExportFile.Export))) categories |= SettingsCategory.Export;
+            if (Has(nameof(SettingsExportFile.SelectionAspect))) categories |= SettingsCategory.SelectionAspect;
+            if (Has(nameof(SettingsExportFile.ExportPresets))) categories |= SettingsCategory.ExportPresets;
+            if (Has(nameof(SettingsExportFile.FilterPresets))) categories |= SettingsCategory.FilterPresets;
+        }
+        catch (JsonException ex)
+        {
+            throw new SettingsImportException(WebDeza.Resources.Strings.SettingsImport_Broken, ex);
+        }
+        if (categories == SettingsCategory.None)
+            throw new SettingsImportException(WebDeza.Resources.Strings.SettingsImport_NoItems);
+
+        AppSettings settings;
+        try
+        {
+            // 設定ファイルと同じ名前で書いてあるので、設定として読む（ウィンドウ・言語などが書いてあっても、読み込むときに使わない）
+            settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            throw new SettingsImportException(WebDeza.Resources.Strings.SettingsImport_Broken, ex);
+        }
+
+        var messages = new List<string>();
+        Validate(settings, messages); // 出すメッセージは、保存の設定の M25 だけ
+        if (!categories.HasFlag(SettingsCategory.Export)) messages.Clear();
+        return new SettingsImportResult(settings, categories, messages);
+    }
+
+    /// <summary>
+    /// 読み込んだ設定（<see cref="ImportFrom"/> の結果）の、選んだまとまりの項目だけを settings に入れる（ファイルには書かない。書くのは呼ぶ側）。
+    /// 書き出し・読み込みで扱わないまとまりは無視する。プリセットは今のものに足し、同じ名前（フィルターのプリセットは同じフィルターで同じ名前）は、
+    /// 並びの位置を変えずに読み込んだもので上書きする（Q23 ⑥）。上限（100 件）を超える分は足さない
+    /// </summary>
+    /// <returns>上限を超えて足さなかったプリセットの数</returns>
+    public int Import(AppSettings settings, AppSettings imported, SettingsCategory categories)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(imported);
+        categories &= SettingsCategories.Transferable;
+        int skipped = 0;
+
+        if (categories.HasFlag(SettingsCategory.Folders))
+        {
+            // フォルダが無くても、そのまま読み込む（出力先は、保存するときに M06）
+            settings.OutputFolder = imported.OutputFolder;
+            settings.LastOpenFolder = imported.LastOpenFolder;
+        }
+
+        if (categories.HasFlag(SettingsCategory.Export))
+            settings.Export = imported.Export;
+
+        if (categories.HasFlag(SettingsCategory.SelectionAspect))
+            settings.SelectionAspect = imported.SelectionAspect;
+
+        if (categories.HasFlag(SettingsCategory.ExportPresets))
+            settings.ExportPresets = MergePresets(settings.ExportPresets, imported.ExportPresets,
+                (a, b) => PresetName.Comparer.Equals(a.Name, b.Name), ref skipped);
+
+        if (categories.HasFlag(SettingsCategory.FilterPresets))
+            settings.FilterPresets = MergePresets(settings.FilterPresets, imported.FilterPresets,
+                (a, b) => string.Equals(a.FilterId, b.FilterId, StringComparison.Ordinal) && PresetName.Comparer.Equals(a.Name, b.Name), ref skipped);
+
+        return skipped;
+    }
+
+    /// <summary>プリセットを足す: 同じものは位置を変えずに置き換え、無いものは後ろに足す（上限を超える分は数えるだけ）。新しいリストを返す</summary>
+    private static List<T> MergePresets<T>(List<T> current, List<T> incoming, Func<T, T, bool> same, ref int skipped)
+    {
+        var result = new List<T>(current);
+        foreach (var preset in incoming)
+        {
+            int index = result.FindIndex(p => same(p, preset));
+            if (index >= 0) result[index] = preset;
+            else if (result.Count < PresetName.MaxCount) result.Add(preset);
+            else skipped++;
+        }
+        return result;
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // 消せなくてもかまわない（次に書くときに上書きする）
+        }
     }
 
     // ---------------------------------------------------------------- 検証

@@ -67,6 +67,28 @@ public static class Messages
     /// <summary>M39: プリセットが上限の数あるときに、新しい名前で保存しようとした（設計書 F-17）</summary>
     public static string M39_TooManyPresets(int max) => Format(Strings.M39_TooManyPresets, max);
 
+    /// <summary>M36: ［ファイル］→［設定］→［書き出し…］で、ファイルに書けなかった（詳細は例外のメッセージ。設計書 F-17）</summary>
+    public static string M36_SettingsExportFailed(string detail) => Format(Strings.M36_SettingsExportFailed, detail);
+
+    /// <summary>M37: ［読み込み…］で、webDeza の設定でない・壊れている・新しすぎる・読めないファイルを選んだ（設計書 F-17）</summary>
+    public static string M37_SettingsImportFailed(string detail) => Format(Strings.M37_SettingsImportFailed, detail);
+
+    /// <summary>
+    /// M38: 設定を読み込んだ（ステータスバー）。読み込んだまとまりの名前を、ダイアログの並びの順に並べる。
+    /// プリセットが上限を超えて読み込まなかった分があれば、その数を続ける（設計書 F-17）
+    /// </summary>
+    public static string M38_SettingsImported(SettingsCategory categories, int skippedPresets = 0)
+    {
+        var text = Format(Strings.M38_SettingsImported,
+            string.Join(Strings.M33_ItemSeparator, SettingsCategories.Split(categories).Select(SettingsCategories.Name)));
+        return skippedPresets > 0
+            ? text + Strings.Status_Separator + Format(Strings.M38_PresetsSkipped, PresetName.MaxCount, skippedPresets)
+            : text;
+    }
+
+    /// <summary>M40: 設定を書き出した（ステータスバー。ファイル名を出す。設計書 F-17）</summary>
+    public static string M40_SettingsExported(string fileName) => Format(Strings.M40_SettingsExported, fileName);
+
     /// <summary>M29: 開けなかった画像（1 行目に件数、続けてファイル名と理由を 1 行ずつ）</summary>
     public static string M29_OpenFailed(IReadOnlyList<(string FileName, string Reason)> failures)
     {

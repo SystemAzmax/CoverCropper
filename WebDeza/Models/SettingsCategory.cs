@@ -44,6 +44,13 @@ public static class SettingsCategories
         SettingsCategory.FilterPresets,
     ];
 
+    /// <summary>
+    /// 書き出し・読み込みで扱うまとまり（ウィンドウの位置と大きさは PC ごとのものなので扱わない。Q23 ⑤。表示の言語も扱わない）
+    /// </summary>
+    public static SettingsCategory Transferable { get; } =
+        SettingsCategory.Folders | SettingsCategory.Export | SettingsCategory.SelectionAspect
+        | SettingsCategory.ExportPresets | SettingsCategory.FilterPresets;
+
     /// <summary>まとまりの名前（ダイアログのチェックボックスと M33）</summary>
     public static string Name(SettingsCategory category) => category switch
     {
@@ -66,6 +73,17 @@ public static class SettingsCategories
         SettingsCategory.ExportPresets => Strings.SettingsCategory_ExportPresets_Description,
         SettingsCategory.FilterPresets => Strings.SettingsCategory_FilterPresets_Description,
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, "まとまりを 1 つだけ指定してください"),
+    };
+
+    /// <summary>読み込むときの、まとまりに入る項目の説明（書き出し・読み込みで扱うまとまりだけ。読み込んだらどうなるかを書く）</summary>
+    public static string ImportDescription(SettingsCategory category) => category switch
+    {
+        SettingsCategory.Folders => Strings.SettingsCategory_Folders_ImportDescription,
+        SettingsCategory.Export => Strings.SettingsCategory_Export_ImportDescription,
+        SettingsCategory.SelectionAspect => Strings.SettingsCategory_SelectionAspect_ImportDescription,
+        SettingsCategory.ExportPresets => Strings.SettingsCategory_ExportPresets_ImportDescription,
+        SettingsCategory.FilterPresets => Strings.SettingsCategory_FilterPresets_ImportDescription,
+        _ => throw new ArgumentOutOfRangeException(nameof(category), category, "書き出し・読み込みで扱うまとまりを 1 つだけ指定してください"),
     };
 
     /// <summary>選んだまとまりを、並びの順に 1 つずつにする</summary>

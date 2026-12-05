@@ -56,6 +56,42 @@ public class SettingsCategoryDialogViewModelTests
     }
 
     [Fact]
+    public void ForImport_ListsOnlyTransferableCategoriesInFile_AllChecked()
+    {
+        // 読み込み（22-5）: ファイルにあるまとまりだけを並べ、最初はすべてオン。ウィンドウは扱わない。説明は読み込んだらどうなるか
+        var dialog = SettingsCategoryDialogViewModel.ForImport(
+            SettingsCategory.Window | SettingsCategory.FilterPresets | SettingsCategory.Folders | SettingsCategory.ExportPresets);
+
+        Assert.Equal(("設定の読み込み", "読み込む"), (dialog.Title, dialog.AcceptText));
+        Assert.Contains("選ばなかった項目は、今のままです", dialog.Description);
+        Assert.Equal(new[] { SettingsCategory.Folders, SettingsCategory.ExportPresets, SettingsCategory.FilterPresets }, dialog.Items.Select(i => i.Category));
+        Assert.All(dialog.Items, i => Assert.True(i.IsChecked));
+        Assert.True(dialog.CanAccept);
+        Assert.Equal(SettingsCategory.Folders | SettingsCategory.ExportPresets | SettingsCategory.FilterPresets, dialog.SelectedCategories);
+        Assert.Contains("今のものに足し、同じ名前は上書きします", dialog.Items[1].Description);
+        Assert.DoesNotContain("削除", dialog.Items[1].Description);
+    }
+
+    [Fact]
+    public void Transferable_ExcludesWindow()
+    {
+        Assert.Equal(new[] { SettingsCategory.Folders, SettingsCategory.Export, SettingsCategory.SelectionAspect, SettingsCategory.ExportPresets, SettingsCategory.FilterPresets },
+            SettingsCategories.Split(SettingsCategories.Transferable));
+        Assert.All(SettingsCategories.Split(SettingsCategories.Transferable),
+            c => Assert.False(string.IsNullOrWhiteSpace(SettingsCategories.ImportDescription(c))));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SettingsCategories.ImportDescription(SettingsCategory.Window));
+    }
+
+    [Fact]
+    public void M38_ListsImportedCategories_AndSkippedPresets()
+    {
+        Assert.Equal("設定を読み込みました: 保存の設定、フィルターのプリセット",
+            Messages.M38_SettingsImported(SettingsCategory.FilterPresets | SettingsCategory.Export));
+        Assert.Equal("設定を読み込みました: 保存のプリセット ／ プリセットは 100 件までのため、3 件は読み込みませんでした",
+            Messages.M38_SettingsImported(SettingsCategory.ExportPresets, 3));
+    }
+
+    [Fact]
     public void Split_ReturnsSingleCategoriesInDialogOrder()
     {
         Assert.Equal(new[] { SettingsCategory.Window, SettingsCategory.SelectionAspect },

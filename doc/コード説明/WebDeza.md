@@ -24,7 +24,8 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 | `ThirdPartyNotices.txt` | ［ヘルプ］→［ライセンス情報］で開くライセンス表示。手で直さず、`tools/notices/build-notices.sh` で作る（`doc/BuildGuide.md`） |
 | `Composition/AppModules.cs` | 登録の入口。形式・フィルターは `ImagingModules` に任せ、道具（選択・手のひら）をここで登録 |
 | `Models/AppSettings.cs` | 設定ファイルの形（`ExportSettingsData`・`SelectionAspectData`・`ColorText` も）。保存とフィルターのプリセット（`ExportPresetData`・`FilterPresetData`）と、名前と数の決まり（`PresetName`）も |
-| `Models/SettingsCategory.cs` | 設定の項目のまとまり（既定値に戻すときに選ぶ。設計書 F-17）と、その並び・名前（`SettingsCategories`） |
+| `Models/SettingsCategory.cs` | 設定の項目のまとまり（既定値に戻すとき・読み込むときに選ぶ。設計書 F-17）と、その並び・名前・説明、書き出し・読み込みで扱うまとまり（`SettingsCategories.Transferable`） |
+| `Models/SettingsExportFile.cs` | 設定の書き出しのファイルの形（先頭に `Format` と `Version`。ウィンドウと言語は入れない） |
 | `Services/` | 保存・一括保存・プレビュー計算・ファイル収集・設定・ダイアログ・アプリの情報 |
 | `ViewModels/` | 画面の状態とコマンド |
 | `Views/MainWindow.xaml(.cs)` | メインウィンドウ（メニュー・ツールバー・ワークスペース・編集パネル・ステータスバー） |
@@ -176,7 +177,7 @@ public Task ApplyEditAsync(string name,
 | `AspectOptionViewModel` | 比率の選択欄の項目（自由 / 元画像と同じ / 1:1・4:3・3:2・16:9 / カスタム） |
 | `ExportDialogViewModel` | 保存のダイアログ（977 行と大きい）。形式・オプション・品質の決め方と上限・背景色・出力先・保存サイズ・プレビュー・保存と一括保存・保存のプリセット（設定の `ExportPresets` をそのまま受け取って書き換え、書き換えたら `MainViewModel` に設定を保存してもらう） |
 | `ImageSizeDialogViewModel` | 画像サイズのダイアログ（縦横比を保つ） |
-| `SettingsCategoryDialogViewModel` | 設定の項目のまとまりを選ぶダイアログ（チェックボックス。1 つも選ばないと押せない）。タイトル・説明・ボタンの文字を変えて、既定値に戻す（`ForReset`）と読み込みで使う |
+| `SettingsCategoryDialogViewModel` | 設定の項目のまとまりを選ぶダイアログ（チェックボックス。1 つも選ばないと押せない）。タイトル・説明・ボタンの文字を変えて、既定値に戻す（`ForReset`。最初はすべてオフ）と読み込み（`ForImport`。ファイルにあるまとまりだけで、最初はすべてオン）で使う |
 | `NameInputDialogViewModel` | 名前を入れるダイアログ（プリセットの名前。`PresetName` の規則に合わないと［OK］が無効で、理由を出す） |
 | `ToolItemViewModel` | 道具のボタン 1 つ |
 | `WindowArrangement`・`ZoomAction` | View へのイベントで渡す列挙型 |
@@ -207,7 +208,7 @@ ExportDialogViewModel
 |---|---|
 | `FileCollector` | 開くパスの整理（フォルダは直下だけ・自然順・重複除去・上限） |
 | `NaturalStringComparer` | エクスプローラーと同じ自然順（`img2` < `img10`） |
-| `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25）。`Reset` は、選んだまとまりの項目だけを既定値にする（表示の言語は戻さない）。プリセットは `ValidateExportPresets`・`ValidateFilterPresets` で確かめる（フィルターのプリセットのために `FilterRegistry` も受け取る） |
+| `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25）。`Reset` は、選んだまとまりの項目だけを既定値にする（表示の言語は戻さない）。プリセットは `ValidateExportPresets`・`ValidateFilterPresets` で確かめる（フィルターのプリセットのために `FilterRegistry` も受け取る）。設定の書き出しは `ExportTo`、読み込みは `ImportFrom`（読めなければ `SettingsImportException`）で読んで検証し、`Import` で選んだまとまりだけを入れる（プリセットは足す） |
 | `DisplayLanguage` | 表示の言語（`ja`・`en`）を決める（`Resolve`）・設定の値を確かめる（`Normalize`）・`CurrentUICulture` に入れる（`Apply`）。設計書 F-16 |
 | `ParameterValuesJsonConverter` | `ParameterValues` ⇔ `{ "quality": 85 }` の JSON。小数部の無い数値は long、ある数値は double |
 | `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズと設定の項目と名前の入力のダイアログ・既定のアプリで開く（`OpenWithDefaultApp`）。テストでは偽物に差し替える |

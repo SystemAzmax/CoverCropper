@@ -192,6 +192,30 @@ internal sealed class FakeDialogs : IDialogService
         Errors.Add(message);
     }
 
+    /// <summary>設定の書き出し先のダイアログで返すパス（null ならやめた）</summary>
+    public string? ExportSettingsPath { get; set; }
+
+    /// <summary>設定の書き出し先のダイアログに渡されたファイル名（順に）</summary>
+    public List<string> ExportSettingsRequests { get; } = new();
+
+    public string? ShowExportSettingsDialog(string fileName)
+    {
+        ExportSettingsRequests.Add(fileName);
+        return ExportSettingsPath;
+    }
+
+    /// <summary>読み込む設定のファイルのダイアログで返すパス（null ならやめた）</summary>
+    public string? ImportSettingsPath { get; set; }
+
+    /// <summary>読み込む設定のファイルのダイアログを出した回数</summary>
+    public int ImportSettingsRequests { get; private set; }
+
+    public string? ShowImportSettingsDialog()
+    {
+        ImportSettingsRequests++;
+        return ImportSettingsPath;
+    }
+
     public IReadOnlyList<string>? ShowOpenImageDialog(string? initialDirectory, string filter)
     {
         OpenRequests.Add((initialDirectory, filter));

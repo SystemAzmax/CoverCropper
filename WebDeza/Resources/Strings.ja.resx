@@ -820,4 +820,71 @@ URL: {0}
   <data name="FilterPreset_SaveTitle" xml:space="preserve">
     <value>フィルターのプリセットを保存</value>
   </data>
+  <data name="Menu_File_Settings_Export" xml:space="preserve">
+    <value>書き出し(_E)…</value>
+  </data>
+  <data name="Menu_File_Settings_Import" xml:space="preserve">
+    <value>読み込み(_I)…</value>
+  </data>
+  <data name="Dialog_SettingsFiles" xml:space="preserve">
+    <value>webDeza の設定</value>
+  </data>
+  <data name="Dialog_ExportSettings" xml:space="preserve">
+    <value>設定の書き出し</value>
+  </data>
+  <data name="Dialog_ImportSettings" xml:space="preserve">
+    <value>設定の読み込み</value>
+  </data>
+  <data name="SettingsImport_Title" xml:space="preserve">
+    <value>設定の読み込み</value>
+  </data>
+  <data name="SettingsImport_Description" xml:space="preserve">
+    <value>読み込む項目を選んでください。
+選ばなかった項目は、今のままです。</value>
+  </data>
+  <data name="SettingsImport_Accept" xml:space="preserve">
+    <value>読み込む</value>
+  </data>
+  <data name="SettingsImport_NotSettings" xml:space="preserve">
+    <value>webDeza の設定ファイルではありません</value>
+  </data>
+  <data name="SettingsImport_TooNew" xml:space="preserve">
+    <value>新しい版の webDeza で書き出したファイルです（版 {0}）</value>
+  </data>
+  <data name="SettingsImport_Broken" xml:space="preserve">
+    <value>ファイルが壊れています</value>
+  </data>
+  <data name="SettingsImport_NoItems" xml:space="preserve">
+    <value>読み込める項目がありません</value>
+  </data>
+  <data name="M36_SettingsExportFailed" xml:space="preserve">
+    <value>設定を書き出せませんでした。（{0}）</value>
+  </data>
+  <data name="M37_SettingsImportFailed" xml:space="preserve">
+    <value>設定を読み込めませんでした。（{0}）</value>
+  </data>
+  <data name="M38_SettingsImported" xml:space="preserve">
+    <value>設定を読み込みました: {0}</value>
+  </data>
+  <data name="M38_PresetsSkipped" xml:space="preserve">
+    <value>プリセットは {0} 件までのため、{1} 件は読み込みませんでした</value>
+  </data>
+  <data name="M40_SettingsExported" xml:space="preserve">
+    <value>設定を書き出しました: {0}</value>
+  </data>
+  <data name="SettingsCategory_Folders_ImportDescription" xml:space="preserve">
+    <value>出力先フォルダと、「開く」で最初に出すフォルダ（フォルダが無くても、そのまま読み込みます）</value>
+  </data>
+  <data name="SettingsCategory_Export_ImportDescription" xml:space="preserve">
+    <value>形式・オプション・品質の決め方と上限・背景色</value>
+  </data>
+  <data name="SettingsCategory_SelectionAspect_ImportDescription" xml:space="preserve">
+    <value>比率（開いている画像の選択範囲は、新しい比率に合わせます）</value>
+  </data>
+  <data name="SettingsCategory_ExportPresets_ImportDescription" xml:space="preserve">
+    <value>保存のダイアログのプリセット（今のものに足し、同じ名前は上書きします）</value>
+  </data>
+  <data name="SettingsCategory_FilterPresets_ImportDescription" xml:space="preserve">
+    <value>編集パネルのフィルターのプリセット（今のものに足し、同じ名前は上書きします）</value>
+  </data>
 </root>

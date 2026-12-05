@@ -38,12 +38,14 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly AppLog _log;
     private readonly FileCollector _collector;
     private readonly ExportService _exporter;
+    private readonly TimeProvider _time;
 
     /// <param name="tools">登録された道具（null なら道具なし。テストで省くため）</param>
     /// <param name="filters">登録されたフィルター（null ならフィルターなし。テストで省くため）</param>
     /// <param name="exporter">保存の処理（null なら formats で作る。テストで日時やファイル名の決め方を差し替えるため）</param>
+    /// <param name="time">今の日時（設定の書き出しのファイル名に使う。null ならシステムの時計）</param>
     public MainViewModel(FormatRegistry formats, SettingsService settingsService, IDialogService dialogs, AppLog log,
-        ToolRegistry? tools = null, FilterRegistry? filters = null, ExportService? exporter = null)
+        ToolRegistry? tools = null, FilterRegistry? filters = null, ExportService? exporter = null, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(formats);
         ArgumentNullException.ThrowIfNull(settingsService);
@@ -55,6 +57,7 @@ public sealed partial class MainViewModel : ObservableObject
         _log = log;
         _collector = new FileCollector(formats);
         _exporter = exporter ?? new ExportService(formats);
+        _time = time ?? TimeProvider.System;
         filters ??= new FilterRegistry();
         Filters = filters.All.ToList();
 
@@ -112,7 +115,8 @@ public sealed partial class MainViewModel : ObservableObject
         nameof(SelectToolCommand), nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand),
         nameof(CropCommand), nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
-        nameof(ApplyFilterCommand), nameof(ExportCommand), nameof(ResetSettingsCommand))]
+        nameof(ApplyFilterCommand), nameof(ExportCommand), nameof(ResetSettingsCommand),
+        nameof(ExportSettingsCommand), nameof(ImportSettingsCommand))]
     private bool _isBusy;
 
     partial void OnIsBusyChanged(bool value) => NotifyDocumentCommandsChanged();
@@ -1197,7 +1201,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (categories == SettingsCategory.None) return;
 
         _settingsService.Reset(Settings, categories);
-        if (categories.HasFlag(SettingsCategory.SelectionAspect)) ShowResetSelectionAspect();
+        if (categories.HasFlag(SettingsCategory.SelectionAspect)) ShowStoredSelectionAspect();
         if (categories.HasFlag(SettingsCategory.FilterPresets)) FilterPanel.RefreshPresets();
         SaveSettingsQuietly();
         if (categories.HasFlag(SettingsCategory.Window)) WindowPlacementResetRequested?.Invoke(this, EventArgs.Empty);
@@ -1207,10 +1211,80 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 既定値に戻した比率（「自由」）を、比率の選択欄に出す。縦横の向きとカスタムの幅・高さも、起動したときと同じにする。
-    /// 「自由」は選択範囲を変えないので、開いている画像の選択範囲は合わせ直さない
+    /// ［ファイル］→［設定］→［書き出し…］: 書き出し先を選び（ファイル名の初めは webDeza-settings_yyyyMMdd.json）、設定を書き出す。
+    /// ウィンドウの位置と大きさ・保存のダイアログの大きさ・表示の言語は書かない（Q23 ⑤）。書けたらステータスバーに M40、書けなければ M36
     /// </summary>
-    private void ShowResetSelectionAspect()
+    [RelayCommand(CanExecute = nameof(CanManageSettings))]
+    private void ExportSettings()
+    {
+        if (!CanManageSettings) return;
+        var fileName = $"webDeza-settings_{_time.GetLocalNow():yyyyMMdd}.json";
+        if (_dialogs.ShowExportSettingsDialog(fileName) is not { } path) return;
+
+        try
+        {
+            _settingsService.ExportTo(Settings, path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            _log.Error($"Settings export failed: {path}", ex);
+            _dialogs.ShowError(Messages.M36_SettingsExportFailed(ex.Message));
+            return;
+        }
+        StatusMessage = Messages.M40_SettingsExported(Path.GetFileName(path));
+        _log.Write($"Settings exported: {path}");
+    }
+
+    /// <summary>
+    /// ［ファイル］→［設定］→［読み込み…］: ファイルを選び、ファイルにあるまとまりを選ぶダイアログ（最初はすべてオン）を出して、
+    /// 選んだまとまりだけを置き換える。プリセットは足し、同じ名前は読み込んだもので上書きする（Q23 ⑥）。
+    /// すぐに画面に反映し（比率の選択欄と選択範囲、フィルターのプリセットの選択欄）、設定を保存して、ステータスバーに M38 を出す。
+    /// webDeza の設定でない・壊れているファイルは M37
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanManageSettings))]
+    private void ImportSettings()
+    {
+        if (!CanManageSettings) return;
+        if (_dialogs.ShowImportSettingsDialog() is not { } path) return;
+
+        SettingsImportResult result;
+        try
+        {
+            result = _settingsService.ImportFrom(path);
+        }
+        catch (SettingsImportException ex)
+        {
+            _log.Error($"Settings import failed: {path}", ex);
+            _dialogs.ShowError(Messages.M37_SettingsImportFailed(ex.Message));
+            return;
+        }
+
+        var dialog = SettingsCategoryDialogViewModel.ForImport(result.Categories);
+        if (!_dialogs.ShowSettingsCategoryDialog(dialog)) return;
+        var categories = dialog.SelectedCategories;
+        if (categories == SettingsCategory.None) return;
+
+        int skipped = _settingsService.Import(Settings, result.Settings, categories);
+        if (categories.HasFlag(SettingsCategory.SelectionAspect))
+        {
+            ShowStoredSelectionAspect();
+            foreach (var document in Documents) document.RefitSelection(); // 比率を選び替えたときと同じく、選択範囲を合わせる
+        }
+        if (categories.HasFlag(SettingsCategory.FilterPresets)) FilterPanel.RefreshPresets();
+        SaveSettingsQuietly();
+
+        var status = Messages.M38_SettingsImported(categories, skipped);
+        if (categories.HasFlag(SettingsCategory.Export) && result.Messages.Count > 0)
+            status += Strings.Status_Separator + string.Join(Strings.Status_Separator, result.Messages);
+        StatusMessage = status;
+        _log.Write($"Settings imported: {categories} from {path}" + (skipped > 0 ? $" ({skipped} preset(s) skipped)" : ""));
+    }
+
+    /// <summary>
+    /// 設定の比率（既定値に戻した「自由」・読み込んだもの）を、比率の選択欄に出す。縦横の向きとカスタムの幅・高さは、
+    /// 起動したときと同じにしてから設定に合わせる。開いている画像の選択範囲は、ここでは合わせ直さない
+    /// </summary>
+    private void ShowStoredSelectionAspect()
     {
         _aspectPortrait = false;
         (_customAspectWidth, _customAspectHeight) = (1, 1);

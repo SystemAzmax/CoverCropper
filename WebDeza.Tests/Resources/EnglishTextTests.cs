@@ -45,6 +45,20 @@ public class EnglishTextTests
     }
 
     [Fact]
+    public void SettingsTransferTexts_AreEnglish()
+    {
+        var dialog = InEnglish(() => SettingsCategoryDialogViewModel.ForImport(Models.SettingsCategories.Transferable));
+
+        Assert.Equal(("Import Settings", "Import"), (dialog.Title, dialog.AcceptText));
+        Assert.Equal("Settings were imported: Export settings, Filter presets",
+            InEnglish(() => Messages.M38_SettingsImported(Models.SettingsCategory.Export | Models.SettingsCategory.FilterPresets)));
+        Assert.Equal("Settings were imported: Export presets / 2 preset(s) were not imported because up to 100 presets can be saved",
+            InEnglish(() => Messages.M38_SettingsImported(Models.SettingsCategory.ExportPresets, 2)));
+        Assert.Equal("Could not import the settings. (x)", InEnglish(() => Messages.M37_SettingsImportFailed("x")));
+        Assert.Equal("Settings were exported: a.json", InEnglish(() => Messages.M40_SettingsExported("a.json")));
+    }
+
+    [Fact]
     public void NameInputReason_IsEnglish()
     {
         Assert.Equal("Enter a name of 1 to 50 characters without line breaks or tabs.",

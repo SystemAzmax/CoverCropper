@@ -69,6 +69,8 @@
                 <!-- 設定の管理（設計書 F-17） -->
                 <MenuItem x:Name="SettingsMenu" Header="{x:Static res:Strings.Menu_File_Settings}">
                     <MenuItem Header="{x:Static res:Strings.Menu_File_Settings_Reset}" Command="{Binding ResetSettingsCommand}" />
+                    <MenuItem Header="{x:Static res:Strings.Menu_File_Settings_Export}" Command="{Binding ExportSettingsCommand}" />
+                    <MenuItem Header="{x:Static res:Strings.Menu_File_Settings_Import}" Command="{Binding ImportSettingsCommand}" />
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.Menu_File_Exit}" Command="{Binding ExitCommand}" />

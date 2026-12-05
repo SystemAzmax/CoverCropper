@@ -48,6 +48,13 @@ public interface IDialogService
     /// <param name="filter">種類の一覧（OpenFileDialog.Filter の書き方）</param>
     IReadOnlyList<string>? ShowOpenImageDialog(string? initialDirectory, string filter);
 
+    /// <summary>設定の書き出し先を選ぶダイアログ（種類は「webDeza の設定 (*.json)」。設計書 F-17）。選んだパス、やめたときは null</summary>
+    /// <param name="fileName">最初に入れておくファイル名</param>
+    string? ShowExportSettingsDialog(string fileName);
+
+    /// <summary>読み込む設定のファイルを選ぶダイアログ（設計書 F-17）。選んだパス、やめたときは null</summary>
+    string? ShowImportSettingsDialog();
+
     /// <summary>画像サイズのダイアログ（モーダル）。OK なら true（変更後の大きさは viewModel.NewSize）</summary>
     bool ShowImageSizeDialog(ImageSizeDialogViewModel viewModel);
 
@@ -132,6 +139,35 @@ public sealed class DialogService : IDialogService
 
         return dialog.ShowDialog(Owner) == true ? dialog.FileNames : null;
     }
+
+    public string? ShowExportSettingsDialog(string fileName)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = Strings.Dialog_ExportSettings,
+            Filter = SettingsFileFilter,
+            FileName = fileName,
+            DefaultExt = ".json",
+            AddExtension = true,
+            OverwritePrompt = true,
+        };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
+    public string? ShowImportSettingsDialog()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Strings.Dialog_ImportSettings,
+            Filter = SettingsFileFilter,
+            Multiselect = false,
+            CheckFileExists = true,
+        };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
+    /// <summary>設定のファイルの種類: 「webDeza の設定 (*.json)」と「すべてのファイル」</summary>
+    private static string SettingsFileFilter => $"{Strings.Dialog_SettingsFiles} (*.json)|*.json|{Strings.Dialog_AllFiles}|*.*";
 
     public bool ShowImageSizeDialog(ImageSizeDialogViewModel viewModel)
     {
