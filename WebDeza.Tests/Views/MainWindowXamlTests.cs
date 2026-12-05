@@ -107,6 +107,29 @@ public class MainWindowXamlTests
     }
 
     [Fact]
+    public void ViewMenu_EndsWithLanguageMenu()
+    {
+        // 実装計画書 21-1（設計書 F-16）: ［表示］の最後に、区切りと［言語 (Language)］。中は［日本語］［English］で、選んである言語にチェック
+        var root = Load().Root!;
+        Assert.Equal("clr-namespace:WebDeza.Resources", (string?)root.Attribute(XNamespace.Xmlns + "res"));
+        var view = ByName(root, "MainMenu").Elements(Presentation + "MenuItem").Single(m => (string?)m.Attribute("Header") == "表示(_V)");
+        var children = view.Elements().ToList();
+
+        Assert.Equal(Presentation + "Separator", children[^2].Name);
+        var language = children[^1];
+        Assert.Equal("LanguageMenu", (string?)language.Attribute(Xaml + "Name"));
+        Assert.Equal("{x:Static res:Strings.Menu_View_Language}", (string?)language.Attribute("Header"));
+
+        var items = language.Elements(Presentation + "MenuItem").ToList();
+        Assert.Equal(new[] { "{x:Static res:Strings.Menu_View_Language_Japanese}", "{x:Static res:Strings.Menu_View_Language_English}" },
+            items.Select(i => (string?)i.Attribute("Header")));
+        Assert.Equal(new[] { "ja", "en" }, items.Select(i => (string?)i.Attribute("CommandParameter")));
+        Assert.All(items, i => Assert.Equal("{Binding SelectLanguageCommand}", (string?)i.Attribute("Command")));
+        Assert.Equal(new[] { "{Binding IsJapaneseSelected, Mode=OneWay}", "{Binding IsEnglishSelected, Mode=OneWay}" },
+            items.Select(i => (string?)i.Attribute("IsChecked")));
+    }
+
+    [Fact]
     public void AppIcon_IsUsedByExeAndMainWindow()
     {
         // アイコンは tools/IconGenerator の --app webdeza で作る。exe（ApplicationIcon）とメインウィンドウ（Icon）の両方につなぐ

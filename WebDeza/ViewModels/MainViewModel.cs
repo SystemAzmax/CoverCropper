@@ -76,6 +76,11 @@ public sealed partial class MainViewModel : ObservableObject
         // 道具のボタンは登録内容から作り、最初に登録した道具を既定にする（設計書 F-03）
         ToolItems = (tools?.All ?? []).Select(t => new ToolItemViewModel(t)).ToList();
         CurrentTool = ToolItems.FirstOrDefault()?.Factory;
+
+        // 表示の言語は、起動の最初に App が決めて表示言語に入れてある（設計書 F-16）。
+        // チェックは次の起動で使う言語に付ける（設定で選んだ言語。選んでいなければ、今の画面と同じ Windows の表示言語の言語）
+        RunningLanguage = DisplayLanguage.FromCulture(CultureInfo.CurrentUICulture);
+        _selectedLanguage = Settings.Language ?? RunningLanguage;
     }
 
     /// <summary>検証済みの設定（変えたら SaveSettingsQuietly で保存する）</summary>
@@ -1121,6 +1126,41 @@ public sealed partial class MainViewModel : ObservableObject
             _log.Error($"Open user guide: {url}", ex);
             _dialogs.ShowMessage(Messages.M31_UserGuideOpenFailed(url, ex.Message), "使い方");
         }
+    }
+
+    // ---------------------------------------------------------------- 表示の言語（メニュー［表示］→［言語 (Language)］。設計書 F-16）
+
+    /// <summary>今の画面の言語（"ja" か "en"。起動の最初に決めたもので、起動中は変わらない）</summary>
+    public string RunningLanguage { get; }
+
+    /// <summary>次の起動で使う言語（設定で選んだ言語。選んでいなければ今の画面の言語）。メニューのチェックはこれに付ける</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsJapaneseSelected), nameof(IsEnglishSelected))]
+    private string _selectedLanguage;
+
+    /// <summary>［日本語］にチェックを付けるか</summary>
+    public bool IsJapaneseSelected => SelectedLanguage == DisplayLanguage.Japanese;
+
+    /// <summary>［English］にチェックを付けるか</summary>
+    public bool IsEnglishSelected => SelectedLanguage == DisplayLanguage.English;
+
+    /// <summary>
+    /// メニュー［表示］→［言語 (Language)］の［日本語］［English］（引数は "ja" か "en"）。
+    /// 選んである言語と同じなら何もしない。違えば設定に保存し、今の画面の言語と違うときは M32（次の起動から切り替わる）を出す
+    /// （今の画面の言語に戻したときは、もう切り替わらないので出さない）。読み込み中でも選べる
+    /// </summary>
+    [RelayCommand]
+    private void SelectLanguage(string? language)
+    {
+        var selected = DisplayLanguage.Normalize(language);
+        if (selected is null || selected == SelectedLanguage) return;
+
+        SelectedLanguage = selected;
+        Settings.Language = selected;
+        SaveSettingsQuietly();
+        _log.Write($"Display language selected: {selected} (running: {RunningLanguage})");
+        if (selected != RunningLanguage)
+            _dialogs.ShowInfo(Messages.M32_LanguageChanged);
     }
 
     // ---------------------------------------------------------------- 設定

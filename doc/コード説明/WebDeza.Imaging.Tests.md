@@ -33,6 +33,7 @@ WPF を使うのは、WIC プラグインのテストと、PNG の基準ファ�
 | `FakeFormats.cs` | `FakeFormat`・`FakeDecoder`（呼ばれた stream を覚え、`OnDecode` で例外などを差し込める）・`FakeEncoder`（品質 × 10 バイトを書く。オプションと画像を記録）・`TempFolder` |
 | `WicTestHelper.cs` | WIC の形式を登録したレジストリ、WPF で画像を保存、レジストリでエンコード・デコード、透過のある画像・写真風の画像を作る |
 | `WpfImageFiles.cs` | 基準ファイル（PNG）を `ImageBuffer` として読む |
+| `TestCulture.cs` | `ModuleInitializer` で、テストの表示言語を `ja-JP` に固定する（実装計画書 21-4 でフィルターの名前などをリソースに移しても、日本語で判定できるように） |
 
 偽物（Fake）を使うと、WIC に頼らずに `FormatRegistry` や `ExportEncoder` の決まり（例: サイズの上限の探索で、何回・どの品質でエンコードしたか）を確かめられる。
 

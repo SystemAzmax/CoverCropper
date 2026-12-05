@@ -225,6 +225,25 @@ public class SettingsServiceTests
         Assert.Null(dropped.ExportDialogHeight);
     }
 
+    [Theory]
+    [InlineData("{}", null)]                                    // 選んでいない（Windows の表示言語に合わせる）
+    [InlineData("""{ "Language": "ja" }""", "ja")]
+    [InlineData("""{ "Language": "en" }""", "en")]
+    [InlineData("""{ "Language": null }""", null)]
+    [InlineData("""{ "Language": "fr" }""", null)]              // 知らない値は、選んでいないことにする（設計書 F-16）
+    [InlineData("""{ "Language": "JA" }""", null)]
+    [InlineData("""{ "Language": "ja-JP" }""", null)]
+    [InlineData("""{ "Language": "" }""", null)]
+    public void Load_Language_UnknownValueBecomesNull(string json, string? expected)
+    {
+        using var temp = new TempFolder();
+
+        var result = LoadJson(temp, json);
+
+        Assert.Equal(expected, result.Settings.Language);
+        Assert.Empty(result.Messages);
+    }
+
     // ---------------------------------------------------------------- V18: 保存して読み直す
 
     [Fact]

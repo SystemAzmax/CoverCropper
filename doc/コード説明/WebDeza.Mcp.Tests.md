@@ -19,6 +19,7 @@ MCP サーバー（WebDeza.Mcp）のツールのテスト。ほとんどはツ�
 | `SaveToolsTests.cs` | `estimate_size`・`save_image` | 22 |
 | `StdioServerTests.cs` | exe を起動しての通信（S04） | 1 |
 | `TestImageFolder.cs` | 補助: 一時フォルダと、位置が画素の値で分かるテスト画像 | |
+| `TestCulture.cs` | 補助: `ModuleInitializer` で、テストの表示言語を `ja-JP` に固定する（MCP サーバーは Windows の表示言語でフィルターの名前などを返すため） | |
 
 テストの中のコメント `S05` などは、設計書 6.6 のテスト番号。
 

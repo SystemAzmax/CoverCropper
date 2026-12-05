@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:root="clr-namespace:WebDeza"
+        xmlns:res="clr-namespace:WebDeza.Resources"
         xmlns:vm="clr-namespace:WebDeza.ViewModels"
         xmlns:workspace="clr-namespace:WebDeza.Views.Workspace"
         mc:Ignorable="d"
@@ -128,6 +129,14 @@
                 <Separator />
                 <MenuItem Header="全体表示(_F)" InputGestureText="Ctrl+0" Command="{Binding ZoomToFitCommand}" />
                 <MenuItem Header="100%(_A)" InputGestureText="Ctrl+1" Command="{Binding ZoomToActualSizeCommand}" />
+                <!-- 表示の言語（設計書 F-16）。選んだ言語にチェックを付け、次の起動から切り替わる -->
+                <Separator />
+                <MenuItem x:Name="LanguageMenu" Header="{x:Static res:Strings.Menu_View_Language}">
+                    <MenuItem Header="{x:Static res:Strings.Menu_View_Language_Japanese}" Command="{Binding SelectLanguageCommand}"
+                              CommandParameter="ja" IsChecked="{Binding IsJapaneseSelected, Mode=OneWay}" />
+                    <MenuItem Header="{x:Static res:Strings.Menu_View_Language_English}" Command="{Binding SelectLanguageCommand}"
+                              CommandParameter="en" IsChecked="{Binding IsEnglishSelected, Mode=OneWay}" />
+                </MenuItem>
             </MenuItem>
             <!-- 区切りの後に、開いている画像の一覧（アクティブな画像に印）を、メニューを開くたびに作る（MainWindow.xaml.cs） -->
             <MenuItem x:Name="WindowMenu" Header="ウィンドウ(_W)" SubmenuOpened="OnWindowMenuOpened">

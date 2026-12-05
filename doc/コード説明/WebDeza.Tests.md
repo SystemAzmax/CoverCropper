@@ -14,11 +14,12 @@ webDeza 本体（ViewModel・サービス・View の計算）と、アプリ共�
 | フォルダ | 対象 | 主なファイル |
 |---|---|---|
 | `Core/` | WebDeza.Core | `AppLogTests`・`AppPathsTests`・`FileSizeFormatterTests`・`JsonSettingsServiceTests`・`OutputFileNamerTests` |
-| `Services/` | webDeza のサービス | `ExportServiceTests`・`ExportPreviewServiceTests`・`BatchExporterTests`・`FileCollectorTests`・`SettingsServiceTests`・`ParameterValuesJsonConverterTests`・`OpenFileFilterTests`・`AppAboutInfoTests`・`AppDisplayNameTests`・`AppInfoProviderTests`（この 3 つは StoreReleaseKit のひな形のまま）・`ThirdPartyNoticesTests`（ライセンス表示のファイルと csproj のパッケージ） |
+| `Services/` | webDeza のサービス | `ExportServiceTests`・`ExportPreviewServiceTests`・`BatchExporterTests`・`FileCollectorTests`・`SettingsServiceTests`・`ParameterValuesJsonConverterTests`・`OpenFileFilterTests`・`AppAboutInfoTests`・`AppDisplayNameTests`・`AppInfoProviderTests`（この 3 つは StoreReleaseKit のひな形のまま）・`ThirdPartyNoticesTests`（ライセンス表示のファイルと csproj のパッケージ）・`DisplayLanguageTests`（表示の言語の決め方。`Apply` を確かめるクラスは、プロセス全体の言語を変えるので並列にしない） |
+| `Resources/` | 画面の文字列 | `StringsResourceTests`（英語と日本語の resx のキーと `{0}` の番号がそろっているか、各言語の値が出るか） |
 | `ViewModels/` | ViewModel | `MainViewModel*Tests`（開く・コマンド・画像の一覧・比率・保存・一括保存・すぐかけるフィルターに分割）・`DocumentViewModelTests`・`FilterPanelViewModelTests`・`ExportDialog*Tests`・`ParameterViewModelTests` など |
 | `Views/` | View の計算（純粋関数） | `ViewTransformTests`・`WindowLayoutTests`・`SelectToolTests`・`ToolTests`・`EditorCanvasTests`・`FilterMenuLayoutTests`・`PreviewViewportTests`・`WindowPlacementTests`・`MainWindowXamlTests`（MainWindow.xaml と App.xaml を XML として読み、UI テストが頼る名前やスタイルの決まりを確かめる） |
 | 直下 | 登録と拡張 | `AppModulesTests`（標準の登録）・`ExtensionTests`（足すだけで画面に出ること） |
-| 直下 | 補助 | `Fakes.cs`・`TestSupport.cs` |
+| 直下 | 補助 | `Fakes.cs`・`TestSupport.cs`・`TestCulture.cs` |
 
 `MainViewModel` のテストは大きいので、機能ごとにファイルを分けている（`MainViewModelCommandTests` だけで約 50 件）。
 
@@ -30,6 +31,7 @@ webDeza 本体（ViewModel・サービス・View の計算）と、アプリ共�
 | `FakeDialogs`（`IDialogService`） | 出したエラー・確認の文を記録し、「開く」で返すパス・確認への答え・ダイアログで行うことを決めておける |
 | `FakeFilter`（`IImageFilter`） | パラメーター「量」だけのフィルター。呼ばれたときの状況（PixelScale など）を記録する |
 | `TempFolder` | テストごとの一時フォルダ |
+| `TestCulture` | `ModuleInitializer` で、テストの表示言語を `ja-JP` に固定する（日本語の文字列で判定するため。英語の Windows や CI でも同じ結果になる） |
 | `ManualTimeProvider` | 時刻を手で決める `TimeProvider`（UTC 固定。ファイル名の日時のテスト用） |
 
 ## 3. テストの書き方

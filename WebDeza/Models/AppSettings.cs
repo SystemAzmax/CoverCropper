@@ -37,6 +37,12 @@ public sealed class AppSettings
 
     /// <summary>保存のダイアログのプレビューの比較のしかた: true は「並べて比較」（既定）、false は「結果のみ」（設計書 F-09）</summary>
     public bool ExportPreviewSideBySide { get; set; } = true;
+
+    /// <summary>
+    /// 表示の言語: "ja"（日本語）・"en"（英語）。null は、選んでいない（Windows の表示言語に合わせる）。
+    /// メニュー［表示］→［言語 (Language)］で選び、次の起動から使う（設計書 F-16）
+    /// </summary>
+    public string? Language { get; set; }
 }
 
 /// <summary>書き出しの設定の保存する形。大きさは持たない（今の画像の大きさのまま書き出す。設計書 F-08）</summary>

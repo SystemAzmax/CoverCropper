@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -42,7 +43,17 @@ public partial class App : Application
         AppModules.Register(formats, filters, tools);
 
         // 設定は形式の登録の後に読む（形式 Id とオプションの検証に使うため）
-        var viewModel = new MainViewModel(formats, new SettingsService(formats), new DialogService(), log, tools, filters);
+        var settingsService = new SettingsService(formats);
+
+        // 表示の言語は、画面の文字列を作る前（ViewModel とウィンドウを作る前）に決める。起動中は変えない（設計書 F-16）。
+        // ViewModel も設定を読むが、言語はその前に要るので、ここで先に読む
+        var systemCulture = CultureInfo.CurrentUICulture;
+        var settingLanguage = settingsService.Load().Settings.Language;
+        var language = DisplayLanguage.Resolve(settingLanguage, systemCulture);
+        DisplayLanguage.Apply(language);
+        log.Write($"Display language: {language} (setting: {settingLanguage ?? "none"}, system: {systemCulture.Name})");
+
+        var viewModel = new MainViewModel(formats, settingsService, new DialogService(), log, tools, filters);
 
         var window = new MainWindow(viewModel);
         MainWindow = window;

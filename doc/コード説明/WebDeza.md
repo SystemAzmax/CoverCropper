@@ -19,7 +19,8 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 | `App.xaml(.cs)` | 起動。例外ハンドラー、登録、ViewModel とウィンドウの組み立て。`App.xaml` に色・スタイルのリソースをまとめてある |
 | `Assets/AppIcon.ico` | アイコン（`tools/IconGenerator` の `--app webdeza` で作る。`doc/BuildGuide.md`） |
 | `AppInfo.cs` | 製品名 `"webDeza"`（データフォルダ名などの識別子に使う。画面に出すアプリ名は `Services/AppInfoProvider`） |
-| `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M30） |
+| `Messages.cs` | 画面に出すメッセージ（設計書 4.7 の M01〜M32）。M32 はリソースから出す（ほかは実装計画書の 21-2 で移す） |
+| `Resources/Strings.resx`・`Strings.ja.resx` | 画面の文字列（英語が既定の言語、日本語はサテライト `ja\webDeza.resources.dll`。設計書 F-16）。ビルドのときに obj に型付きのクラス `WebDeza.Resources.Strings` ができる |
 | `ThirdPartyNotices.txt` | ［ヘルプ］→［ライセンス情報］で開くライセンス表示。手で直さず、`tools/notices/build-notices.sh` で作る（`doc/BuildGuide.md`） |
 | `Composition/AppModules.cs` | 登録の入口。形式・フィルターは `ImagingModules` に任せ、道具（選択・手のひら）をここで登録 |
 | `Models/AppSettings.cs` | 設定ファイルの形（`ExportSettingsData`・`SelectionAspectData`・`ColorText` も） |
@@ -57,8 +58,9 @@ MainWindow ──DataContext──▶ MainViewModel
 1. ログ（`AppLog`）を作り、未処理例外のハンドラーを 3 つ登録（CoverCropper と同じ形）
 2. `FormatRegistry`・`FilterRegistry`・`ToolRegistry` を作り、`AppModules.Register` で登録
 3. 設定は**形式の登録の後に**読む（形式 Id とオプションの検証に使うため）
-4. `new MainViewModel(formats, new SettingsService(formats), new DialogService(), log, tools, filters)`
-5. `new MainWindow(viewModel).Show()`、コマンドライン引数があれば `OpenPathsAsync`
+4. 表示の言語を決める（`DisplayLanguage.Resolve`。設定の `Language`、無ければ Windows の表示言語）。`DisplayLanguage.Apply` で `CurrentUICulture` に入れ、ログに書く。**画面の文字列を作る前に**決めるので、ViewModel より先に設定を読む（ViewModel も読むので 2 回読む）
+5. `new MainViewModel(formats, settingsService, new DialogService(), log, tools, filters)`
+6. `new MainWindow(viewModel).Show()`、コマンドライン引数があれば `OpenPathsAsync`
 
 ## 4. ViewModel
 
@@ -97,6 +99,7 @@ private Task CropAsync() { … }                     // → CropCommand（非同
 | 選択範囲の比率 | `AspectOptions`・`SelectedAspect`・`SwapAspectCommand` |
 | 保存 | `ExportCommand`・`ExportAllCommand`（保存のダイアログを開く） |
 | 閉じる・終了 | `CloseCommand`・`CloseAllCommand`・`ExitCommand`・`ConfirmExit()` |
+| 表示の言語 | `RunningLanguage`（今の画面の言語）・`SelectedLanguage`（次の起動で使う言語。メニューのチェック）・`SelectLanguageCommand`（設定に保存して M32） |
 
 ### 4.3 画像を開く流れ
 
@@ -199,6 +202,7 @@ ExportDialogViewModel
 | `FileCollector` | 開くパスの整理（フォルダは直下だけ・自然順・重複除去・上限） |
 | `NaturalStringComparer` | エクスプローラーと同じ自然順（`img2` < `img10`） |
 | `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25） |
+| `DisplayLanguage` | 表示の言語（`ja`・`en`）を決める（`Resolve`）・設定の値を確かめる（`Normalize`）・`CurrentUICulture` に入れる（`Apply`）。設計書 F-16 |
 | `ParameterValuesJsonConverter` | `ParameterValues` ⇔ `{ "quality": 85 }` の JSON。小数部の無い数値は long、ある数値は double |
 | `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズのダイアログ・既定のアプリで開く（`OpenWithDefaultApp`）。テストでは偽物に差し替える |
 | `AppAboutInfo`・`AppDisplayName`・`AppInfoProvider` | メニュー［ヘルプ］の「アプリの情報」（設計書 F-15）。StoreReleaseKit のひな形をコピーしたもので、キットと見比べやすいように、名前の付け方（`USER_GUIDE_BASE_URL` など）・コメント・テストのメソッド名（日本語）はひな形のまま。`AppInfoProvider.GetProductName()` が、ウィンドウとメッセージのタイトルに出すアプリ名（表示言語に合わせる）。バージョンは csproj の `<Version>`、著作権表記は `<Copyright>` から取る。使い方ガイドの URL（`USER_GUIDE_BASE_URL`）は、このリポジトリではなく公開リポジトリ `SystemAzmax/webDeza` の `docs`（このリポジトリは完成後にプライベートにするため） |
@@ -247,6 +251,7 @@ WPF には MDI が無いので自作している。
 | 道具 | `ICanvasToolFactory` と `ICanvasTool` を実装し、`Composition/AppModules.cs` に `tools.Register(...)` を 1 行。ボタンとキーは自動。ボタンのアイコンは `IconGlyph` に Segoe Fluent Icons の文字を返す（省くとキーの文字） |
 | 画像を変えるメニューの操作 | `MainViewModel` に `[RelayCommand]` を足し、中で `ApplyEditAsync(document, 名前, (image, token) => ..., ...)` を呼ぶ。`IsBusy` の `[NotifyCanExecuteChangedFor]` にもコマンドを足す |
 | メッセージ | `Messages.cs` に定数か関数を足す（設計書 4.7 の番号を付ける） |
+| 画面の文字列 | `Resources/Strings.resx`（英語）と `Strings.ja.resx`（日本語）の両方に同じキーを足し（`StringsResourceTests` が抜けを見つける）、XAML は `{x:Static res:Strings.キー}`、C# は `Strings.キー` で参照する。英語は設計書 F-16 の用語の対訳に従う |
 | 設定の項目 | `Models/AppSettings.cs` にプロパティを足し、`SettingsService.Load` で検証する（古い設定との互換は不要という方針） |
 
 ## 8. 注意点
@@ -255,5 +260,6 @@ WPF には MDI が無いので自作している。
 - **非同期の結果の捨て方**: プレビュー・保存サイズの計算は、新しい依頼で前を取り消し、結果を反映する前に「同じ画像・同じ条件か」を確かめる。
 - **閉じた画像への参照を残さない**（設計書 5.10-11）。イベントの購読を外す（`OnDocumentsChanged`・`CloseAll`）。大きな画像はメモリを多く使うため。
 - **Ctrl+Z の扱い**: 入力欄にフォーカスがあるときは、入力欄の文字の元に戻すになる（WPF の標準の動き。設計書 4.4）。
+- **XAML の `{x:Static res:Strings.…}`**: WPF は XAML をコンパイルするときに仮のプロジェクト（`*_wpftmp.csproj`）を作り、そこでは obj に作った `Strings` が見えない。そのため csproj で、XAML のコンパイルの前に `Strings` を作り（`GenerateStringsBeforeMarkup`）、仮のプロジェクトにだけコンパイルに足している。
 - **設定は書き換えてよい**（開発中）。exe を起動すると本物の `%APPDATA%\webDeza\settings.json` が変わる。
 - UI の変更は `WebDeza.UiTests`（FlaUI）にも影響する。UI テストはコントロールを `x:Name`（UI Automation の AutomationId になる）・表示名・コントロールの種類で探しているので、これらを変えたら UI テストも直す。D&D 中のハイライトは、色（`#3A96DD`）の画素を数えて確かめている（T03）ので、ハイライトの色を変えるときと、ワークスペースにこの色のものを足すとき（画像が無いときの案内など）は、`WebDezaApp.DropHighlightPixels` と合わせる。

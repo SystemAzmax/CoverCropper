@@ -19,6 +19,10 @@
          画面に出すアプリ名は Services\AppDisplayName.cs で決める -->
     <Version>1.0.0</Version>
     <Copyright>© 2026 SystemAzmax</Copyright>
+    <!-- 表示の言語（設計書 F-16）。Resources\Strings.resx が英語（既定の言語）で、日本語は Strings.ja.resx（ja\webDeza.resources.dll）。
+         パッケージのサテライトは日本語だけを配布物に入れる -->
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>ja</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,6 +39,26 @@
   <ItemGroup>
     <None Remove="doc\**" />
     <Resource Include="Assets\AppIcon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 画面の文字列（設計書 F-16）。ビルドのときに obj に WebDeza.Resources.Strings（public）を作り、
+         C# と XAML の {x:Static res:Strings.キー} から参照する -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>WebDeza.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- XAML の {x:Static} は、WPF が XAML のコンパイルのために作る仮のプロジェクト（*_wpftmp.csproj）で型を探す。
+       仮のプロジェクトには、ビルドの途中で作ったファイルが入らないので、XAML のコンパイルより前に Strings を作り、仮のプロジェクトにだけ足す
+       （本体のプロジェクトでは、ResGen が自分でコンパイルに足す） -->
+  <Target Name="GenerateStringsBeforeMarkup" BeforeTargets="MarkupCompilePass1" DependsOnTargets="PrepareResourceNames;ResGen" />
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('_wpftmp'))">
+    <Compile Include="$(IntermediateOutputPath)Strings.Designer.cs" />
   </ItemGroup>
 
   <ItemGroup>

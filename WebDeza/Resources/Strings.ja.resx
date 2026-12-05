@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- webDeza の画面の文字列（日本語）。キーは Strings.resx とそろえる（設計書 F-16） -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_View_Language" xml:space="preserve">
+    <value>言語 (Language)(_L)</value>
+  </data>
+  <data name="Menu_View_Language_Japanese" xml:space="preserve">
+    <value>日本語(_J)</value>
+  </data>
+  <data name="Menu_View_Language_English" xml:space="preserve">
+    <value>_English</value>
+  </data>
+  <data name="M32_LanguageChanged" xml:space="preserve">
+    <value>次の起動から表示の言語が切り替わります。
+The display language will change the next time you start webDeza.</value>
+  </data>
+</root>

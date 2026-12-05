@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- webDeza の画面の文字列（英語。既定の言語）。キーを足したら Strings.ja.resx にも同じキーを足す（設計書 F-16） -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_View_Language" xml:space="preserve">
+    <value>_Language</value>
+    <comment>メニュー［表示］→［言語 (Language)］。読めない言語の画面でも見つけられるように、日本語では英語を添える（Q21 ①）</comment>
+  </data>
+  <data name="Menu_View_Language_Japanese" xml:space="preserve">
+    <value>日本語(_J)</value>
+    <comment>言語の名前は、どの言語の画面でもその言語で書く</comment>
+  </data>
+  <data name="Menu_View_Language_English" xml:space="preserve">
+    <value>_English</value>
+    <comment>言語の名前は、どの言語の画面でもその言語で書く</comment>
+  </data>
+  <data name="M32_LanguageChanged" xml:space="preserve">
+    <value>The display language will change the next time you start webDeza.
+次の起動から表示の言語が切り替わります。</value>
+    <comment>M32。切り替えた先の言語によらず読めるように、英語と日本語の 2 行にする（Q21 ②）</comment>
+  </data>
+</root>

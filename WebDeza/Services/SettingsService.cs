@@ -106,6 +106,9 @@ public sealed class SettingsService
         settings.WindowHeight = PositiveOrNull(settings.WindowHeight);
         settings.ExportDialogWidth = PositiveOrNull(settings.ExportDialogWidth);
         settings.ExportDialogHeight = PositiveOrNull(settings.ExportDialogHeight);
+
+        // 表示の言語: 知らない値は、選んでいないことにする（Windows の表示言語に合わせる。設計書 F-16）
+        settings.Language = DisplayLanguage.Normalize(settings.Language);
     }
 
     private void ValidateExport(ExportSettingsData export, ISet<string> reported, IList<string> messages)

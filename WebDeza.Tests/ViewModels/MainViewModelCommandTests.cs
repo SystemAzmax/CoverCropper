@@ -1047,4 +1047,104 @@ public sealed class MainViewModelCommandTests : IDisposable
         Assert.Equal($"使い方ガイドを開けませんでした。\n\nURL: {AppInfoProvider.UserGuideUrl}\n詳細: 既定のブラウザーがありません。", message);
         Assert.Contains("Open user guide", File.ReadAllText(_temp.Combine("logs", "app.log")));
     }
+
+    // ---------------------------------------------------------------- 表示の言語（設計書 F-16。実装計画書 21-1）
+
+    private const string M32Japanese = "次の起動から表示の言語が切り替わります。\nThe display language will change the next time you start webDeza.";
+
+    /// <summary>設定ファイルに書いてある Language（ファイルが無ければ "no file"）</summary>
+    private string? SavedLanguage()
+    {
+        var path = _temp.Combine("settings.json");
+        if (!File.Exists(path)) return "no file";
+        return (string?)System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!["Language"];
+    }
+
+    [Fact]
+    public void Language_StartsWithRunningLanguageChecked()
+    {
+        // テストは日本語で動かす（TestCulture）。設定が無ければ、今の画面の言語にチェックを付ける
+        Assert.Equal("ja", _vm.RunningLanguage);
+        Assert.Equal("ja", _vm.SelectedLanguage);
+        Assert.True(_vm.IsJapaneseSelected);
+        Assert.False(_vm.IsEnglishSelected);
+        Assert.Null(_vm.Settings.Language);
+    }
+
+    [Fact]
+    public void SelectLanguage_Other_SavesSettingAndShowsM32()
+    {
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.True(_vm.SelectLanguageCommand.CanExecute("en"));
+
+        _vm.SelectLanguageCommand.Execute("en");
+
+        Assert.Equal("en", _vm.Settings.Language);
+        Assert.Equal("en", SavedLanguage());
+        Assert.Equal("en", _vm.SelectedLanguage);
+        Assert.True(_vm.IsEnglishSelected);
+        Assert.False(_vm.IsJapaneseSelected);
+        Assert.Contains(nameof(MainViewModel.IsEnglishSelected), changed);
+        Assert.Contains(nameof(MainViewModel.IsJapaneseSelected), changed);
+        Assert.Equal("ja", _vm.RunningLanguage);              // 今の画面は変わらない（次の起動から）
+        Assert.Equal(new[] { M32Japanese }, _dialogs.Infos);
+        Assert.Contains("Display language selected: en", File.ReadAllText(_temp.Combine("logs", "app.log")));
+    }
+
+    [Fact]
+    public void SelectLanguage_SameAsSelected_DoesNothing()
+    {
+        _vm.SelectLanguageCommand.Execute("ja");
+
+        Assert.Null(_vm.Settings.Language);                   // 選んでいないまま（Windows の表示言語に合わせる）
+        Assert.Equal("no file", SavedLanguage());
+        Assert.Empty(_dialogs.Infos);
+    }
+
+    [Fact]
+    public void SelectLanguage_BackToRunningLanguage_SavesWithoutM32()
+    {
+        // 英語を選んでから日本語に戻すと、次の起動も日本語のまま。もう切り替わらないので M32 は出さない
+        _vm.SelectLanguageCommand.Execute("en");
+        _vm.SelectLanguageCommand.Execute("ja");
+
+        Assert.Equal("ja", _vm.Settings.Language);
+        Assert.Equal("ja", SavedLanguage());
+        Assert.True(_vm.IsJapaneseSelected);
+        Assert.Equal(new[] { M32Japanese }, _dialogs.Infos);  // 英語を選んだときの 1 回だけ
+
+        _vm.SelectLanguageCommand.Execute("en");              // もう一度英語を選べば、また出す
+        Assert.Equal(2, _dialogs.Infos.Count);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("fr")]
+    [InlineData("EN")]
+    public void SelectLanguage_UnknownLanguage_DoesNothing(string? language)
+    {
+        _vm.SelectLanguageCommand.Execute(language);
+
+        Assert.Equal("ja", _vm.SelectedLanguage);
+        Assert.Null(_vm.Settings.Language);
+        Assert.Empty(_dialogs.Infos);
+    }
+
+    [Fact]
+    public void SelectLanguage_SettingDiffersFromRunningLanguage_ChecksSetting()
+    {
+        // 起動のときは App が設定の言語を表示言語に入れるので、ふつうは同じになる。違っていても、チェックは次の起動で使う設定の言語に付ける
+        File.WriteAllText(_temp.Combine("settings2.json"), """{ "Language": "en" }""");
+        var vm = new MainViewModel(_formats, new SettingsService(_formats, _temp.Combine("settings2.json")),
+            _dialogs, new AppLog(_temp.Combine("logs", "app.log")));
+        Assert.Equal("ja", vm.RunningLanguage);
+        Assert.Equal("en", vm.SelectedLanguage);
+        Assert.True(vm.IsEnglishSelected);
+
+        vm.SelectLanguageCommand.Execute("ja");
+
+        Assert.Equal("ja", vm.Settings.Language);
+        Assert.Empty(_dialogs.Infos);                         // 今の画面の言語に戻したので出さない
+    }
 }

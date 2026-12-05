@@ -285,7 +285,7 @@ public static class WebDezaSettings
     public static string FilePath => UiTestEnvironment.SettingsFile(UiTestEnvironment.WebDezaName);
 
     /// <summary>
-    /// 出力先と「開く」のフォルダ、保存の既定、選択範囲の比率、ウィンドウの位置と大きさを決める。
+    /// 出力先と「開く」のフォルダ、保存の既定、選択範囲の比率、ウィンドウの位置と大きさ、表示の言語（日本語）を決める。
     /// ウィンドウは、主モニターの左上から 240 px 離して置く（画面の端から 200 px 以内をクリックしないため）
     /// </summary>
     public static void Reset(string? lastOpenFolder = null)
@@ -306,6 +306,8 @@ public static class WebDezaSettings
         o["WindowWidth"] = 1440;
         o["WindowHeight"] = 900;
         o["WindowMaximized"] = false;
+        // UI テストはボタンやメニューを日本語の名前で探すので、Windows の表示言語によらず日本語で起動する（実装計画書 21-1。Q21 ⑦）
+        o["Language"] = "ja";
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         File.WriteAllText(FilePath, o.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }

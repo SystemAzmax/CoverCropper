@@ -1,3 +1,5 @@
+using WebDeza.Resources;
+
 namespace WebDeza;
 
 /// <summary>設計書 4.7 のメッセージ一覧（M03・M08・M10・M13・M18・M19・M22・M23 は欠番）</summary>
@@ -39,6 +41,12 @@ public static class Messages
     /// <summary>M31: ［ヘルプ］→［使い方］で、使い方ガイドを開けなかったとき（タイトル「使い方」。StoreReleaseKit の文）</summary>
     public static string M31_UserGuideOpenFailed(string url, string detail)
         => $"使い方ガイドを開けませんでした。\n\nURL: {url}\n詳細: {detail}";
+
+    /// <summary>
+    /// M32: メニュー［表示］→［言語 (Language)］で、今の画面と違う言語を選んだとき。
+    /// 切り替えた先の言語によらず読めるように、日本語と英語の 2 行にする（今の画面の言語を先にする。設計書 F-16）
+    /// </summary>
+    public static string M32_LanguageChanged => Strings.M32_LanguageChanged;
 
     /// <summary>M29: 開けなかった画像（1 行目に件数、続けてファイル名と理由を 1 行ずつ）</summary>
     public static string M29_OpenFailed(IReadOnlyList<(string FileName, string Reason)> failures)
