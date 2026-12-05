@@ -147,27 +147,27 @@
             </Style>
 
             <!--
-                ステータスバーの右の倍率の操作（設計書 4.2・F-03。実装計画書 23-2）。ツールバーより小さくして、ステータスバーの高さに収める。
+                ステータスバーの右の倍率の操作（設計書 4.2・F-03。実装計画書 23-2）。高さはスライダー（Fluent テーマの既定の 32）にそろえ、
+                文字はステータスバーの文字と同じ大きさ（既定の 14）、アイコンはツールバーと同じ 16 にする（12 では見にくかったため）。
                 ボタンとスライダーはフォーカスを取らない。入力欄はフォーカスを取る（数値を入れるため）
             -->
             <Style x:Key="StatusBarButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
-                <Setter Property="Height" Value="24" />
-                <Setter Property="MinWidth" Value="28" />
-                <Setter Property="Padding" Value="6,0" />
-                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="MinWidth" Value="32" />
+                <Setter Property="Padding" Value="8,0" />
             </Style>
 
             <!-- ステータスバーのアイコンのボタン。名前はツールチップに出し、UI Automation の名前は AutomationProperties.Name で付ける -->
             <Style x:Key="StatusBarIconButtonStyle" TargetType="Button" BasedOn="{StaticResource StatusBarButtonStyle}">
-                <Setter Property="Width" Value="28" />
+                <Setter Property="Width" Value="32" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}" />
-                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontSize" Value="16" />
             </Style>
 
             <Style x:Key="StatusBarSeparatorStyle" TargetType="Border">
                 <Setter Property="Width" Value="1" />
-                <Setter Property="Margin" Value="6,5" />
+                <Setter Property="Margin" Value="6,8" />
                 <Setter Property="Background" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
             </Style>
 
@@ -184,13 +184,12 @@
                 <Setter Property="Margin" Value="4,0" />
             </Style>
 
-            <!-- 倍率の入力欄（右寄せ。Fluent テーマの入力欄より低くして、ステータスバーの高さに収める） -->
+            <!-- 倍率の入力欄（右寄せ。高さと文字の大きさは、ボタンと同じ） -->
             <Style x:Key="ZoomInputStyle" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                <Setter Property="Width" Value="76" />
+                <Setter Property="Width" Value="84" />
                 <Setter Property="MinHeight" Value="0" />
-                <Setter Property="Height" Value="24" />
-                <Setter Property="Padding" Value="6,0" />
-                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="8,0" />
                 <Setter Property="TextAlignment" Value="Right" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="MaxLength" Value="10" />
