@@ -180,7 +180,8 @@ public Task ApplyEditAsync(string name,
 | `SettingsCategoryDialogViewModel` | 設定の項目のまとまりを選ぶダイアログ（チェックボックス。1 つも選ばないと押せない）。タイトル・説明・ボタンの文字を変えて、既定値に戻す（`ForReset`。最初はすべてオフ）と読み込み（`ForImport`。ファイルにあるまとまりだけで、最初はすべてオン）で使う |
 | `NameInputDialogViewModel` | 名前を入れるダイアログ（プリセットの名前。`PresetName` の規則に合わないと［OK］が無効で、理由を出す） |
 | `ToolItemViewModel` | 道具のボタン 1 つ |
-| `WindowArrangement`・`ZoomAction` | View へのイベントで渡す列挙型 |
+| `WindowArrangement`・`ZoomAction` | View へのイベントで渡す列挙型。ズームは `ZoomRequest`（`ZoomAction` と、`ToPercent` のときの倍率）で渡す |
+| `ZoomSlider`・`ZoomPercentParser` | ステータスバーの倍率のスライダーの換算（対数の目盛り。位置は 0〜1）と、倍率の入力欄の読み取り（全角も読み、範囲に収める）。画面を使わずにテストできる static クラス |
 
 ## 5. 保存（Services）
 
@@ -235,8 +236,8 @@ WPF には MDI が無いので自作している。
 
 | 型 | 役割 |
 |---|---|
-| `EditorCanvas`（`FrameworkElement`、`ICanvasHost`） | 市松模様・表示用画像・選択範囲の縁を `OnRender` で描く。ホイールのズーム、中ボタン・Space+ドラッグのパンはキャンバスが処理し、それ以外のマウスとキーは今の道具に渡す |
-| `ViewTransform`（record struct） | 表示倍率と位置。`Fit`・`ZoomAt`・`ClampPan`・`ImageToView`・`ViewToImage`。100% は「画像 1 px = 画面の 1 物理ピクセル」なので DPI を考える |
+| `EditorCanvas`（`FrameworkElement`、`ICanvasHost`） | 市松模様・表示用画像・選択範囲の縁を `OnRender` で描く。ホイールのズーム、中ボタン・Space+ドラッグのパンはキャンバスが処理し、それ以外のマウスとキーは今の道具に渡す。描くたびに、今の倍率とズームできる範囲（%）を `ZoomPercent`・`MinZoomPercent`・`MaxZoomPercent` に書き、`DocumentViewModel` に渡す（OneWayToSource）。`ZoomToPercent` で指定の倍率にする |
+| `ViewTransform`（record struct） | 表示倍率と位置。`Fit`・`ZoomAt`・`ZoomTo`（倍率を指定）・`ClampPan`・`ImageToView`・`ViewToImage`・`PercentRange`（ズームできる範囲を % で）。100% は「画像 1 px = 画面の 1 物理ピクセル」なので DPI を考える |
 | `IEditorSession` | 道具から見た画像（大きさ・選択範囲・規則・変更通知）。`DocumentViewModel` が実装 |
 | `ICanvasHost` | 道具から見たキャンバス（今の表示・DPI・描き直し・パン・キャプチャ） |
 | `ICanvasToolFactory` / `ICanvasTool` | 道具の種類（Id・名前・キー・ボタンのアイコン（省略できる）。全画像で共通）/ 道具の実体（キャンバスごと） |

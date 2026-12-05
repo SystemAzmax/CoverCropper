@@ -46,12 +46,31 @@ public readonly record struct ViewTransform(double Scale, double OffsetX, double
     public ViewTransform ZoomAt(Point viewPoint, double factor, double minScale, double maxScale)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(factor);
+        return ZoomTo(viewPoint, Scale * factor, minScale, maxScale);
+    }
+
+    /// <summary>
+    /// viewPoint（画面の点）を中心に、倍率を scale にする（ステータスバーのスライダーと倍率の入力欄。設計書 F-03）。
+    /// 倍率は [minScale, maxScale] に収める。その点の下にある画像の点は、ズームの前後で変わらない
+    /// </summary>
+    public ViewTransform ZoomTo(Point viewPoint, double scale, double minScale, double maxScale)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minScale);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxScale, minScale);
 
-        double scale = Math.Clamp(Scale * factor, minScale, maxScale);
+        double clamped = Math.Clamp(scale, minScale, maxScale);
         var image = ViewToImage(viewPoint);
-        return new ViewTransform(scale, viewPoint.X - image.X * scale, viewPoint.Y - image.Y * scale);
+        return new ViewTransform(clamped, viewPoint.X - image.X * clamped, viewPoint.Y - image.Y * clamped);
+    }
+
+    /// <summary>表示倍率（%）を Scale にする（ZoomPercent の逆）</summary>
+    /// <param name="percent">表示倍率（%。100% = 画像の 1 px が 1 物理ピクセル）</param>
+    /// <param name="dpiScale">1 DIP あたりの物理ピクセル</param>
+    public static double ScaleFromPercent(double percent, double dpiScale)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpiScale);
+        return percent / 100 / dpiScale;
     }
 
     /// <summary>表示位置を delta（DIP）だけ動かす（パン）。範囲に収めるのは ClampPan</summary>
@@ -86,6 +105,15 @@ public readonly record struct ViewTransform(double Scale, double OffsetX, double
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fitScale);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpiScale);
         return (Math.Min(fitScale, 0.1 / dpiScale), 32 / dpiScale);
+    }
+
+    /// <summary>ズームできる倍率の範囲を、表示倍率（%）で返す（ScaleRange と同じ範囲。ステータスバーのスライダーと入力欄に使う）</summary>
+    /// <param name="fitScale">全体表示の倍率（Scale）</param>
+    /// <param name="dpiScale">1 DIP あたりの物理ピクセル</param>
+    public static (double Min, double Max) PercentRange(double fitScale, double dpiScale)
+    {
+        var (min, max) = ScaleRange(fitScale, dpiScale);
+        return (min * dpiScale * 100, max * dpiScale * 100);
     }
 
     /// <summary>

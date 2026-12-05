@@ -118,6 +118,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IEditorSession
     [ObservableProperty]
     private double _zoomPercent;
 
+    /// <summary>
+    /// 子ウィンドウのキャンバスでズームできる最小の倍率（%。全体表示の倍率と 10% の小さい方。設計書 F-03）。
+    /// キャンバスが書く、ステータスバーのスライダーと倍率の入力欄のための値で、0 なら不明。子ウィンドウの大きさで変わる
+    /// </summary>
+    [ObservableProperty]
+    private double _minZoomPercent;
+
+    /// <summary>子ウィンドウのキャンバスでズームできる最大の倍率（%。3200%）。キャンバスが書く値で、0 なら不明</summary>
+    [ObservableProperty]
+    private double _maxZoomPercent;
+
     /// <summary>アクティブな画像か（MainViewModel が ActiveDocument に合わせて入れる。メニュー［ウィンドウ］の一覧の印に使う）</summary>
     [ObservableProperty]
     private bool _isActive;

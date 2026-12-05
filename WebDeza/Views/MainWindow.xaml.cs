@@ -184,11 +184,11 @@ public partial class MainWindow : Window
 
     // ---------------------------------------------------------------- ズーム（メニュー［表示］・ツールバー）
 
-    /// <summary>メニューとツールバーのズームは、アクティブな画像の子ウィンドウのキャンバスに伝える（設計書 5.6）</summary>
-    private void OnZoomRequested(object? sender, ZoomAction action)
+    /// <summary>メニュー・ツールバー・ステータスバーのズームは、アクティブな画像の子ウィンドウのキャンバスに伝える（設計書 5.6）</summary>
+    private void OnZoomRequested(object? sender, ZoomRequest request)
     {
         if (_vm.ActiveDocument is { } document && Workspace.GetWindow(document) is { } window)
-            window.Canvas.Zoom(action);
+            window.Canvas.Zoom(request);
     }
 
     // ---------------------------------------------------------------- メニュー［ウィンドウ］

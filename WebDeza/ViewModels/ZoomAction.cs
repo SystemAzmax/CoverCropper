@@ -14,4 +14,17 @@ public enum ZoomAction
 
     /// <summary>100%（画像の 1 px = 1 物理ピクセル）</summary>
     ActualSize,
+
+    /// <summary>
+    /// 指定の倍率（中央が中心。ステータスバーのスライダーと倍率の入力欄。倍率は ZoomRequest.Percent）。
+    /// 保存のダイアログのプレビューでは使わない
+    /// </summary>
+    ToPercent,
+}
+
+/// <summary>ズームの依頼（MainViewModel.ZoomRequested）。Percent は ToPercent のときの倍率（%）で、ほかのときは 0</summary>
+public readonly record struct ZoomRequest(ZoomAction Action, double Percent = 0)
+{
+    /// <summary>指定の倍率（%）にする依頼</summary>
+    public static ZoomRequest ToPercent(double percent) => new(ZoomAction.ToPercent, percent);
 }

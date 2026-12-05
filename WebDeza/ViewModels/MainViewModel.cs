@@ -100,7 +100,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasImage), nameof(WindowTitle), nameof(StatusText), nameof(IsEditPanelEnabled),
         nameof(UndoHeader), nameof(RedoHeader), nameof(UndoToolTip), nameof(RedoToolTip))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(ZoomInCommand), nameof(ZoomOutCommand),
-        nameof(ZoomToFitCommand), nameof(ZoomToActualSizeCommand), nameof(SelectToolCommand),
+        nameof(ZoomToFitCommand), nameof(ZoomToActualSizeCommand), nameof(ZoomToPercentCommand), nameof(SelectToolCommand),
         nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand), nameof(CropCommand),
         nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
@@ -111,7 +111,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEditPanelEnabled))]
     [NotifyCanExecuteChangedFor(nameof(OpenCommand), nameof(CloseCommand), nameof(ExitCommand),
-        nameof(ZoomInCommand), nameof(ZoomOutCommand), nameof(ZoomToFitCommand), nameof(ZoomToActualSizeCommand),
+        nameof(ZoomInCommand), nameof(ZoomOutCommand), nameof(ZoomToFitCommand), nameof(ZoomToActualSizeCommand), nameof(ZoomToPercentCommand),
         nameof(SelectToolCommand), nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand),
         nameof(CropCommand), nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
@@ -454,25 +454,34 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>
     /// ズームを頼まれた（ズームの状態は子ウィンドウのキャンバスが持つので、メインウィンドウが受けて、アクティブな画像のキャンバスに伝える。設計書 5.6）
     /// </summary>
-    public event EventHandler<ZoomAction>? ZoomRequested;
+    public event EventHandler<ZoomRequest>? ZoomRequested;
 
     private bool CanZoom => !IsBusy && ActiveDocument is not null;
 
     /// <summary>［表示］→［表示拡大］ / ツールバー［＋］ / Ctrl++（中央が中心）</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
-    private void ZoomIn() => ZoomRequested?.Invoke(this, ZoomAction.In);
+    private void ZoomIn() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.In));
 
     /// <summary>［表示］→［表示縮小］ / ツールバー［－］ / Ctrl+-（中央が中心）</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
-    private void ZoomOut() => ZoomRequested?.Invoke(this, ZoomAction.Out);
+    private void ZoomOut() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.Out));
 
     /// <summary>［表示］→［全体表示］ / ツールバー［全体］ / Ctrl+0</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
-    private void ZoomToFit() => ZoomRequested?.Invoke(this, ZoomAction.Fit);
+    private void ZoomToFit() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.Fit));
 
     /// <summary>［表示］→［100%］ / ツールバー［100%］ / Ctrl+1</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
-    private void ZoomToActualSize() => ZoomRequested?.Invoke(this, ZoomAction.ActualSize);
+    private void ZoomToActualSize() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.ActualSize));
+
+    /// <summary>
+    /// 指定の倍率（%）にする（中央が中心。ステータスバーのスライダーと倍率の入力欄。設計書 F-03）。
+    /// 範囲（DocumentViewModel.MinZoomPercent〜MaxZoomPercent）に収めるのはキャンバス
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanZoomToPercent))]
+    private void ZoomToPercent(double percent) => ZoomRequested?.Invoke(this, ZoomRequest.ToPercent(percent));
+
+    private bool CanZoomToPercent(double percent) => CanZoom && double.IsFinite(percent) && percent > 0;
 
     // ---------------------------------------------------------------- 道具（設計書 F-03。全画像で共通）
 

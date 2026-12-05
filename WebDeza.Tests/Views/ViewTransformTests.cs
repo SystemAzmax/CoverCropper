@@ -266,6 +266,75 @@ public class ViewTransformTests
         Assert.True(bounds.Left <= 0 && bounds.Right >= 1000 && bounds.Top <= 0 && bounds.Bottom >= 600);
     }
 
+    // ---------------------------------------------------------------- 23-1: 倍率の指定（V56）
+
+    [Theory]
+    [InlineData(0.25, 1.0)]  // 拡大
+    [InlineData(3.0, 0.5)]   // 縮小
+    [InlineData(0.5, 0.5)]   // 同じ倍率
+    public void ZoomTo_SetsScaleAndKeepsImagePointUnderViewPoint(double fromScale, double toScale)
+    {
+        var view = new ViewTransform(fromScale, -120, 35);
+        var point = new Point(500, 300);
+        var imageBefore = view.ViewToImage(point);
+
+        var zoomed = view.ZoomTo(point, toScale, minScale: 0.01, maxScale: 32);
+
+        Assert.Equal(toScale, zoomed.Scale, 12);
+        var imageAfter = zoomed.ViewToImage(point);
+        Assert.Equal(imageBefore.X, imageAfter.X, 9);
+        Assert.Equal(imageBefore.Y, imageAfter.Y, 9);
+    }
+
+    [Theory]
+    [InlineData(100.0, 32.0)]  // 最大より大きい → 最大
+    [InlineData(0.001, 0.1)]   // 最小より小さい → 最小
+    public void ZoomTo_OutOfRange_IsClamped(double scale, double expected)
+    {
+        var zoomed = new ViewTransform(1, 0, 0).ZoomTo(new Point(10, 10), scale, minScale: 0.1, maxScale: 32);
+
+        Assert.Equal(expected, zoomed.Scale, 12);
+    }
+
+    [Fact]
+    public void ZoomTo_NotPositiveScale_Throws()
+    {
+        var view = new ViewTransform(1, 0, 0);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.ZoomTo(new Point(), 0, 0.1, 32));
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.ZoomTo(new Point(), -1, 0.1, 32));
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(2.0)]
+    public void ScaleFromPercent_IsInverseOfZoomPercent(double dpiScale)
+    {
+        foreach (double percent in new[] { 6.5, 37, 100, 150, 3200 })
+        {
+            double scale = ViewTransform.ScaleFromPercent(percent, dpiScale);
+            Assert.Equal(percent, new ViewTransform(scale, 0, 0).ZoomPercent(dpiScale), 9);
+        }
+        Assert.Equal(1 / dpiScale, ViewTransform.ScaleFromPercent(100, dpiScale), 12); // 100% = 1 px が 1 物理ピクセル
+    }
+
+    [Theory]
+    [InlineData(0.05, 1.0, 5.0)]    // 全体表示が 10% より小さい → 最小は全体表示の倍率
+    [InlineData(0.5, 1.0, 10.0)]    // 全体表示が 10% より大きい → 最小は 10%
+    [InlineData(0.05, 1.5, 7.5)]    // 高 DPI では、% を物理ピクセルで数える
+    [InlineData(0.5, 1.5, 10.0)]
+    public void PercentRange_IsScaleRangeInPercent(double fitScale, double dpiScale, double min)
+    {
+        var range = ViewTransform.PercentRange(fitScale, dpiScale);
+
+        Assert.Equal(min, range.Min, 9);
+        Assert.Equal(3200, range.Max, 9);
+        var scales = ViewTransform.ScaleRange(fitScale, dpiScale);
+        Assert.Equal(new ViewTransform(scales.Min, 0, 0).ZoomPercent(dpiScale), range.Min, 9);
+    }
+
     // ---------------------------------------------------------------- 8-3: パン
 
     [Fact]

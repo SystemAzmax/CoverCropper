@@ -46,6 +46,12 @@ public sealed class EditorCanvas : FrameworkElement, ICanvasHost
     public static readonly DependencyProperty ZoomPercentProperty = DependencyProperty.Register(
         nameof(ZoomPercent), typeof(double), typeof(EditorCanvas), new FrameworkPropertyMetadata(0.0));
 
+    public static readonly DependencyProperty MinZoomPercentProperty = DependencyProperty.Register(
+        nameof(MinZoomPercent), typeof(double), typeof(EditorCanvas), new FrameworkPropertyMetadata(0.0));
+
+    public static readonly DependencyProperty MaxZoomPercentProperty = DependencyProperty.Register(
+        nameof(MaxZoomPercent), typeof(double), typeof(EditorCanvas), new FrameworkPropertyMetadata(0.0));
+
     public static readonly DependencyProperty CheckerLightColorProperty = DependencyProperty.Register(
         nameof(CheckerLightColor), typeof(Color), typeof(EditorCanvas),
         new FrameworkPropertyMetadata(Colors.White, FrameworkPropertyMetadataOptions.AffectsRender, OnCheckerColorChanged));
@@ -116,6 +122,23 @@ public sealed class EditorCanvas : FrameworkElement, ICanvasHost
     {
         get => (double)GetValue(ZoomPercentProperty);
         set => SetValue(ZoomPercentProperty, value);
+    }
+
+    /// <summary>
+    /// ズームできる最小の倍率（%。全体表示の倍率と 10% の小さい方。設計書 F-03）。画像が無ければ 0。
+    /// キャンバスが描くたびに書き、ステータスバーのスライダーと倍率の入力欄のために OneWayToSource で ViewModel に渡す
+    /// </summary>
+    public double MinZoomPercent
+    {
+        get => (double)GetValue(MinZoomPercentProperty);
+        set => SetValue(MinZoomPercentProperty, value);
+    }
+
+    /// <summary>ズームできる最大の倍率（%。3200%）。画像が無ければ 0。MinZoomPercent と同じく ViewModel に渡す</summary>
+    public double MaxZoomPercent
+    {
+        get => (double)GetValue(MaxZoomPercentProperty);
+        set => SetValue(MaxZoomPercentProperty, value);
     }
 
     /// <summary>全体表示か（ズームしていない）</summary>
@@ -209,7 +232,14 @@ public sealed class EditorCanvas : FrameworkElement, ICanvasHost
     /// <summary>今の倍率と位置（全体表示なら、今の大きさでの全体表示）</summary>
     private ViewTransform CurrentView(DisplayImage image) => _zoomed ?? FitView(image);
 
-    /// <summary>メニュー［表示］とツールバーのズーム（中央が中心）</summary>
+    /// <summary>メニュー［表示］・ツールバー・ステータスバーのズーム（中央が中心）</summary>
+    public void Zoom(ZoomRequest request)
+    {
+        if (request.Action == ZoomAction.ToPercent) ZoomToPercent(request.Percent);
+        else Zoom(request.Action);
+    }
+
+    /// <summary>メニュー［表示］とツールバーのズーム（中央が中心）。ToPercent は倍率が要るので、Zoom(ZoomRequest) で頼む</summary>
     public void Zoom(ZoomAction action)
     {
         if (Image is not { } image) return;
@@ -231,12 +261,26 @@ public sealed class EditorCanvas : FrameworkElement, ICanvasHost
         }
     }
 
+    /// <summary>
+    /// 中央を中心に、倍率を percent（%）にする（ステータスバーのスライダーと倍率の入力欄。設計書 F-03）。
+    /// 範囲（MinZoomPercent〜MaxZoomPercent）の外は範囲に収める。0 以下と数でない値は何もしない
+    /// </summary>
+    public void ZoomToPercent(double percent)
+    {
+        if (!double.IsFinite(percent) || percent <= 0) return;
+        ZoomTo(ViewCenter, _ => ViewTransform.ScaleFromPercent(percent, DpiScale));
+    }
+
     /// <summary>viewPoint を中心に、倍率を factor 倍にする（範囲は「全体表示の倍率と 10% の小さい方」〜 3200%）</summary>
-    public void ZoomAt(Point viewPoint, double factor)
+    public void ZoomAt(Point viewPoint, double factor) => ZoomTo(viewPoint, scale => scale * factor);
+
+    /// <summary>viewPoint を中心に、倍率（Scale）を、今の倍率から newScale で決めた値にする（範囲に収める）</summary>
+    private void ZoomTo(Point viewPoint, Func<double, double> newScale)
     {
         if (Image is not { } image || RenderSize.Width <= 0 || RenderSize.Height <= 0) return;
         var (min, max) = ViewTransform.ScaleRange(FitView(image).Scale, DpiScale);
-        _zoomed = CurrentView(image).ZoomAt(viewPoint, factor, min, max)
+        var current = CurrentView(image);
+        _zoomed = current.ZoomTo(viewPoint, newScale(current.Scale), min, max)
             .ClampPan(RenderSize, image.ImageWidth, image.ImageHeight);
         // パン中にズームしたら、パンの起点を今の位置と表示にし直す（次に動かしたときにズームを打ち消さないため）
         if (_pan is { } pan) _pan = (Mouse.GetPosition(this), _zoomed.Value, pan.Button);
@@ -446,14 +490,14 @@ public sealed class EditorCanvas : FrameworkElement, ICanvasHost
 
         if (Image is not { } image)
         {
-            UpdateZoomPercent(0);
+            UpdateZoomPercent(0, (0, 0));
             return;
         }
         double dpiScale = DpiScale;
         // 位置は物理ピクセルの境目にそろえて描く（ズーム中も、画素がにじまないように）
         var view = CurrentView(image).SnapToPixels(dpiScale);
         var rect = view.ImageBounds(image.ImageWidth, image.ImageHeight);
-        UpdateZoomPercent(view.ZoomPercent(dpiScale));
+        UpdateZoomPercent(view.ZoomPercent(dpiScale), ViewTransform.PercentRange(FitView(image).Scale, dpiScale));
 
         // 透過のある画像だけ、下に市松模様を描く（模様は画像の左上からそろえる。拡大中は、見えている所だけ）
         if (!image.IsOpaque)
@@ -486,8 +530,11 @@ public sealed class EditorCanvas : FrameworkElement, ICanvasHost
         }
     }
 
-    private void UpdateZoomPercent(double percent)
+    /// <summary>今の倍率と、ズームできる範囲（%）を書く（変わったときだけ。ViewModel に渡すため）</summary>
+    private void UpdateZoomPercent(double percent, (double Min, double Max) range)
     {
+        if (MinZoomPercent != range.Min) SetCurrentValue(MinZoomPercentProperty, range.Min);
+        if (MaxZoomPercent != range.Max) SetCurrentValue(MaxZoomPercentProperty, range.Max);
         if (ZoomPercent != percent) SetCurrentValue(ZoomPercentProperty, percent);
     }
 

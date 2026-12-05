@@ -786,8 +786,8 @@ public sealed class MainViewModelCommandTests : IDisposable
     [Fact]
     public async Task Zoom_WithImage_RequestsActionForActiveCanvas()
     {
-        var requests = new List<ZoomAction>();
-        _vm.ZoomRequested += (_, action) => requests.Add(action);
+        var requests = new List<ZoomRequest>();
+        _vm.ZoomRequested += (_, request) => requests.Add(request);
         await _vm.LoadAsync(CreateFile("a.fake"));
 
         Assert.True(_vm.ZoomInCommand.CanExecute(null));
@@ -796,7 +796,75 @@ public sealed class MainViewModelCommandTests : IDisposable
         _vm.ZoomToFitCommand.Execute(null);
         _vm.ZoomToActualSizeCommand.Execute(null);
 
-        Assert.Equal(new[] { ZoomAction.In, ZoomAction.Out, ZoomAction.Fit, ZoomAction.ActualSize }, requests);
+        Assert.Equal(new ZoomRequest[] { new(ZoomAction.In), new(ZoomAction.Out), new(ZoomAction.Fit), new(ZoomAction.ActualSize) }, requests);
+    }
+
+    // ---------------------------------------------------------------- 倍率の指定（23-1。V56）
+
+    [Fact]
+    public async Task ZoomToPercent_WithImage_RequestsPercentForActiveCanvas()
+    {
+        var requests = new List<ZoomRequest>();
+        _vm.ZoomRequested += (_, request) => requests.Add(request);
+        await _vm.LoadAsync(CreateFile("a.fake"));
+
+        Assert.True(_vm.ZoomToPercentCommand.CanExecute(150.0));
+        _vm.ZoomToPercentCommand.Execute(150.0);
+        _vm.ZoomToPercentCommand.Execute(6.5);
+
+        Assert.Equal(new[] { ZoomRequest.ToPercent(150), ZoomRequest.ToPercent(6.5) }, requests);
+        Assert.Equal(ZoomAction.ToPercent, requests[0].Action);
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(-10.0)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public async Task ZoomToPercent_NotPositiveOrNotFinite_CannotExecute(double percent)
+    {
+        await _vm.LoadAsync(CreateFile("a.fake"));
+
+        Assert.False(_vm.ZoomToPercentCommand.CanExecute(percent));
+        Assert.False(_vm.ZoomToPercentCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task ZoomToPercent_DisabledWithoutImageAndWhileLoading()
+    {
+        Assert.False(_vm.ZoomToPercentCommand.CanExecute(100.0)); // 画像が無い
+
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        var gate = new ManualResetEventSlim();
+        _fake.OnDecode = () => gate.Wait(TimeSpan.FromSeconds(10));
+        var changed = 0;
+        _vm.ZoomToPercentCommand.CanExecuteChanged += (_, _) => changed++;
+
+        var loading = _vm.LoadAsync(CreateFile("b.fake"));
+        Assert.False(_vm.ZoomToPercentCommand.CanExecute(100.0));
+        gate.Set();
+        await loading;
+        Assert.True(_vm.ZoomToPercentCommand.CanExecute(100.0));
+        Assert.True(changed >= 2);
+
+        _vm.CloseAllCommand.Execute(null);
+        Assert.False(_vm.ZoomToPercentCommand.CanExecute(100.0));
+    }
+
+    [Fact]
+    public async Task ZoomRange_IsWrittenByCanvasToDocument()
+    {
+        // キャンバスが書く値（画面に出すのは 23-2）。開いたばかりは 0（不明）
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        var document = _vm.ActiveDocument!;
+        Assert.Equal((0.0, 0.0), (document.MinZoomPercent, document.MaxZoomPercent));
+
+        var changed = new List<string?>();
+        document.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        document.MinZoomPercent = 6.25;
+        document.MaxZoomPercent = 3200;
+
+        Assert.Equal(new[] { nameof(DocumentViewModel.MinZoomPercent), nameof(DocumentViewModel.MaxZoomPercent) }, changed);
     }
 
     [Fact]
