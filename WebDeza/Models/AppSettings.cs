@@ -43,6 +43,74 @@ public sealed class AppSettings
     /// メニュー［表示］→［言語 (Language)］で選び、次の起動から使う（設計書 F-16）
     /// </summary>
     public string? Language { get; set; }
+
+    /// <summary>保存のプリセット（保存のダイアログで名前を付けて保存したもの。設計書 F-17）。保存した順</summary>
+    public List<ExportPresetData> ExportPresets { get; set; } = new();
+
+    /// <summary>フィルターのプリセット（編集パネルで名前を付けて保存したもの。設計書 F-17）。保存した順</summary>
+    public List<FilterPresetData> FilterPresets { get; set; } = new();
+}
+
+/// <summary>
+/// 保存のプリセット（設計書 F-17）: 名前と、形式・その形式のオプション・品質の決め方と上限・背景色。
+/// 出力先は入れない（保存する場所は、そのときどきで決めるため。Q23 ②）
+/// </summary>
+public sealed class ExportPresetData
+{
+    /// <summary>名前（前後の空白を除いて 1〜50 文字。保存のプリセットの中で重ならない。PresetName）</summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>形式の Id</summary>
+    public string FormatId { get; set; } = "jpeg";
+
+    /// <summary>その形式のオプション</summary>
+    public ParameterValues? Options { get; set; }
+
+    /// <summary>品質の決め方が「ファイルサイズの上限を指定」か</summary>
+    public bool UseSizeLimit { get; set; }
+
+    /// <summary>ファイルサイズの上限（KB）。「品質を指定」のときも値は持つ</summary>
+    public long SizeLimitKB { get; set; } = ExportSettingsData.DefaultSizeLimitKB;
+
+    /// <summary>背景色（#RRGGBB）</summary>
+    public string Background { get; set; } = "#FFFFFF";
+}
+
+/// <summary>フィルターのプリセット（設計書 F-17）: 名前・フィルターの Id・パラメーターの値</summary>
+public sealed class FilterPresetData
+{
+    /// <summary>名前（前後の空白を除いて 1〜50 文字。同じフィルターのプリセットの中で重ならない。PresetName）</summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>フィルターの Id</summary>
+    public string FilterId { get; set; } = "";
+
+    /// <summary>パラメーターの値</summary>
+    public ParameterValues? Values { get; set; }
+}
+
+/// <summary>プリセットの名前と数の決まり（設計書 F-17。Q23 ⑦）</summary>
+public static class PresetName
+{
+    /// <summary>名前の長さの上限（文字。絵文字などの組み合わせた文字も 1 文字と数える）</summary>
+    public const int MaxLength = 50;
+
+    /// <summary>プリセットの数の上限（保存のプリセットとフィルターのプリセットの、それぞれ）</summary>
+    public const int MaxCount = 100;
+
+    /// <summary>名前を比べる方法（大文字と小文字は区別しない。「Web」と「WEB」を別のプリセットとして並べないため）</summary>
+    public static StringComparer Comparer => StringComparer.OrdinalIgnoreCase;
+
+    /// <summary>
+    /// 名前として使える形（前後の空白を除いたもの）。空・空白だけ・50 文字を超える・改行やタブなどの制御文字を含むときは null
+    /// </summary>
+    public static string? Normalize(string? name)
+    {
+        var trimmed = name?.Trim();
+        if (string.IsNullOrEmpty(trimmed)) return null;
+        if (trimmed.Any(char.IsControl)) return null;
+        return new System.Globalization.StringInfo(trimmed).LengthInTextElements <= MaxLength ? trimmed : null;
+    }
 }
 
 /// <summary>書き出しの設定の保存する形。大きさは持たない（今の画像の大きさのまま書き出す。設計書 F-08）</summary>

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using WebDeza.Core;
+using WebDeza.Imaging.Filters;
 using WebDeza.Imaging.Formats;
 using WebDeza.Imaging.Parameters;
 using WebDeza.Models;
@@ -29,18 +30,22 @@ public sealed class SettingsService
     };
 
     private readonly FormatRegistry _formats;
+    private readonly FilterRegistry _filters;
     private readonly JsonSettingsService<AppSettings> _file;
 
     /// <param name="formats">形式レジストリ（形式の Id とオプションの検証に使う）</param>
-    public SettingsService(FormatRegistry formats)
-        : this(formats, AppPaths.GetSettingsFile(AppInfo.ProductName)) { }
+    /// <param name="filters">フィルターレジストリ（フィルターのプリセットの検証に使う。null ならフィルターは登録されていないものとして扱う）</param>
+    public SettingsService(FormatRegistry formats, FilterRegistry? filters = null)
+        : this(formats, AppPaths.GetSettingsFile(AppInfo.ProductName), filters) { }
 
     /// <param name="formats">形式レジストリ（形式の Id とオプションの検証に使う）</param>
     /// <param name="path">設定ファイルのパス</param>
-    public SettingsService(FormatRegistry formats, string path)
+    /// <param name="filters">フィルターレジストリ（フィルターのプリセットの検証に使う。null ならフィルターは登録されていないものとして扱う）</param>
+    public SettingsService(FormatRegistry formats, string path, FilterRegistry? filters = null)
     {
         ArgumentNullException.ThrowIfNull(formats);
         _formats = formats;
+        _filters = filters ?? new FilterRegistry();
         _file = new JsonSettingsService<AppSettings>(path, JsonOptions);
     }
 
@@ -155,6 +160,72 @@ public sealed class SettingsService
 
         // 表示の言語: 知らない値は、選んでいないことにする（Windows の表示言語に合わせる。設計書 F-16）
         settings.Language = DisplayLanguage.Normalize(settings.Language);
+
+        // プリセット（設計書 F-17）
+        settings.ExportPresets = ValidateExportPresets(settings.ExportPresets);
+        settings.FilterPresets = ValidateFilterPresets(settings.FilterPresets);
+    }
+
+    /// <summary>
+    /// 保存のプリセットを検証する（設計書 F-17）。名前が規則に合わない・形式の Id が空のものは捨て、
+    /// 同じ名前（大文字と小文字は区別しない）は先のものだけ残し、101 件目からは捨てる。
+    /// 書き出しのできる登録済みの形式なら、オプションを記述に合わせる（範囲外の値は既定値）。
+    /// 登録されていない形式のものは、プラグインを戻したときのためにオプションをそのまま残す（画面には出さない）。
+    /// 上限と背景色は、形式によらず、範囲外・読めないときは既定値にする。メッセージは出さない
+    /// </summary>
+    public List<ExportPresetData> ValidateExportPresets(IEnumerable<ExportPresetData?>? presets)
+    {
+        var result = new List<ExportPresetData>();
+        var names = new HashSet<string>(PresetName.Comparer);
+        foreach (var preset in presets ?? [])
+        {
+            if (result.Count >= PresetName.MaxCount) break;
+            if (preset is null || string.IsNullOrEmpty(preset.FormatId)) continue;
+            if (PresetName.Normalize(preset.Name) is not { } name || !names.Add(name)) continue;
+
+            preset.Name = name;
+            if (FindEncodable(preset.FormatId) is { } format)
+                preset.Options = ValidateOptions(preset.Options, format.Encoder!.Options);
+            if (preset.SizeLimitKB is < ExportSettingsData.MinSizeLimitKB or > ExportSettingsData.MaxSizeLimitKB)
+                preset.SizeLimitKB = ExportSettingsData.DefaultSizeLimitKB;
+            preset.Background = ColorText.TryParse(preset.Background, out var color) ? ColorText.Format(color) : DefaultBackground;
+            result.Add(preset);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// フィルターのプリセットを検証する（設計書 F-17）。名前が規則に合わない・フィルターの Id が空のものは捨て、
+    /// 同じフィルターで同じ名前（大文字と小文字は区別しない）は先のものだけ残し、101 件目からは捨てる。
+    /// 登録済みのフィルターなら、値をパラメーターの記述に合わせる（範囲外の値は既定値）。
+    /// 登録されていないフィルターのものは、プラグインを戻したときのために値をそのまま残す（画面には出さない）。メッセージは出さない
+    /// </summary>
+    public List<FilterPresetData> ValidateFilterPresets(IEnumerable<FilterPresetData?>? presets)
+    {
+        var result = new List<FilterPresetData>();
+        var keys = new HashSet<(string FilterId, string Name)>(new FilterPresetKeyComparer());
+        foreach (var preset in presets ?? [])
+        {
+            if (result.Count >= PresetName.MaxCount) break;
+            if (preset is null || string.IsNullOrEmpty(preset.FilterId)) continue;
+            if (PresetName.Normalize(preset.Name) is not { } name || !keys.Add((preset.FilterId, name))) continue;
+
+            preset.Name = name;
+            if (_filters.Find(preset.FilterId) is { } filter)
+                preset.Values = ValidateOptions(preset.Values, filter.Parameters);
+            result.Add(preset);
+        }
+        return result;
+    }
+
+    /// <summary>フィルターのプリセットの重なりの判定: フィルターの Id は大文字小文字を区別し（FilterRegistry と同じ）、名前は区別しない</summary>
+    private sealed class FilterPresetKeyComparer : IEqualityComparer<(string FilterId, string Name)>
+    {
+        public bool Equals((string FilterId, string Name) x, (string FilterId, string Name) y)
+            => string.Equals(x.FilterId, y.FilterId, StringComparison.Ordinal) && PresetName.Comparer.Equals(x.Name, y.Name);
+
+        public int GetHashCode((string FilterId, string Name) key)
+            => HashCode.Combine(StringComparer.Ordinal.GetHashCode(key.FilterId), PresetName.Comparer.GetHashCode(key.Name));
     }
 
     private void ValidateExport(ExportSettingsData export, ISet<string> reported, IList<string> messages)

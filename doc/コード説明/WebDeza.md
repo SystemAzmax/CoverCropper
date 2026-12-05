@@ -23,7 +23,7 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 | `Resources/Strings.resx`・`Strings.ja.resx` | 画面の文字列（英語が既定の言語、日本語はサテライト `ja\webDeza.resources.dll`。設計書 F-16）。ビルドのときに obj に型付きのクラス `WebDeza.Resources.Strings` ができる |
 | `ThirdPartyNotices.txt` | ［ヘルプ］→［ライセンス情報］で開くライセンス表示。手で直さず、`tools/notices/build-notices.sh` で作る（`doc/BuildGuide.md`） |
 | `Composition/AppModules.cs` | 登録の入口。形式・フィルターは `ImagingModules` に任せ、道具（選択・手のひら）をここで登録 |
-| `Models/AppSettings.cs` | 設定ファイルの形（`ExportSettingsData`・`SelectionAspectData`・`ColorText` も） |
+| `Models/AppSettings.cs` | 設定ファイルの形（`ExportSettingsData`・`SelectionAspectData`・`ColorText` も）。保存とフィルターのプリセット（`ExportPresetData`・`FilterPresetData`）と、名前と数の決まり（`PresetName`）も |
 | `Models/SettingsCategory.cs` | 設定の項目のまとまり（既定値に戻すときに選ぶ。設計書 F-17）と、その並び・名前（`SettingsCategories`） |
 | `Services/` | 保存・一括保存・プレビュー計算・ファイル収集・設定・ダイアログ・アプリの情報 |
 | `ViewModels/` | 画面の状態とコマンド |
@@ -31,7 +31,7 @@ Web 用の画像を編集する WPF アプリ。複数の画像を子ウィン�
 | `Views/Workspace/` | 自前の MDI（子ウィンドウ）: `DocumentWorkspace`・`DocumentWindow`・`WindowLayout` |
 | `Views/Canvas/` | キャンバスと道具: `EditorCanvas`・`ViewTransform`・`ICanvasTool` など・`SelectTool`・`HandTool`・`ToolRegistry` |
 | `Views/Parameters/` | パラメーターの入力欄の自動生成（`ParameterTemplates.xaml`）、Windows の色の設定ダイアログ |
-| `Views/Dialogs/` | 保存のダイアログ（`ExportDialog`・`ExportPreviewCanvas`）、画像サイズのダイアログ、設定の項目のまとまりを選ぶダイアログ（`SettingsCategoryDialog`） |
+| `Views/Dialogs/` | 保存のダイアログ（`ExportDialog`・`ExportPreviewCanvas`）、画像サイズのダイアログ、設定の項目のまとまりを選ぶダイアログ（`SettingsCategoryDialog`）、名前を入れるダイアログ（`NameInputDialog`） |
 | `Views/`（直下） | `KeyRouting`（キーの振り分け）・`FilterMenuLayout`（メニューの並び）・`NumberInput`・`WindowPlacement`・`MonitorWorkArea`（今のモニターの作業領域） |
 
 ## 2. 全体の構造
@@ -176,6 +176,7 @@ public Task ApplyEditAsync(string name,
 | `ExportDialogViewModel` | 保存のダイアログ（814 行と大きい）。形式・オプション・品質の決め方と上限・背景色・出力先・保存サイズ・プレビュー・保存と一括保存 |
 | `ImageSizeDialogViewModel` | 画像サイズのダイアログ（縦横比を保つ） |
 | `SettingsCategoryDialogViewModel` | 設定の項目のまとまりを選ぶダイアログ（チェックボックス。1 つも選ばないと押せない）。タイトル・説明・ボタンの文字を変えて、既定値に戻す（`ForReset`）と読み込みで使う |
+| `NameInputDialogViewModel` | 名前を入れるダイアログ（プリセットの名前。`PresetName` の規則に合わないと［OK］が無効で、理由を出す） |
 | `ToolItemViewModel` | 道具のボタン 1 つ |
 | `WindowArrangement`・`ZoomAction` | View へのイベントで渡す列挙型 |
 
@@ -204,10 +205,10 @@ ExportDialogViewModel
 |---|---|
 | `FileCollector` | 開くパスの整理（フォルダは直下だけ・自然順・重複除去・上限） |
 | `NaturalStringComparer` | エクスプローラーと同じ自然順（`img2` < `img10`） |
-| `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25）。`Reset` は、選んだまとまりの項目だけを既定値にする（表示の言語は戻さない） |
+| `SettingsService` | `JsonSettingsService<AppSettings>` に `ParameterValuesJsonConverter` を渡して読み書きし、**読んだ値を検証する**（壊れていれば M20、未登録の形式は JPEG にして M25）。`Reset` は、選んだまとまりの項目だけを既定値にする（表示の言語は戻さない）。プリセットは `ValidateExportPresets`・`ValidateFilterPresets` で確かめる（フィルターのプリセットのために `FilterRegistry` も受け取る） |
 | `DisplayLanguage` | 表示の言語（`ja`・`en`）を決める（`Resolve`）・設定の値を確かめる（`Normalize`）・`CurrentUICulture` に入れる（`Apply`）。設計書 F-16 |
 | `ParameterValuesJsonConverter` | `ParameterValues` ⇔ `{ "quality": 85 }` の JSON。小数部の無い数値は long、ある数値は double |
-| `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズと設定の項目のダイアログ・既定のアプリで開く（`OpenWithDefaultApp`）。テストでは偽物に差し替える |
+| `DialogService`（`IDialogService`） | エラー・確認・タイトルを指定したメッセージ（`ShowMessage`）・ファイルとフォルダの選択・保存と画像サイズと設定の項目と名前の入力のダイアログ・既定のアプリで開く（`OpenWithDefaultApp`）。テストでは偽物に差し替える |
 | `AppAboutInfo`・`AppDisplayName`・`AppInfoProvider` | メニュー［ヘルプ］の「アプリの情報」（設計書 F-15）。StoreReleaseKit のひな形をコピーしたもので、キットと見比べやすいように、名前の付け方（`USER_GUIDE_BASE_URL` など）・コメント・テストのメソッド名（日本語）はひな形のまま。`AppInfoProvider.GetProductName()` が、ウィンドウとメッセージのタイトルに出すアプリ名（表示言語に合わせる）。バージョンは csproj の `<Version>`、著作権表記は `<Copyright>` から取る。使い方ガイドの URL（`USER_GUIDE_BASE_URL`）は、このリポジトリではなく公開リポジトリ `SystemAzmax/webDeza` の `docs`（このリポジトリは完成後にプライベートにするため） |
 
 ## 6. View
@@ -244,6 +245,7 @@ WPF には MDI が無いので自作している。
 - `ExportDialog`: 左右に圧縮前・圧縮後を並べる `ExportPreviewCanvas`。左右のズームとパンは `PreviewViewport`（`ViewTransform` を共有）で連動させる。
 - `ImageSizeDialog`: 幅・高さ・縦横比を保つ。
 - `SettingsCategoryDialog`: 設定の項目のまとまりのチェックボックス（下に、入る項目を薄い文字で出す）。
+- `NameInputDialog`: 名前の入力欄と、規則に合わないときの理由。
 
 ## 7. 足し方
 

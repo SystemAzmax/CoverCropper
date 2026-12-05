@@ -45,6 +45,13 @@ public class EnglishTextTests
     }
 
     [Fact]
+    public void NameInputReason_IsEnglish()
+    {
+        Assert.Equal("Enter a name of 1 to 50 characters without line breaks or tabs.",
+            InEnglish(() => new NameInputDialogViewModel("t", "l") { Name = " " }.ErrorText));
+    }
+
+    [Fact]
     public void HistoryHeader_IsEnglish()
     {
         var header = InEnglish(() => MainViewModel.HistoryHeader(

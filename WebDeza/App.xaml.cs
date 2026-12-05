@@ -50,8 +50,8 @@ public partial class App : Application
         var tools = new ToolRegistry();
         AppModules.Register(formats, filters, tools);
 
-        // 設定は形式の登録の後に読む（形式 Id とオプションの検証に使うため）
-        var settingsService = new SettingsService(formats);
+        // 設定は形式とフィルターの登録の後に読む（形式 Id とオプション、フィルターのプリセットの検証に使うため）
+        var settingsService = new SettingsService(formats, filters);
 
         var viewModel = new MainViewModel(formats, settingsService, new DialogService(), log, tools, filters);
 

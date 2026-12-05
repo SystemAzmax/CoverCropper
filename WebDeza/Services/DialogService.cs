@@ -62,6 +62,11 @@ public interface IDialogService
     /// （選んだまとまりは viewModel.SelectedCategories）。［キャンセル］なら false
     /// </summary>
     bool ShowSettingsCategoryDialog(SettingsCategoryDialogViewModel viewModel);
+
+    /// <summary>
+    /// 名前を入れるダイアログ（モーダル。設計書 F-17）。［OK］なら true（名前は viewModel.AcceptedName）。［キャンセル］なら false
+    /// </summary>
+    bool ShowNameInputDialog(NameInputDialogViewModel viewModel);
 }
 
 public sealed class DialogService : IDialogService
@@ -145,6 +150,13 @@ public sealed class DialogService : IDialogService
     public bool ShowSettingsCategoryDialog(SettingsCategoryDialogViewModel viewModel)
     {
         var dialog = new SettingsCategoryDialog(viewModel);
+        if (Owner is { IsLoaded: true } owner) dialog.Owner = owner;
+        return dialog.ShowDialog() == true;
+    }
+
+    public bool ShowNameInputDialog(NameInputDialogViewModel viewModel)
+    {
+        var dialog = new NameInputDialog(viewModel);
         if (Owner is { IsLoaded: true } owner) dialog.Owner = owner;
         return dialog.ShowDialog() == true;
     }

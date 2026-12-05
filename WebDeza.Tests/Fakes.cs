@@ -174,6 +174,18 @@ internal sealed class FakeDialogs : IDialogService
         return OnSettingsCategoryDialog?.Invoke(viewModel) ?? false;
     }
 
+    /// <summary>名前を入れるダイアログで行うこと（名前を入れて、［OK］なら true を返す）。null ならキャンセル</summary>
+    public Func<NameInputDialogViewModel, bool>? OnNameInputDialog { get; set; }
+
+    /// <summary>出した、名前を入れるダイアログ</summary>
+    public List<NameInputDialogViewModel> NameInputDialogs { get; } = new();
+
+    public bool ShowNameInputDialog(NameInputDialogViewModel viewModel)
+    {
+        NameInputDialogs.Add(viewModel);
+        return OnNameInputDialog?.Invoke(viewModel) ?? false;
+    }
+
     public void ShowError(string message)
     {
         OnShowError?.Invoke(message);

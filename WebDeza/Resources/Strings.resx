@@ -824,4 +824,8 @@ The display language is not reset.</value>
   <data name="M33_ItemSeparator" xml:space="preserve">
     <value>, </value>
   </data>
+  <data name="NameInput_Invalid" xml:space="preserve">
+    <value>Enter a name of 1 to {0} characters without line breaks or tabs.</value>
+    <comment>名前を入れるダイアログ（設計書 F-17）。{0} は名前の長さの上限</comment>
+  </data>
 </root>
