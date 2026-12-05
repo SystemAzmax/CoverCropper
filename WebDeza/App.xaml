@@ -184,9 +184,10 @@
                 <Setter Property="Margin" Value="4,0" />
             </Style>
 
-            <!-- 倍率の入力欄（右寄せ。高さと文字の大きさは、ボタンと同じ） -->
+            <!-- 倍率の入力欄（右寄せ。高さと文字の大きさは、ボタンと同じ）。
+                 幅は、入力中に Fluent テーマが右に出す消去のボタン（×）があっても「3200%」が見切れない大きさにする -->
             <Style x:Key="ZoomInputStyle" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                <Setter Property="Width" Value="84" />
+                <Setter Property="Width" Value="104" />
                 <Setter Property="MinHeight" Value="0" />
                 <Setter Property="Height" Value="32" />
                 <Setter Property="Padding" Value="8,0" />
