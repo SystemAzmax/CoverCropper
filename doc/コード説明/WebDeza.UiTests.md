@@ -19,7 +19,7 @@
 | 実行の許可 | `UiFactAttribute` | `[UiFact]` を付けたテストは、環境変数 `WEBDEZA_UITEST=1` が無ければスキップされる |
 | 並列にしない | `AssemblyInfo.cs` | `[assembly: CollectionBehavior(DisableTestParallelization = true)]`（マウスは 1 つ） |
 | マウスの歯止め | `ScreenGuard` | 画面の端から 200 px 以内にマウスを動かさない（KVM ソフト Multiplicity で操作が別の PC に移るため）。モニター単位で判定し、モニターどうしの境は端と見なさない。すべてのマウス操作はここを通す |
-| 設定の退避 | `SettingsBackup`・`UiSession` | テストの前に 2 つのアプリの `settings.json` を退避し、後で戻す。途中で落ちて戻せなかったときは、次の実行で先に戻してから退避し直す。webDeza の設定は `WebDezaSettings.Reset` で決め、表示の言語を `ja` にする（ボタンやメニューを日本語の名前で探すため）。保存とフィルターのプリセットは空にする |
+| 設定の退避 | `SettingsBackup`・`UiSession` | テストの前に 2 つのアプリの `settings.json` を退避し、後で戻す。途中で落ちて戻せなかったときは、次の実行で先に戻してから退避し直す。webDeza の設定は `WebDezaSettings.Reset` で決め、表示の言語を `ja` にし（ボタンやメニューを日本語の名前で探すため）、保存とフィルターのプリセットを空にする。保存とフィルターのプリセットは空にする |
 | D&D の取り消し | `FileDrag` | Esc を送らず、ドラッグ元の `QueryContinueDrag` で取り消す（キーをほかのアプリに送らないため） |
 
 ## 2. フォルダ
@@ -27,7 +27,7 @@
 | フォルダ | 内容 |
 |---|---|
 | `Infrastructure/` | テストの土台（下の表） |
-| `Scenarios/` | 手動テストの観点ごとのテスト。`T01ProtectOriginalTests`〜`T20SeparationTests`（webDeza）、`R02CoverCropperTests`（CoverCropper） |
+| `Scenarios/` | 手動テストの観点ごとのテスト。`T01ProtectOriginalTests`〜`T20SeparationTests` と `T25SettingsTests`（設定の管理。既定値に戻す・2 つのプリセット・書き出しと読み込み）（webDeza）、`R02CoverCropperTests`（CoverCropper） |
 | `InfrastructureTests/` | 土台そのもののテスト（歯止め・退避・画素の比較・テスト画像など）。こちらは画面を動かさないので普段も実行される |
 
 ### Infrastructure の主なクラス
