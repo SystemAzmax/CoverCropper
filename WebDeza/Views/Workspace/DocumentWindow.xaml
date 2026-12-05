@@ -25,8 +25,15 @@
     </UserControl.Resources>
 
     <Grid>
+        <!--
+            影の板（実装計画書 24-1・Q25 ③）: 枠と同じ大きさで、中身の無い Border に影（DropShadowEffect）を掛ける。
+            枠やキャンバスに掛けると、キャンバスを描き直すたびに影も計算し直すため。アクティブかどうかでスタイルを替え、最大化している間は隠す
+        -->
+        <Border x:Name="Shadow" Style="{StaticResource DocumentWindowShadowStyle}" />
+
         <Border x:Name="Frame" Style="{StaticResource DocumentWindowFrameStyle}">
-            <DockPanel>
+            <!-- 中身（タイトルバーとキャンバス）は、枠の角の丸みに合わせて切り抜く（コードで Clip を入れる） -->
+            <DockPanel x:Name="FrameContent">
                 <!-- タイトルバー: ドラッグで移動、ダブルクリックで最大化 ⇔ 元に戻す -->
                 <Border x:Name="TitleBar" DockPanel.Dock="Top"
                         MouseLeftButtonDown="OnTitleBarMouseLeftButtonDown"

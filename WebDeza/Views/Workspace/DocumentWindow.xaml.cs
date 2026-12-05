@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using WebDeza.ViewModels;
 using WebDeza.Views.Canvas;
 using WebDeza.Resources;
@@ -14,6 +15,7 @@ namespace WebDeza.Views.Workspace;
 /// </summary>
 /// <remarks>
 /// どこをクリックしても、その画像がアクティブになる。タイトルバーには、書き出していない編集の印「*」も出す（DocumentViewModel.Title）。
+/// 角は丸め、枠の後ろの板に影を付ける（最大化している間は、角を四角にして影を消す。実装計画書 24-1）。影は外側に描くだけで、大きさには入れない。
 /// </remarks>
 public partial class DocumentWindow : UserControl
 {
@@ -61,6 +63,7 @@ public partial class DocumentWindow : UserControl
         InitializeComponent();
         Frame.BorderThickness = new Thickness(FrameThickness);
         TitleBar.Height = TitleBarHeight;
+        FrameContent.SizeChanged += (_, _) => UpdateContentClip();
         UpdateMaximizedState();
         UpdateActiveState();
     }
@@ -91,7 +94,24 @@ public partial class DocumentWindow : UserControl
     {
         TitleBar.Style = (Style)FindResource(IsActive ? "DocumentTitleBarActiveStyle" : "DocumentTitleBarStyle");
         TitleText.Style = (Style)FindResource(IsActive ? "DocumentTitleTextActiveStyle" : "DocumentTitleTextStyle");
+        Shadow.Style = (Style)FindResource(IsActive ? "DocumentWindowShadowActiveStyle" : "DocumentWindowShadowStyle");
     }
+
+    /// <summary>
+    /// 枠の中身（タイトルバーとキャンバス）を、枠の内側の角の丸みに合わせて切り抜く（実装計画書 24-1）。
+    /// Border は角を丸めても中身を切らないので、キャンバスの角やタイトルバーのボタンの塗りがはみ出さないようにする
+    /// </summary>
+    private void UpdateContentClip()
+    {
+        double radius = InnerCornerRadius(Frame.CornerRadius.TopLeft);
+        var size = FrameContent.RenderSize;
+        FrameContent.Clip = radius > 0 && size.Width > 0 && size.Height > 0
+            ? new RectangleGeometry(new Rect(size), radius, radius)
+            : null;
+    }
+
+    /// <summary>枠の角の丸み（外側）から、枠の線の内側の丸みを求める（線の太さだけ小さくなる）</summary>
+    public static double InnerCornerRadius(double outerRadius) => Math.Max(0, outerRadius - FrameThickness);
 
     /// <summary>子ウィンドウのどこかが押されたら、その画像をアクティブにする（押したものの処理はそのまま続ける）</summary>
     private void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -104,6 +124,12 @@ public partial class DocumentWindow : UserControl
         MaximizeButton.Content = IsMaximized ? RestoreGlyph : MaximizeGlyph;
         MaximizeButton.ToolTip = IsMaximized ? Strings.DocumentWindow_Restore_ToolTip : Strings.DocumentWindow_Maximize_ToolTip;
         ResizeGrips.Visibility = IsMaximized ? Visibility.Collapsed : Visibility.Visible;
+
+        // 最大化している間は、角を四角にして影を消す（Windows 11 と同じ。Q25 ④）。元に戻したら、スタイルの角の丸みに戻す
+        if (IsMaximized) Frame.CornerRadius = new CornerRadius(0);
+        else Frame.ClearValue(Border.CornerRadiusProperty);
+        Shadow.Visibility = IsMaximized ? Visibility.Collapsed : Visibility.Visible;
+        UpdateContentClip();
     }
 
     private void OnMaximizeButtonClick(object sender, RoutedEventArgs e) => ToggleMaximized();

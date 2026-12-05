@@ -373,10 +373,40 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- 子ウィンドウ（設計書 F-02）の枠。太さとタイトルバーの高さは DocumentWindow の定数（大きさの計算に使うため） -->
+            <!--
+                子ウィンドウ（設計書 F-02）の枠。太さとタイトルバーの高さは DocumentWindow の定数（大きさの計算に使うため）。
+                角は 8 DIP 丸める（Windows 11 のウィンドウ・編集パネルのカードと同じ。実装計画書 24-1・Q25 ①）。
+                最大化している間は、DocumentWindow が角を四角にする（Q25 ④）
+            -->
+            <CornerRadius x:Key="DocumentWindowCornerRadius">8</CornerRadius>
             <Style x:Key="DocumentWindowFrameStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                <Setter Property="CornerRadius" Value="{StaticResource DocumentWindowCornerRadius}" />
+            </Style>
+
+            <!--
+                子ウィンドウの影（実装計画書 24-1・Q25 ②③）。枠の後ろに置いた、中身の無い板に掛ける（キャンバスには掛けない）。
+                ワークスペースは明暗によらず灰色なので、影も明暗によらず同じ黒にし、灰色の上で見える濃さにする。
+                アクティブな子ウィンドウは濃く大きく、そうでないものは薄く小さくする。
+                板の色は枠の背景と同じにする（丸めた角の縁で、板の色がにじんで見えないように）
+            -->
+            <Style x:Key="DocumentWindowShadowStyle" TargetType="Border">
+                <Setter Property="IsHitTestVisible" Value="False" />
+                <Setter Property="CornerRadius" Value="{StaticResource DocumentWindowCornerRadius}" />
+                <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect Color="Black" Direction="270" ShadowDepth="4" BlurRadius="12" Opacity="0.35" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="DocumentWindowShadowActiveStyle" TargetType="Border" BasedOn="{StaticResource DocumentWindowShadowStyle}">
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect Color="Black" Direction="270" ShadowDepth="10" BlurRadius="28" Opacity="0.55" />
+                    </Setter.Value>
+                </Setter>
             </Style>
 
             <!-- 子ウィンドウのタイトルバー。アクティブな子ウィンドウは、上の縁をアクセントの色にし、文字を濃くする（設計書 F-02） -->

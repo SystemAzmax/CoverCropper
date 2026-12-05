@@ -230,7 +230,7 @@ ExportDialogViewModel
 WPF には MDI が無いので自作している。
 
 - `DocumentWorkspace`（`Panel` の派生）: `Documents` の 1 件ごとに `DocumentWindow` を作り、`DocumentViewModel.WindowBounds` の位置に置く。手前・奥、最大化（全体で 1 つの状態）、ワークスペースの大きさが変わったときの寄せ直し。
-- `DocumentWindow`（`UserControl`）: タイトルバーと `EditorCanvas`。ドラッグで移動・縁で大きさ変更。
+- `DocumentWindow`（`UserControl`）: タイトルバーと `EditorCanvas`。ドラッグで移動・縁で大きさ変更。角を丸め（中身は `Clip` で切り抜く）、枠の後ろの中身の無い板に影（`DropShadowEffect`）を掛ける。影はアクティブかどうかでスタイルを替え、最大化している間は角を四角にして隠す。
 - `WindowLayout`（static・純粋関数）: 新しく開く位置、重ねて表示、並べて表示、内側へ寄せる、移動とリサイズの計算。**画面を使わずにテストできるよう、計算を純粋関数に切り出す**のがこのリポジトリの定番。
 
 ### 6.3 キャンバスと道具

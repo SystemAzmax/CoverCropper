@@ -268,7 +268,7 @@ public class MainWindowXamlTests
     }
 
     /// <summary>テストの出力フォルダから上へたどって、リポジトリのファイル（WebDeza/Views/MainWindow.xaml など）を探す</summary>
-    private static string FindRepoFile(params string[] parts)
+    internal static string FindRepoFile(params string[] parts)
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
