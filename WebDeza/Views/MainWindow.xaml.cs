@@ -23,6 +23,7 @@ public partial class MainWindow : Window
         _vm.ExitRequested += (_, _) => Close();
         _vm.ArrangeWindowsRequested += OnArrangeWindowsRequested;
         _vm.ZoomRequested += OnZoomRequested;
+        _vm.WindowPlacementResetRequested += OnWindowPlacementResetRequested;
         _vm.FilterPanel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(FilterPanelViewModel.SelectedFilter)) UpdateFilterInputsTemplate();
@@ -271,6 +272,21 @@ public partial class MainWindow : Window
         Width = bounds.Width;
         Height = bounds.Height;
         if (_vm.Settings.WindowMaximized) WindowState = WindowState.Maximized;
+    }
+
+    /// <summary>
+    /// 設定の「ウィンドウの位置と大きさ」を既定値に戻した（設計書 F-17）: 最大化を解き、既定の大きさ（作業領域に収まらなければ縮める）で、
+    /// 今のモニターの中央に置く。次に終了するときは、この位置と大きさを設定に書く
+    /// </summary>
+    private void OnWindowPlacementResetRequested(object? sender, EventArgs e)
+    {
+        WindowState = WindowState.Normal;
+        var workArea = MonitorWorkArea.Get(this) ?? SystemParameters.WorkArea;
+        var bounds = WindowPlacement.GetDefaultBounds(workArea, MinWidth, MinHeight);
+        Left = bounds.Left;
+        Top = bounds.Top;
+        Width = bounds.Width;
+        Height = bounds.Height;
     }
 
     /// <summary>

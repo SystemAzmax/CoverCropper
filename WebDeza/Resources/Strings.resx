@@ -774,4 +774,54 @@ See the log for details:
   <data name="ImageSize_TooLarge" xml:space="preserve">
     <value>Too large (width × height exceeds the limit).</value>
   </data>
+  <data name="Menu_File_Settings" xml:space="preserve">
+    <value>Settin_gs</value>
+  </data>
+  <data name="Menu_File_Settings_Reset" xml:space="preserve">
+    <value>_Reset to Defaults…</value>
+  </data>
+  <data name="SettingsReset_Title" xml:space="preserve">
+    <value>Reset to Defaults</value>
+    <comment>設定を既定値に戻すダイアログのタイトル（設計書 F-17）</comment>
+  </data>
+  <data name="SettingsReset_Description" xml:space="preserve">
+    <value>Select the settings to reset to their defaults.
+The display language is not reset.</value>
+  </data>
+  <data name="SettingsReset_Accept" xml:space="preserve">
+    <value>Reset</value>
+    <comment>設定を既定値に戻すダイアログの押すボタン</comment>
+  </data>
+  <data name="SettingsCategory_Window" xml:space="preserve">
+    <value>Window position and size</value>
+    <comment>設定の項目のまとまり（ダイアログのチェックボックスと M33）</comment>
+  </data>
+  <data name="SettingsCategory_Window_Description" xml:space="preserve">
+    <value>Main window position, size, and maximized state, and the Export dialog's size and preview mode</value>
+  </data>
+  <data name="SettingsCategory_Folders" xml:space="preserve">
+    <value>Output folder and Open folder</value>
+  </data>
+  <data name="SettingsCategory_Folders_Description" xml:space="preserve">
+    <value>The output folder (becomes not set) and the folder first shown in the Open dialog</value>
+  </data>
+  <data name="SettingsCategory_Export" xml:space="preserve">
+    <value>Export settings</value>
+  </data>
+  <data name="SettingsCategory_Export_Description" xml:space="preserve">
+    <value>Format, options, quality or file size limit, and background color (becomes JPEG, quality 85, white background)</value>
+  </data>
+  <data name="SettingsCategory_SelectionAspect" xml:space="preserve">
+    <value>Selection aspect ratio</value>
+  </data>
+  <data name="SettingsCategory_SelectionAspect_Description" xml:space="preserve">
+    <value>Becomes Free (current selections stay as they are)</value>
+  </data>
+  <data name="M33_SettingsReset" xml:space="preserve">
+    <value>Settings were reset to their defaults: {0}</value>
+    <comment>{0} は戻したまとまりの名前を M33_ItemSeparator で並べたもの</comment>
+  </data>
+  <data name="M33_ItemSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
 </root>

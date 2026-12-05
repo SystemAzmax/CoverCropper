@@ -85,6 +85,40 @@ public sealed class SettingsService
         return export;
     }
 
+    /// <summary>
+    /// 選んだまとまりの項目だけを既定値にする（設計書 F-17。ファイルには書かない。書くのは呼ぶ側）。
+    /// ほかのまとまりの項目と、表示の言語は変えない（Q22 ④）
+    /// </summary>
+    public void Reset(AppSettings settings, SettingsCategory categories)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var defaults = new AppSettings();
+
+        if (categories.HasFlag(SettingsCategory.Window))
+        {
+            settings.WindowLeft = defaults.WindowLeft;
+            settings.WindowTop = defaults.WindowTop;
+            settings.WindowWidth = defaults.WindowWidth;
+            settings.WindowHeight = defaults.WindowHeight;
+            settings.WindowMaximized = defaults.WindowMaximized;
+            settings.ExportDialogWidth = defaults.ExportDialogWidth;
+            settings.ExportDialogHeight = defaults.ExportDialogHeight;
+            settings.ExportPreviewSideBySide = defaults.ExportPreviewSideBySide;
+        }
+
+        if (categories.HasFlag(SettingsCategory.Folders))
+        {
+            settings.OutputFolder = defaults.OutputFolder;
+            settings.LastOpenFolder = defaults.LastOpenFolder;
+        }
+
+        if (categories.HasFlag(SettingsCategory.Export))
+            settings.Export = CreateDefaultExport();
+
+        if (categories.HasFlag(SettingsCategory.SelectionAspect))
+            settings.SelectionAspect = SelectionAspectData.Free();
+    }
+
     // ---------------------------------------------------------------- 検証
 
     /// <summary>

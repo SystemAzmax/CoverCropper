@@ -1,4 +1,5 @@
 using System.Globalization;
+using WebDeza.Models;
 using WebDeza.Resources;
 
 namespace WebDeza;
@@ -49,6 +50,13 @@ public static class Messages
     /// 切り替えた先の言語によらず読めるように、日本語と英語の 2 行にする（今の画面の言語を先にする。設計書 F-16）
     /// </summary>
     public static string M32_LanguageChanged => Strings.M32_LanguageChanged;
+
+    /// <summary>
+    /// M33: ［ファイル］→［設定］→［既定値に戻す…］で戻した（ステータスバー）。戻したまとまりの名前を、ダイアログの並びの順に並べる（設計書 F-17）
+    /// </summary>
+    public static string M33_SettingsReset(SettingsCategory categories)
+        => Format(Strings.M33_SettingsReset,
+            string.Join(Strings.M33_ItemSeparator, SettingsCategories.Split(categories).Select(SettingsCategories.Name)));
 
     /// <summary>M29: 開けなかった画像（1 行目に件数、続けてファイル名と理由を 1 行ずつ）</summary>
     public static string M29_OpenFailed(IReadOnlyList<(string FileName, string Reason)> failures)

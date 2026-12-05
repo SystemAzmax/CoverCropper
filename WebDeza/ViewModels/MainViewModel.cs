@@ -110,7 +110,7 @@ public sealed partial class MainViewModel : ObservableObject
         nameof(SelectToolCommand), nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand),
         nameof(CropCommand), nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
-        nameof(ApplyFilterCommand), nameof(ExportCommand))]
+        nameof(ApplyFilterCommand), nameof(ExportCommand), nameof(ResetSettingsCommand))]
     private bool _isBusy;
 
     partial void OnIsBusyChanged(bool value) => NotifyDocumentCommandsChanged();
@@ -1167,6 +1167,55 @@ public sealed partial class MainViewModel : ObservableObject
         _log.Write($"Display language selected: {selected} (running: {RunningLanguage})");
         if (selected != RunningLanguage)
             _dialogs.ShowInfo(Messages.M32_LanguageChanged);
+    }
+
+    // ---------------------------------------------------------------- 設定の管理（メニュー［ファイル］→［設定］。設計書 F-17）
+
+    /// <summary>
+    /// メインウィンドウを既定の位置と大きさに戻すよう頼まれた（設定を既定値に戻したとき。メインウィンドウが受けて、
+    /// 最大化を解き、既定の大きさで今のモニターの中央に置く）
+    /// </summary>
+    public event EventHandler? WindowPlacementResetRequested;
+
+    private bool CanManageSettings => !IsBusy;
+
+    /// <summary>
+    /// ［ファイル］→［設定］→［既定値に戻す…］: 項目のまとまりを選ぶダイアログを出し、選んだまとまりだけを既定値にする（Q22 ③）。
+    /// 戻したら、すぐに画面に反映する（ウィンドウは既定の位置と大きさにする。比率は「自由」にし、今の選択範囲はそのまま）。
+    /// 設定を保存し、ステータスバーに M33 を出す。表示の言語は戻さない（Q22 ④）。読み込み中・編集の確定中は選べない
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanManageSettings))]
+    private void ResetSettings()
+    {
+        if (!CanManageSettings) return;
+        var dialog = SettingsCategoryDialogViewModel.ForReset();
+        if (!_dialogs.ShowSettingsCategoryDialog(dialog)) return;
+        var categories = dialog.SelectedCategories;
+        if (categories == SettingsCategory.None) return;
+
+        _settingsService.Reset(Settings, categories);
+        if (categories.HasFlag(SettingsCategory.SelectionAspect)) ShowResetSelectionAspect();
+        SaveSettingsQuietly();
+        if (categories.HasFlag(SettingsCategory.Window)) WindowPlacementResetRequested?.Invoke(this, EventArgs.Empty);
+
+        StatusMessage = Messages.M33_SettingsReset(categories);
+        _log.Write($"Settings reset: {categories}");
+    }
+
+    /// <summary>
+    /// 既定値に戻した比率（「自由」）を、比率の選択欄に出す。縦横の向きとカスタムの幅・高さも、起動したときと同じにする。
+    /// 「自由」は選択範囲を変えないので、開いている画像の選択範囲は合わせ直さない
+    /// </summary>
+    private void ShowResetSelectionAspect()
+    {
+        _aspectPortrait = false;
+        (_customAspectWidth, _customAspectHeight) = (1, 1);
+        LoadSelectionAspect(Settings.SelectionAspect);
+        OnPropertyChanged(nameof(SelectedAspect));
+        OnPropertyChanged(nameof(IsCustomAspect));
+        OnPropertyChanged(nameof(CustomAspectWidthText));
+        OnPropertyChanged(nameof(CustomAspectHeightText));
+        SwapAspectCommand.NotifyCanExecuteChanged();
     }
 
     // ---------------------------------------------------------------- 設定

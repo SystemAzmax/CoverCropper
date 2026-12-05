@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using WebDeza.Models;
 using WebDeza.Views;
@@ -74,5 +75,46 @@ public class WindowPlacementTests
         WindowPlacement.Save(settings, WindowState.Minimized, Rect.Empty);
 
         Assert.Equal((30.0, 1500.0, false), (settings.WindowLeft, settings.WindowWidth, settings.WindowMaximized));
+    }
+
+    // ---------------------------------------------------------------- 既定値に戻す（設計書 F-17。実装計画書 22-1）
+
+    [Fact]
+    public void GetDefaultBounds_FitsWorkArea_DefaultSizeAtCenter()
+    {
+        // 右のモニター（作業領域は、下のタスクバーを除いた 1920×1032）
+        Assert.Equal(new Rect(1920 + 240, 66, 1440, 900),
+            WindowPlacement.GetDefaultBounds(new Rect(1920, 0, 1920, 1032), 1024, 640));
+    }
+
+    [Fact]
+    public void GetDefaultBounds_SmallWorkArea_ShrinksToWorkArea()
+    {
+        Assert.Equal(new Rect(-1366, 0, 1366, 728), WindowPlacement.GetDefaultBounds(new Rect(-1366, 0, 1366, 728), 1024, 640));
+    }
+
+    [Fact]
+    public void GetDefaultBounds_SmallerThanMinimum_KeepsMinimumAtTopLeft()
+    {
+        // 最小サイズより狭い作業領域では、最小サイズのまま左上にそろえる（タイトルバーをつかめるように）
+        Assert.Equal(new Rect(0, 0, 1024, 640), WindowPlacement.GetDefaultBounds(new Rect(0, 0, 800, 600), 1024, 640));
+    }
+
+    [Fact]
+    public void GetDefaultBounds_DefaultSizeIsMainWindowSize()
+    {
+        var root = System.Xml.Linq.XDocument.Load(Path.Combine(RepoRoot(), "WebDeza", "Views", "MainWindow.xaml")).Root!;
+
+        Assert.Equal(WindowPlacement.DefaultWidth.ToString(System.Globalization.CultureInfo.InvariantCulture), (string?)root.Attribute("Width"));
+        Assert.Equal(WindowPlacement.DefaultHeight.ToString(System.Globalization.CultureInfo.InvariantCulture), (string?)root.Attribute("Height"));
+    }
+
+    private static string RepoRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "CoverCropper.slnx"))) return dir.FullName;
+        }
+        throw new InvalidOperationException("リポジトリのフォルダ（CoverCropper.slnx）が見つからない");
     }
 }

@@ -341,6 +341,98 @@ public class SettingsServiceTests
         Assert.Equal(new RgbColor(255, 255, 255), export.Background);
     }
 
+    // ---------------------------------------------------------------- V51: 既定値に戻す（設計書 F-17。実装計画書 22-1）
+
+    /// <summary>どの項目も既定値と違う設定</summary>
+    private AppSettings ChangedSettings() => new()
+    {
+        OutputFolder = @"D:\out",
+        LastOpenFolder = @"C:\写真",
+        Export = ExportSettingsData.From(new ExportSettings("png", new Dictionary<string, ParameterValues> { ["jpeg"] = Quality(60) },
+            SizeLimitBytes: 200 * 1024, new RgbColor(0, 0, 0))),
+        SelectionAspect = SelectionAspectData.Fixed(3, 4),
+        WindowLeft = 100, WindowTop = 50, WindowWidth = 1500, WindowHeight = 950, WindowMaximized = true,
+        ExportDialogWidth = 1200, ExportDialogHeight = 800, ExportPreviewSideBySide = false,
+        Language = "en",
+    };
+
+    /// <summary>まとまりごとの項目を、比べられる形にしたもの</summary>
+    private static object Part(AppSettings s, SettingsCategory category) => category switch
+    {
+        SettingsCategory.Window => (s.WindowLeft, s.WindowTop, s.WindowWidth, s.WindowHeight, s.WindowMaximized,
+            s.ExportDialogWidth, s.ExportDialogHeight, s.ExportPreviewSideBySide),
+        SettingsCategory.Folders => (s.OutputFolder, s.LastOpenFolder),
+        SettingsCategory.Export => (s.Export.ToExportSettings(), s.Export.UseSizeLimit, s.Export.SizeLimitKB),
+        SettingsCategory.SelectionAspect => (s.SelectionAspect.Kind, s.SelectionAspect.Width, s.SelectionAspect.Height),
+        _ => throw new ArgumentOutOfRangeException(nameof(category)),
+    };
+
+    [Theory]
+    [InlineData(SettingsCategory.Window)]
+    [InlineData(SettingsCategory.Folders)]
+    [InlineData(SettingsCategory.Export)]
+    [InlineData(SettingsCategory.SelectionAspect)]
+    [InlineData(SettingsCategory.Window | SettingsCategory.Export)]
+    [InlineData(SettingsCategory.Window | SettingsCategory.Folders | SettingsCategory.Export | SettingsCategory.SelectionAspect)]
+    public void Reset_OnlySelectedCategoriesBecomeDefault(SettingsCategory categories)
+    {
+        var service = new SettingsService(_formats, "unused.json");
+        var settings = ChangedSettings();
+        var defaults = new AppSettings { Export = service.CreateDefaultExport() };
+
+        service.Reset(settings, categories);
+
+        foreach (var category in SettingsCategories.All)
+        {
+            var expected = categories.HasFlag(category) ? defaults : ChangedSettings();
+            Assert.Equal(Part(expected, category), Part(settings, category));
+        }
+        Assert.Equal("en", settings.Language); // 表示の言語は戻さない（Q22 ④）
+    }
+
+    [Fact]
+    public void Reset_Defaults_AreSameAsFirstStart()
+    {
+        // 既定値は、設定ファイルが無いとき（初回起動）と同じ
+        using var temp = new TempFolder();
+        var service = new SettingsService(_formats, temp.Combine("none.json"));
+        var settings = ChangedSettings();
+        var firstStart = service.Load().Settings;
+
+        service.Reset(settings, SettingsCategories.All.Aggregate((a, b) => a | b));
+
+        foreach (var category in SettingsCategories.All)
+            Assert.Equal(Part(firstStart, category), Part(settings, category));
+        Assert.Equal(SelectionAspectData.FreeKind, settings.SelectionAspect.Kind);
+        Assert.Null(settings.OutputFolder);
+        Assert.True(settings.ExportPreviewSideBySide);
+        Assert.False(settings.WindowMaximized);
+    }
+
+    [Fact]
+    public void Reset_None_ChangesNothing()
+    {
+        var settings = ChangedSettings();
+
+        new SettingsService(_formats, "unused.json").Reset(settings, SettingsCategory.None);
+
+        foreach (var category in SettingsCategories.All)
+            Assert.Equal(Part(ChangedSettings(), category), Part(settings, category));
+    }
+
+    [Fact]
+    public void Reset_Export_ReplacesWithNewObject()
+    {
+        // 戻した保存の設定は新しいもの（呼ぶ側が持っていた古い ExportSettingsData は変えない）
+        var settings = ChangedSettings();
+        var old = settings.Export;
+
+        new SettingsService(_formats, "unused.json").Reset(settings, SettingsCategory.Export);
+
+        Assert.NotSame(old, settings.Export);
+        Assert.Equal("png", old.FormatId);
+    }
+
     [Fact]
     public void DefaultConstructor_UsesWebDezaDataFolder()
     {

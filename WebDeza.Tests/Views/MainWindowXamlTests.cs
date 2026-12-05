@@ -132,6 +132,27 @@ public class MainWindowXamlTests
     }
 
     [Fact]
+    public void FileMenu_HasSettingsMenuBeforeExit()
+    {
+        // 実装計画書 22-1（設計書 4.3・F-17。Q23 ①）: ［ファイル］の［終了］の前に、区切りと［設定］。中は［既定値に戻す…］
+        var file = ByName(Load(), "MainMenu").Elements(Presentation + "MenuItem").First();
+        Assert.Equal("ファイル(_F)", Ja(file, "Header"));
+        var children = file.Elements().ToList();
+
+        Assert.Equal("終了(_X)", Ja(children[^1], "Header"));
+        Assert.Equal(Presentation + "Separator", children[^2].Name);
+        var settings = children[^3];
+        Assert.Equal("SettingsMenu", (string?)settings.Attribute(Xaml + "Name"));
+        Assert.Equal("設定(_G)", Ja(settings, "Header"));
+        Assert.Equal(Presentation + "Separator", children[^4].Name);
+        Assert.Equal("すべて保存(_A)…", Ja(children[^5], "Header"));
+
+        var reset = Assert.Single(settings.Elements(Presentation + "MenuItem"));
+        Assert.Equal("既定値に戻す(_R)…", Ja(reset, "Header"));
+        Assert.Equal("{Binding ResetSettingsCommand}", (string?)reset.Attribute("Command"));
+    }
+
+    [Fact]
     public void AppIcon_IsUsedByExeAndMainWindow()
     {
         // アイコンは tools/IconGenerator の --app webdeza で作る。exe（ApplicationIcon）とメインウィンドウ（Icon）の両方につなぐ

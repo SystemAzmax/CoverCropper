@@ -56,6 +56,12 @@ public interface IDialogService
     /// ［キャンセル］なら false
     /// </summary>
     bool ShowExportDialog(ExportDialogViewModel viewModel);
+
+    /// <summary>
+    /// 設定の項目のまとまりを選ぶダイアログ（モーダル。設計書 F-17）。押すボタン（［既定値に戻す］など）を押したら true
+    /// （選んだまとまりは viewModel.SelectedCategories）。［キャンセル］なら false
+    /// </summary>
+    bool ShowSettingsCategoryDialog(SettingsCategoryDialogViewModel viewModel);
 }
 
 public sealed class DialogService : IDialogService
@@ -132,6 +138,13 @@ public sealed class DialogService : IDialogService
     public bool ShowExportDialog(ExportDialogViewModel viewModel)
     {
         var dialog = new ExportDialog(viewModel);
+        if (Owner is { IsLoaded: true } owner) dialog.Owner = owner;
+        return dialog.ShowDialog() == true;
+    }
+
+    public bool ShowSettingsCategoryDialog(SettingsCategoryDialogViewModel viewModel)
+    {
+        var dialog = new SettingsCategoryDialog(viewModel);
         if (Owner is { IsLoaded: true } owner) dialog.Owner = owner;
         return dialog.ShowDialog() == true;
     }

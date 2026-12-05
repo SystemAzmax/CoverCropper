@@ -30,6 +30,18 @@ public class EnglishTextTests
         Assert.Equal("Exported: a.jpg (182.4 KB)", InEnglish(() => Messages.M04_Exported("a.jpg", "182.4 KB")));
         Assert.Equal("Could not open the user guide.\n\nURL: u\nDetails: d", InEnglish(() => Messages.M31_UserGuideOpenFailed("u", "d")));
         Assert.Equal("Could not open 1 file(s).\nb.png: x", InEnglish(() => Messages.M29_OpenFailed([("b.png", "x")])));
+        Assert.Equal("Settings were reset to their defaults: Window position and size, Export settings",
+            InEnglish(() => Messages.M33_SettingsReset(Models.SettingsCategory.Export | Models.SettingsCategory.Window)));
+    }
+
+    [Fact]
+    public void SettingsResetDialog_IsEnglish()
+    {
+        var dialog = InEnglish(SettingsCategoryDialogViewModel.ForReset);
+
+        Assert.Equal(("Reset to Defaults", "Reset"), (dialog.Title, dialog.AcceptText));
+        Assert.Equal(new[] { "Window position and size", "Output folder and Open folder", "Export settings", "Selection aspect ratio" },
+            dialog.Items.Select(i => i.Name));
     }
 
     [Fact]

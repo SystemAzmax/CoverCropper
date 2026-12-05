@@ -162,6 +162,18 @@ internal sealed class FakeDialogs : IDialogService
         return false;
     }
 
+    /// <summary>設定の項目のまとまりを選ぶダイアログで行うこと（チェックを付けて、押したら true を返す）。null ならキャンセル</summary>
+    public Func<SettingsCategoryDialogViewModel, bool>? OnSettingsCategoryDialog { get; set; }
+
+    /// <summary>出した、設定の項目のまとまりを選ぶダイアログ</summary>
+    public List<SettingsCategoryDialogViewModel> SettingsCategoryDialogs { get; } = new();
+
+    public bool ShowSettingsCategoryDialog(SettingsCategoryDialogViewModel viewModel)
+    {
+        SettingsCategoryDialogs.Add(viewModel);
+        return OnSettingsCategoryDialog?.Invoke(viewModel) ?? false;
+    }
+
     public void ShowError(string message)
     {
         OnShowError?.Invoke(message);

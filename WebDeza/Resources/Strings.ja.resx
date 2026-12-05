@@ -705,4 +705,50 @@ URL: {0}
   <data name="ImageSize_TooLarge" xml:space="preserve">
     <value>大きすぎます（幅 × 高さが上限を超えます）。</value>
   </data>
+  <data name="Menu_File_Settings" xml:space="preserve">
+    <value>設定(_G)</value>
+  </data>
+  <data name="Menu_File_Settings_Reset" xml:space="preserve">
+    <value>既定値に戻す(_R)…</value>
+  </data>
+  <data name="SettingsReset_Title" xml:space="preserve">
+    <value>既定値に戻す</value>
+  </data>
+  <data name="SettingsReset_Description" xml:space="preserve">
+    <value>既定値に戻す項目を選んでください。
+表示の言語は戻りません。</value>
+  </data>
+  <data name="SettingsReset_Accept" xml:space="preserve">
+    <value>既定値に戻す</value>
+  </data>
+  <data name="SettingsCategory_Window" xml:space="preserve">
+    <value>ウィンドウの位置と大きさ</value>
+  </data>
+  <data name="SettingsCategory_Window_Description" xml:space="preserve">
+    <value>メインウィンドウの位置・大きさ・最大化と、保存のダイアログの大きさ・比較のしかた</value>
+  </data>
+  <data name="SettingsCategory_Folders" xml:space="preserve">
+    <value>出力先と「開く」のフォルダ</value>
+  </data>
+  <data name="SettingsCategory_Folders_Description" xml:space="preserve">
+    <value>出力先フォルダ（未設定になります）と、「開く」で最初に出すフォルダ</value>
+  </data>
+  <data name="SettingsCategory_Export" xml:space="preserve">
+    <value>保存の設定</value>
+  </data>
+  <data name="SettingsCategory_Export_Description" xml:space="preserve">
+    <value>形式・オプション・品質の決め方と上限・背景色（JPEG・品質 85・背景色は白になります）</value>
+  </data>
+  <data name="SettingsCategory_SelectionAspect" xml:space="preserve">
+    <value>選択範囲の比率</value>
+  </data>
+  <data name="SettingsCategory_SelectionAspect_Description" xml:space="preserve">
+    <value>「自由」になります（今の選択範囲はそのまま）</value>
+  </data>
+  <data name="M33_SettingsReset" xml:space="preserve">
+    <value>設定を既定値に戻しました: {0}</value>
+  </data>
+  <data name="M33_ItemSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
 </root>
