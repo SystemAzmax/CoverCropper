@@ -371,6 +371,15 @@ The display language will change the next time you start webDeza.</value>
   <data name="Status_Separator" xml:space="preserve">
     <value> ／ </value>
   </data>
+  <data name="Status_Zoom_Name" xml:space="preserve">
+    <value>倍率</value>
+  </data>
+  <data name="Status_ZoomSlider_ToolTip" xml:space="preserve">
+    <value>倍率</value>
+  </data>
+  <data name="Status_ZoomInput_ToolTip" xml:space="preserve">
+    <value>倍率（数値を入れて Enter）</value>
+  </data>
   <data name="Edit_Crop" xml:space="preserve">
     <value>切り抜き</value>
   </data>

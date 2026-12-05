@@ -132,7 +132,8 @@
             <MenuItem Header="{x:Static res:Strings.Menu_View}">
                 <MenuItem Header="{x:Static res:Strings.Menu_View_ZoomIn}" InputGestureText="Ctrl++" Command="{Binding ZoomInCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Menu_View_ZoomOut}" InputGestureText="Ctrl+-" Command="{Binding ZoomOutCommand}" />
-                <MenuItem Header="{x:Static res:Strings.Menu_View_ZoomLevel}" IsEnabled="False" />                               <!-- 将来 -->
+                <!-- ステータスバーの倍率の入力欄にフォーカスを移す（実装計画書 23-2。Q24 ⑤） -->
+                <MenuItem Header="{x:Static res:Strings.Menu_View_ZoomLevel}" Command="{Binding ShowZoomInputCommand}" />
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.Menu_View_Fit}" InputGestureText="Ctrl+0" Command="{Binding ZoomToFitCommand}" />
                 <MenuItem Header="{x:Static res:Strings.Menu_View_ActualSize}" InputGestureText="Ctrl+1" Command="{Binding ZoomToActualSizeCommand}" />
@@ -175,23 +176,43 @@
                         Command="{Binding UndoCommand}" ToolTip="{Binding UndoToolTip}" />
                 <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE7A6;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_Redo_Name}"
                         Command="{Binding RedoCommand}" ToolTip="{Binding RedoToolTip}" />
-                <Border Style="{StaticResource ToolbarSeparatorStyle}" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE9A6;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_Fit_Name}"
-                        Command="{Binding ZoomToFitCommand}" ToolTip="{x:Static res:Strings.Toolbar_Fit_ToolTip}" />
-                <!-- 100% は合うアイコンが無いので、文字のまま -->
-                <Button Style="{StaticResource ToolbarButtonStyle}" Content="100%"
-                        Command="{Binding ZoomToActualSizeCommand}" ToolTip="100% (Ctrl+1)" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE71F;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_ZoomOut_Name}"
-                        Command="{Binding ZoomOutCommand}" ToolTip="{x:Static res:Strings.Toolbar_ZoomOut_ToolTip}" />
-                <Button Style="{StaticResource ToolbarIconButtonStyle}" Content="&#xE8A3;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_ZoomIn_Name}"
-                        Command="{Binding ZoomInCommand}" ToolTip="{x:Static res:Strings.Toolbar_ZoomIn_ToolTip}" />
+                <!-- 倍率のボタンは、ステータスバーの右へ移した（実装計画書 23-2） -->
             </StackPanel>
         </Border>
 
-        <!-- ステータスバー（下） -->
+        <!-- ステータスバー（下。設計書 4.2）。左に文字（収まらなければ省き、ツールチップに全文）、右端に倍率の操作 -->
         <StatusBar DockPanel.Dock="Bottom" MinHeight="24">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel LastChildFill="True" />
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <!-- 倍率の操作（設計書 F-03。実装計画書 23-2・Q24）: 全体表示・100% ｜ 縮小・スライダー・拡大・倍率の入力欄。
+                 ボタンの UI Automation の名前とツールチップは、ツールバーにあったときのまま -->
+            <StatusBarItem DockPanel.Dock="Right" Padding="0,0,4,0">
+                <StackPanel x:Name="ZoomArea" Orientation="Horizontal">
+                    <Button Style="{StaticResource StatusBarIconButtonStyle}" Content="&#xE9A6;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_Fit_Name}"
+                            Command="{Binding ZoomToFitCommand}" ToolTip="{x:Static res:Strings.Toolbar_Fit_ToolTip}" />
+                    <!-- 100% は合うアイコンが無いので、文字のまま -->
+                    <Button Style="{StaticResource StatusBarButtonStyle}" Content="100%"
+                            Command="{Binding ZoomToActualSizeCommand}" ToolTip="100% (Ctrl+1)" />
+                    <Border Style="{StaticResource StatusBarSeparatorStyle}" />
+                    <Button Style="{StaticResource StatusBarIconButtonStyle}" Content="&#xE738;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_ZoomOut_Name}"
+                            Command="{Binding ZoomOutCommand}" ToolTip="{x:Static res:Strings.Toolbar_ZoomOut_ToolTip}" />
+                    <Slider x:Name="ZoomSlider" Style="{StaticResource ZoomSliderStyle}"
+                            Value="{Binding ZoomSliderPosition, Mode=TwoWay}" Ticks="{Binding ZoomSliderTicks}" IsEnabled="{Binding IsZoomEnabled}"
+                            AutomationProperties.Name="{x:Static res:Strings.Status_Zoom_Name}" ToolTip="{x:Static res:Strings.Status_ZoomSlider_ToolTip}" />
+                    <Button Style="{StaticResource StatusBarIconButtonStyle}" Content="&#xE710;" AutomationProperties.Name="{x:Static res:Strings.Toolbar_ZoomIn_Name}"
+                            Command="{Binding ZoomInCommand}" ToolTip="{x:Static res:Strings.Toolbar_ZoomIn_ToolTip}" />
+                    <!-- Enter かフォーカスが外れたときに当てはめ、Esc で今の倍率に戻す（編集パネルの数値の入力欄と同じ） -->
+                    <TextBox x:Name="ZoomInput" Style="{StaticResource ZoomInputStyle}"
+                             Text="{Binding ZoomText}" IsEnabled="{Binding IsZoomEnabled}"
+                             KeyDown="OnNumberInputKeyDown" GotKeyboardFocus="OnNumberInputGotKeyboardFocus"
+                             AutomationProperties.Name="{x:Static res:Strings.Status_Zoom_Name}" ToolTip="{x:Static res:Strings.Status_ZoomInput_ToolTip}" />
+                </StackPanel>
+            </StatusBarItem>
             <StatusBarItem>
-                <TextBlock Text="{Binding StatusText}" ToolTip="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="StatusText" Text="{Binding StatusText}" ToolTip="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
             </StatusBarItem>
         </StatusBar>
 

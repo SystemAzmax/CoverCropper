@@ -854,7 +854,7 @@ public sealed class MainViewModelCommandTests : IDisposable
     [Fact]
     public async Task ZoomRange_IsWrittenByCanvasToDocument()
     {
-        // キャンバスが書く値（画面に出すのは 23-2）。開いたばかりは 0（不明）
+        // キャンバスが書く値（ステータスバーの倍率の操作に使う）。開いたばかりは 0（不明）
         await _vm.LoadAsync(CreateFile("a.fake"));
         var document = _vm.ActiveDocument!;
         Assert.Equal((0.0, 0.0), (document.MinZoomPercent, document.MaxZoomPercent));
@@ -885,18 +885,199 @@ public sealed class MainViewModelCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task StatusText_ShowsZoomPercentOfActiveDocument()
+    public async Task StatusText_DoesNotShowZoomPercent()
     {
+        // 23-2: 倍率はステータスバーの右の入力欄に出すので、文字には出さない。倍率が変わっただけでは文字を更新しない
         await _vm.LoadAsync(CreateFile("a.fake"));
         var document = _vm.ActiveDocument!;
         var changed = 0;
         _vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.StatusText)) changed++; };
 
         document.ZoomPercent = 37.4; // キャンバスが書く
+        Assert.Equal(0, changed);
         document.Selection = new WebDeza.Imaging.PixelRect(1, 2, 3, 4);
 
-        Assert.Equal("画像: 30×20 ／ 選択範囲: (1, 2) 3×4 ／ 37% ／ " + Messages.M09_Opened(1, 0), _vm.StatusText);
-        Assert.True(changed >= 2);
+        Assert.Equal("画像: 30×20 ／ 選択範囲: (1, 2) 3×4 ／ " + Messages.M09_Opened(1, 0), _vm.StatusText);
+        Assert.True(changed >= 1);
+    }
+
+    // ---------------------------------------------------------------- ステータスバーの倍率の操作（23-2。V57）
+
+    /// <summary>キャンバスが描いたときと同じく、倍率と範囲を書く</summary>
+    private static void Render(DocumentViewModel document, double percent, double min = 10, double max = 1000)
+    {
+        document.MinZoomPercent = min;
+        document.MaxZoomPercent = max;
+        document.ZoomPercent = percent;
+    }
+
+    [Fact]
+    public async Task ZoomText_ShowsPercentOfActiveDocument()
+    {
+        Assert.Equal("", _vm.ZoomText); // 画像が無い
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        Assert.Equal("", _vm.ZoomText); // まだ描いていない
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        Render(_vm.ActiveDocument!, 37.4);
+
+        Assert.Equal("37%", _vm.ZoomText);
+        Assert.Contains(nameof(MainViewModel.ZoomText), changed);
+        Assert.Contains(nameof(MainViewModel.ZoomSliderPosition), changed);
+        Assert.Contains(nameof(MainViewModel.ZoomSliderTicks), changed);
+
+        Render(_vm.ActiveDocument!, 6.25, min: 5);
+        Assert.Equal("6.3%", _vm.ZoomText); // 10% 未満は小数 1 桁（今までのステータスバーと同じ形）
+    }
+
+    [Fact]
+    public async Task ZoomText_FollowsActiveDocument()
+    {
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        var first = _vm.ActiveDocument!;
+        Render(first, 50);
+        await _vm.LoadAsync(CreateFile("b.fake"));
+        var second = _vm.ActiveDocument!;
+        Render(second, 200);
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        _vm.ActiveDocument = first;
+        Assert.Equal("50%", _vm.ZoomText);
+        Assert.Contains(nameof(MainViewModel.ZoomText), changed);
+        Assert.Contains(nameof(MainViewModel.ZoomSliderPosition), changed);
+
+        second.ZoomPercent = 400; // アクティブでない画像の倍率は、出しているものを変えない
+        Assert.Equal("50%", _vm.ZoomText);
+    }
+
+    [Theory]
+    [InlineData("150", 150.0)]
+    [InlineData("150%", 150.0)]
+    [InlineData("１５０％", 150.0)]
+    [InlineData("5000", 1000.0)] // 範囲の外は収める
+    [InlineData("1", 10.0)]
+    public async Task ZoomText_Set_RequestsParsedPercent(string text, double expected)
+    {
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        Render(_vm.ActiveDocument!, 37);
+        var requests = new List<ZoomRequest>();
+        _vm.ZoomRequested += (_, request) => requests.Add(request);
+
+        _vm.ZoomText = text;
+
+        Assert.Equal(new[] { ZoomRequest.ToPercent(expected) }, requests);
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("")]
+    [InlineData("1e3")]
+    public async Task ZoomText_SetNotNumber_DoesNotZoomAndShowsCurrentAgain(string text)
+    {
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        Render(_vm.ActiveDocument!, 37);
+        var requests = new List<ZoomRequest>();
+        _vm.ZoomRequested += (_, request) => requests.Add(request);
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        _vm.ZoomText = text;
+
+        Assert.Empty(requests);
+        Assert.Contains(nameof(MainViewModel.ZoomText), changed); // 入力欄を今の倍率に戻す
+        Assert.Equal("37%", _vm.ZoomText);
+    }
+
+    [Fact]
+    public async Task ZoomText_SetBeforeRangeIsKnown_DoesNothing()
+    {
+        await _vm.LoadAsync(CreateFile("a.fake")); // まだ描いていない（範囲が 0）
+        var requests = new List<ZoomRequest>();
+        _vm.ZoomRequested += (_, request) => requests.Add(request);
+
+        _vm.ZoomText = "150";
+
+        Assert.Empty(requests);
+    }
+
+    [Fact]
+    public async Task ZoomSliderPosition_IsLogarithmicAndRequestsPercent()
+    {
+        Assert.Equal(0, _vm.ZoomSliderPosition); // 画像が無い
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        Render(_vm.ActiveDocument!, 100); // 10%〜1000% の真ん中
+        var requests = new List<ZoomRequest>();
+        _vm.ZoomRequested += (_, request) => requests.Add(request);
+
+        Assert.Equal(0.5, _vm.ZoomSliderPosition, 12);
+        _vm.ZoomSliderPosition = 1;
+        _vm.ZoomSliderPosition = 0;
+        _vm.ZoomSliderPosition = 0.75;
+
+        Assert.Equal(3, requests.Count);
+        Assert.Equal(1000, requests[0].Percent, 9);
+        Assert.Equal(10, requests[1].Percent, 9);
+        Assert.Equal(Math.Sqrt(10) * 100, requests[2].Percent, 9);
+        Assert.All(requests, r => Assert.Equal(ZoomAction.ToPercent, r.Action));
+    }
+
+    [Fact]
+    public async Task ZoomSliderTicks_IsAt100Percent()
+    {
+        Assert.Empty(_vm.ZoomSliderTicks); // 画像が無い
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        Assert.Empty(_vm.ZoomSliderTicks); // まだ描いていない
+
+        Render(_vm.ActiveDocument!, 37);
+
+        Assert.Equal(0.5, Assert.Single(_vm.ZoomSliderTicks), 12);
+    }
+
+    [Fact]
+    public async Task ZoomControls_DisabledWithoutImageAndWhileLoading()
+    {
+        Assert.False(_vm.IsZoomEnabled);
+        Assert.False(_vm.ShowZoomInputCommand.CanExecute(null));
+        await _vm.LoadAsync(CreateFile("a.fake"));
+        Render(_vm.ActiveDocument!, 37);
+        Assert.True(_vm.IsZoomEnabled);
+        Assert.True(_vm.ShowZoomInputCommand.CanExecute(null));
+
+        var gate = new ManualResetEventSlim();
+        _fake.OnDecode = () => gate.Wait(TimeSpan.FromSeconds(10));
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        var requests = new List<ZoomRequest>();
+        _vm.ZoomRequested += (_, request) => requests.Add(request);
+
+        var loading = _vm.LoadAsync(CreateFile("b.fake"));
+        Assert.False(_vm.IsZoomEnabled);
+        Assert.False(_vm.ShowZoomInputCommand.CanExecute(null));
+        Assert.Contains(nameof(MainViewModel.IsZoomEnabled), changed);
+        _vm.ZoomText = "150";          // 読み込み中は何もしない
+        _vm.ZoomSliderPosition = 1;
+        Assert.Empty(requests);
+        gate.Set();
+        await loading;
+        Assert.True(_vm.IsZoomEnabled);
+
+        _vm.CloseAllCommand.Execute(null);
+        Assert.False(_vm.IsZoomEnabled);
+        Assert.Equal("", _vm.ZoomText);
+    }
+
+    [Fact]
+    public async Task ShowZoomInput_RequestsFocusOnZoomInput()
+    {
+        var requested = 0;
+        _vm.ZoomInputFocusRequested += (_, _) => requested++;
+        await _vm.LoadAsync(CreateFile("a.fake"));
+
+        _vm.ShowZoomInputCommand.Execute(null);
+
+        Assert.Equal(1, requested);
     }
 
     [Theory]

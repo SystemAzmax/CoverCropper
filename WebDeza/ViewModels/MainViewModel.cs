@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows.Input;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WebDeza.Core;
@@ -98,9 +99,11 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>アクティブな画像（メニュー・道具・編集パネル・ステータスバーの対象）。画像が無ければ null</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasImage), nameof(WindowTitle), nameof(StatusText), nameof(IsEditPanelEnabled),
-        nameof(UndoHeader), nameof(RedoHeader), nameof(UndoToolTip), nameof(RedoToolTip))]
+        nameof(UndoHeader), nameof(RedoHeader), nameof(UndoToolTip), nameof(RedoToolTip),
+        nameof(IsZoomEnabled), nameof(ZoomText), nameof(ZoomSliderPosition), nameof(ZoomSliderTicks))]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand), nameof(ZoomInCommand), nameof(ZoomOutCommand),
-        nameof(ZoomToFitCommand), nameof(ZoomToActualSizeCommand), nameof(ZoomToPercentCommand), nameof(SelectToolCommand),
+        nameof(ZoomToFitCommand), nameof(ZoomToActualSizeCommand), nameof(ZoomToPercentCommand), nameof(ShowZoomInputCommand),
+        nameof(SelectToolCommand),
         nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand), nameof(CropCommand),
         nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
@@ -109,9 +112,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>読み込み中・編集の確定中（このあいだは開くなどを無効にし、カーソルを待機にする）</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEditPanelEnabled))]
+    [NotifyPropertyChangedFor(nameof(IsEditPanelEnabled), nameof(IsZoomEnabled))]
     [NotifyCanExecuteChangedFor(nameof(OpenCommand), nameof(CloseCommand), nameof(ExitCommand),
         nameof(ZoomInCommand), nameof(ZoomOutCommand), nameof(ZoomToFitCommand), nameof(ZoomToActualSizeCommand), nameof(ZoomToPercentCommand),
+        nameof(ShowZoomInputCommand),
         nameof(SelectToolCommand), nameof(SelectAllCommand), nameof(DeselectCommand), nameof(UseSelectToolCommand),
         nameof(CropCommand), nameof(UndoCommand), nameof(RedoCommand), nameof(RotateRightCommand), nameof(RotateLeftCommand),
         nameof(FlipHorizontalCommand), nameof(FlipVerticalCommand), nameof(ResizeImageCommand), nameof(SelectFilterCommand),
@@ -182,8 +186,8 @@ public sealed partial class MainViewModel : ObservableObject
         : AppInfoProvider.GetProductName();
 
     /// <summary>
-    /// ステータスバー（設計書 4.2）: 「画像: {幅}×{高さ} ／ 選択範囲: ({X}, {Y}) {幅}×{高さ} ／ {倍率}% ／ {メッセージ}」。
-    /// 選択範囲が無いときは、その項目を出さない。倍率は、子ウィンドウのキャンバスが書いた値（まだ描いていなければ出さない）
+    /// ステータスバーの文字（設計書 4.2）: 「画像: {幅}×{高さ} ／ 選択範囲: ({X}, {Y}) {幅}×{高さ} ／ {メッセージ}」。
+    /// 選択範囲が無いときは、その項目を出さない。倍率は、ステータスバーの右の入力欄に出す（ZoomText。実装計画書 23-2）
     /// </summary>
     public string StatusText
     {
@@ -194,7 +198,6 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 parts.Add(Messages.Format(Strings.Status_Image, document.ImageWidth, document.ImageHeight));
                 if (document.Selection is { } s) parts.Add(Messages.Format(Strings.Status_Selection, s.X, s.Y, s.Width, s.Height));
-                if (document.ZoomPercent > 0) parts.Add(FormatZoomPercent(document.ZoomPercent));
             }
             if (!string.IsNullOrEmpty(StatusMessage)) parts.Add(StatusMessage);
             return string.Join(Strings.Status_Separator, parts);
@@ -221,6 +224,13 @@ public sealed partial class MainViewModel : ObservableObject
     {
         // 選択範囲・画像が変わったら、ステータスバーを更新する（子ウィンドウの位置やアクティブの印が変わっただけのときは要らない）
         if (e.PropertyName is nameof(DocumentViewModel.WindowBounds) or nameof(DocumentViewModel.IsActive)) return;
+        // 倍率と範囲（キャンバスが書く）は、ステータスバーの右の倍率の操作だけを更新する
+        if (e.PropertyName is nameof(DocumentViewModel.ZoomPercent) or nameof(DocumentViewModel.MinZoomPercent)
+            or nameof(DocumentViewModel.MaxZoomPercent))
+        {
+            NotifyZoomChanged();
+            return;
+        }
         if (e.PropertyName == nameof(DocumentViewModel.Selection))
         {
             DeselectCommand.NotifyCanExecuteChanged();
@@ -449,7 +459,7 @@ public sealed partial class MainViewModel : ObservableObject
         => (percent >= 10 ? Math.Round(percent, MidpointRounding.AwayFromZero).ToString("0", System.Globalization.CultureInfo.InvariantCulture)
                           : percent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)) + "%";
 
-    // ---------------------------------------------------------------- ズーム（メニュー［表示］・ツールバー）
+    // ---------------------------------------------------------------- ズーム（メニュー［表示］・ステータスバー）
 
     /// <summary>
     /// ズームを頼まれた（ズームの状態は子ウィンドウのキャンバスが持つので、メインウィンドウが受けて、アクティブな画像のキャンバスに伝える。設計書 5.6）
@@ -458,19 +468,19 @@ public sealed partial class MainViewModel : ObservableObject
 
     private bool CanZoom => !IsBusy && ActiveDocument is not null;
 
-    /// <summary>［表示］→［表示拡大］ / ツールバー［＋］ / Ctrl++（中央が中心）</summary>
+    /// <summary>［表示］→［表示拡大］ / ステータスバー［＋］ / Ctrl++（中央が中心）</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
     private void ZoomIn() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.In));
 
-    /// <summary>［表示］→［表示縮小］ / ツールバー［－］ / Ctrl+-（中央が中心）</summary>
+    /// <summary>［表示］→［表示縮小］ / ステータスバー［－］ / Ctrl+-（中央が中心）</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
     private void ZoomOut() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.Out));
 
-    /// <summary>［表示］→［全体表示］ / ツールバー［全体］ / Ctrl+0</summary>
+    /// <summary>［表示］→［全体表示］ / ステータスバー［全体］ / Ctrl+0</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
     private void ZoomToFit() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.Fit));
 
-    /// <summary>［表示］→［100%］ / ツールバー［100%］ / Ctrl+1</summary>
+    /// <summary>［表示］→［100%］ / ステータスバー［100%］ / Ctrl+1</summary>
     [RelayCommand(CanExecute = nameof(CanZoom))]
     private void ZoomToActualSize() => ZoomRequested?.Invoke(this, new ZoomRequest(ZoomAction.ActualSize));
 
@@ -482,6 +492,74 @@ public sealed partial class MainViewModel : ObservableObject
     private void ZoomToPercent(double percent) => ZoomRequested?.Invoke(this, ZoomRequest.ToPercent(percent));
 
     private bool CanZoomToPercent(double percent) => CanZoom && double.IsFinite(percent) && percent > 0;
+
+    // ---------------------------------------------------------------- ステータスバーの倍率の操作（設計書 4.2・F-03。実装計画書 23-2）
+
+    /// <summary>ステータスバーのスライダーと倍率の入力欄を使えるか（画像があり、読み込み中・編集の確定中でない。ボタンはコマンドで決まる）</summary>
+    public bool IsZoomEnabled => CanZoom;
+
+    /// <summary>
+    /// 倍率の入力欄の文字（例「37%」。画像が無い・まだ描いていなければ空）。
+    /// 入れた文字は ZoomPercentParser で読み、範囲（キャンバスが書いた値）に収めて、その倍率にする。
+    /// 読めなかったときも、入れた倍率が今と同じときも、今の倍率を出し直す（倍率が変わったときは、キャンバスが描いた後にもう一度出す）
+    /// </summary>
+    public string ZoomText
+    {
+        get => ActiveDocument is { ZoomPercent: > 0 } document ? FormatZoomPercent(document.ZoomPercent) : "";
+        set
+        {
+            if (CanZoom && ActiveDocument is { MaxZoomPercent: > 0 } document
+                && ZoomPercentParser.TryParse(value, document.MinZoomPercent, document.MaxZoomPercent, out double percent))
+            {
+                ZoomToPercent(percent);
+            }
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// 倍率のスライダーの位置（0〜1。目盛りは対数。ZoomSlider）。動かすと、その位置の倍率にする（中央が中心）。
+    /// 範囲がまだ分からない（画像が無い・まだ描いていない）ときは 0
+    /// </summary>
+    public double ZoomSliderPosition
+    {
+        get => ActiveDocument is { MaxZoomPercent: > 0 } document
+            ? ZoomSlider.ToPosition(document.ZoomPercent, document.MinZoomPercent, document.MaxZoomPercent)
+            : 0;
+        set
+        {
+            if (CanZoom && ActiveDocument is { MaxZoomPercent: > 0 } document && double.IsFinite(value))
+                ZoomToPercent(ZoomSlider.ToPercent(value, document.MinZoomPercent, document.MaxZoomPercent));
+        }
+    }
+
+    /// <summary>倍率のスライダーの目盛り: 100% の位置に 1 つ（範囲が分からないときは無し。Q24 ③）</summary>
+    public DoubleCollection ZoomSliderTicks
+    {
+        get
+        {
+            var ticks = new DoubleCollection();
+            if (ActiveDocument is { MaxZoomPercent: > 0 } document && document.MinZoomPercent < 100 && 100 < document.MaxZoomPercent)
+                ticks.Add(ZoomSlider.ToPosition(100, document.MinZoomPercent, document.MaxZoomPercent));
+            ticks.Freeze();
+            return ticks;
+        }
+    }
+
+    /// <summary>倍率の入力欄へのフォーカスを頼まれた（［表示］→［表示サイズ…］。入力欄は View が持つので、メインウィンドウが受ける）</summary>
+    public event EventHandler? ZoomInputFocusRequested;
+
+    /// <summary>［表示］→［表示サイズ…］: ステータスバーの倍率の入力欄にフォーカスを移し、数字を選んだ状態にする（Q24 ⑤）</summary>
+    [RelayCommand(CanExecute = nameof(CanZoom))]
+    private void ShowZoomInput() => ZoomInputFocusRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>アクティブな画像の倍率か範囲が変わった（キャンバスが描いた）とき、倍率の操作の表示を更新する</summary>
+    private void NotifyZoomChanged()
+    {
+        OnPropertyChanged(nameof(ZoomText));
+        OnPropertyChanged(nameof(ZoomSliderPosition));
+        OnPropertyChanged(nameof(ZoomSliderTicks));
+    }
 
     // ---------------------------------------------------------------- 道具（設計書 F-03。全画像で共通）
 

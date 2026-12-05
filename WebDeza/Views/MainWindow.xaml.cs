@@ -23,6 +23,7 @@ public partial class MainWindow : Window
         _vm.ExitRequested += (_, _) => Close();
         _vm.ArrangeWindowsRequested += OnArrangeWindowsRequested;
         _vm.ZoomRequested += OnZoomRequested;
+        _vm.ZoomInputFocusRequested += OnZoomInputFocusRequested;
         _vm.WindowPlacementResetRequested += OnWindowPlacementResetRequested;
         _vm.FilterPanel.PropertyChanged += (_, e) =>
         {
@@ -182,13 +183,20 @@ public partial class MainWindow : Window
         FilterInputs.ContentTemplate = custom ?? (DataTemplate)FilterSection.FindResource("FilterParametersTemplate");
     }
 
-    // ---------------------------------------------------------------- ズーム（メニュー［表示］・ツールバー）
+    // ---------------------------------------------------------------- ズーム（メニュー［表示］・ステータスバー）
 
-    /// <summary>メニュー・ツールバー・ステータスバーのズームは、アクティブな画像の子ウィンドウのキャンバスに伝える（設計書 5.6）</summary>
+    /// <summary>メニュー・ステータスバーのズームは、アクティブな画像の子ウィンドウのキャンバスに伝える（設計書 5.6）</summary>
     private void OnZoomRequested(object? sender, ZoomRequest request)
     {
         if (_vm.ActiveDocument is { } document && Workspace.GetWindow(document) is { } window)
             window.Canvas.Zoom(request);
+    }
+
+    /// <summary>［表示］→［表示サイズ…］: ステータスバーの倍率の入力欄にフォーカスを移し、数字を選ぶ（打てば置き換わる。実装計画書 23-2）</summary>
+    private void OnZoomInputFocusRequested(object? sender, EventArgs e)
+    {
+        Keyboard.Focus(ZoomInput);
+        ZoomInput.SelectAll();
     }
 
     // ---------------------------------------------------------------- メニュー［ウィンドウ］

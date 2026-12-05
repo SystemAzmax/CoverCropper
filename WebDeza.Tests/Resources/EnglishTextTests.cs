@@ -91,6 +91,17 @@ public class EnglishTextTests
     }
 
     [Fact]
+    public void StatusBarZoomTexts_AreEnglish()
+    {
+        // 実装計画書 23-2: ステータスバーの倍率の操作（ボタンはツールバーにあったときの文字のまま）
+        Assert.Equal(("Zoom", "Zoom", "Zoom (type a value and press Enter)"),
+            InEnglish(() => (WebDeza.Resources.Strings.Status_Zoom_Name, WebDeza.Resources.Strings.Status_ZoomSlider_ToolTip,
+                WebDeza.Resources.Strings.Status_ZoomInput_ToolTip)));
+        Assert.Equal("Fit to Window (Ctrl+0)", InEnglish(() => WebDeza.Resources.Strings.Toolbar_Fit_ToolTip));
+        Assert.Equal("_Zoom Level…", InEnglish(() => WebDeza.Resources.Strings.Menu_View_ZoomLevel));
+    }
+
+    [Fact]
     public void JapaneseIsUnchanged_InOtherTests()
     {
         // このクラスの外（ほかのテスト）は日本語のまま（TestCulture）

@@ -232,14 +232,14 @@ public sealed class EditorCanvas : FrameworkElement, ICanvasHost
     /// <summary>今の倍率と位置（全体表示なら、今の大きさでの全体表示）</summary>
     private ViewTransform CurrentView(DisplayImage image) => _zoomed ?? FitView(image);
 
-    /// <summary>メニュー［表示］・ツールバー・ステータスバーのズーム（中央が中心）</summary>
+    /// <summary>メニュー［表示］・ステータスバーのズーム（中央が中心）</summary>
     public void Zoom(ZoomRequest request)
     {
         if (request.Action == ZoomAction.ToPercent) ZoomToPercent(request.Percent);
         else Zoom(request.Action);
     }
 
-    /// <summary>メニュー［表示］とツールバーのズーム（中央が中心）。ToPercent は倍率が要るので、Zoom(ZoomRequest) で頼む</summary>
+    /// <summary>メニュー［表示］とステータスバーのボタンのズーム（中央が中心）。ToPercent は倍率が要るので、Zoom(ZoomRequest) で頼む</summary>
     public void Zoom(ZoomAction action)
     {
         if (Image is not { } image) return;

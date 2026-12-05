@@ -20,11 +20,11 @@ public sealed class WebDezaApp : IDisposable
 
     public void Dispose() => Driver.Dispose();
 
-    /// <summary>ステータスバーの文字（例「画像: 1200×900 ／ 56%」）</summary>
+    /// <summary>ステータスバーの文字（例「画像: 1200×900 ／ 1 件を開きました。」）。右の倍率の操作は含めない（実装計画書 23-2）</summary>
     public string Status()
     {
         var bar = Main.FindFirstDescendant(cf => cf.ByControlType(ControlType.StatusBar));
-        return bar?.FindFirstDescendant(cf => cf.ByControlType(ControlType.Text))?.Name ?? "";
+        return bar?.FindFirstDescendant(cf => cf.ByAutomationId("StatusText"))?.Name ?? "";
     }
 
     /// <summary>ステータスバーの文字が条件に合うまで待つ（合えば true）</summary>
@@ -176,11 +176,11 @@ public sealed class WebDezaApp : IDisposable
     /// <summary>アクティブな画像に、保存していない編集があるか（タイトルの末尾の「 *」）</summary>
     public bool IsDirty() => ActiveDocumentTitle().EndsWith(" *");
 
-    /// <summary>ステータスバーの倍率（例「56%」なら 56。無ければ -1）</summary>
+    /// <summary>ステータスバーの右の倍率の入力欄の倍率（例「56%」なら 56。無ければ -1。実装計画書 23-2）</summary>
     public int ZoomPercent()
     {
-        var part = Status().Split(" ／ ").FirstOrDefault(p => p.EndsWith('%') && !p.Contains(' '));
-        return part is not null && double.TryParse(part.TrimEnd('%'), out double v) ? (int)Math.Round(v) : -1;
+        string text = Main.FindFirstDescendant(cf => cf.ByAutomationId("ZoomInput"))?.AsTextBox().Text ?? "";
+        return text.EndsWith('%') && double.TryParse(text.TrimEnd('%'), out double v) ? (int)Math.Round(v) : -1;
     }
 
     /// <summary>ステータスバーの選択範囲（無ければ null）</summary>

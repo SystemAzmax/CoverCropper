@@ -15,9 +15,10 @@ public class MainWindowXamlTests
     public void Toolbar_AutomationNamesAreButtonTextsBeforeIcons()
     {
         // UI テストはボタンを UI Automation の名前で探す（T12 の［元に戻す］など）。アイコンにしても、名前は前の文字のまま
+        // 倍率のボタンは、ステータスバーの右へ移した（実装計画書 23-2）
         var names = ToolbarButtons().Select(AutomationName);
 
-        Assert.Equal(new[] { "開く", "保存", "元に戻す", "やり直し", "全体", "100%", "－", "＋" }, names);
+        Assert.Equal(new[] { "開く", "保存", "元に戻す", "やり直し" }, names);
     }
 
     [Fact]
@@ -25,12 +26,73 @@ public class MainWindowXamlTests
     {
         var icons = ToolbarButtons().Where(b => (string?)b.Attribute("Style") == "{StaticResource ToolbarIconButtonStyle}").ToList();
 
-        Assert.Equal(7, icons.Count);
+        Assert.Equal(4, icons.Count);
         Assert.All(icons, b =>
         {
             Assert.False(string.IsNullOrEmpty((string?)b.Attribute("AutomationProperties.Name")));
             Assert.False(string.IsNullOrEmpty((string?)b.Attribute("ToolTip")));
         });
+    }
+
+    [Fact]
+    public void StatusBar_ZoomControlsAreOnTheRight()
+    {
+        // 実装計画書 23-2（Q24 ①⑨）: 右端に 全体表示・100% ｜ 縮小・スライダー・拡大・入力欄。
+        // ボタンの UI Automation の名前とツールチップは、ツールバーにあったときのまま。スライダーと入力欄の名前は「倍率」
+        var bar = Load().Descendants(Presentation + "StatusBar").Single();
+        var items = bar.Elements(Presentation + "StatusBarItem").ToList();
+        Assert.Equal(2, items.Count);
+        Assert.Equal("Right", (string?)items[0].Attribute("DockPanel.Dock")); // 右を先に置き、残りを文字に使う
+        Assert.Equal("StatusText", (string?)items[1].Element(Presentation + "TextBlock")!.Attribute(Xaml + "Name"));
+        Assert.Equal("CharacterEllipsis", (string?)items[1].Element(Presentation + "TextBlock")!.Attribute("TextTrimming"));
+
+        var zoom = ByName(bar, "ZoomArea").Elements().ToList();
+        Assert.Equal(new[] { "Button", "Button", "Border", "Button", "Slider", "Button", "TextBox" }, zoom.Select(e => e.Name.LocalName));
+        Assert.Equal(new[] { "全体", "100%", "－", "＋" }, zoom.Where(e => e.Name.LocalName == "Button").Select(AutomationName));
+        Assert.Equal(new[] { "{Binding ZoomToFitCommand}", "{Binding ZoomToActualSizeCommand}", "{Binding ZoomOutCommand}", "{Binding ZoomInCommand}" },
+            zoom.Where(e => e.Name.LocalName == "Button").Select(e => (string?)e.Attribute("Command")));
+        Assert.Equal(new[] { "全体表示 (Ctrl+0)", "100% (Ctrl+1)", "表示縮小 (Ctrl+-)", "表示拡大 (Ctrl++)" },
+            zoom.Where(e => e.Name.LocalName == "Button").Select(e => Ja(e, "ToolTip")));
+
+        var slider = zoom[4];
+        Assert.Equal("ZoomSlider", (string?)slider.Attribute(Xaml + "Name"));
+        Assert.Equal("{Binding ZoomSliderPosition, Mode=TwoWay}", (string?)slider.Attribute("Value"));
+        Assert.Equal("{Binding ZoomSliderTicks}", (string?)slider.Attribute("Ticks"));
+        Assert.Equal("{Binding IsZoomEnabled}", (string?)slider.Attribute("IsEnabled"));
+        Assert.Equal("倍率", Ja(slider, "AutomationProperties.Name"));
+
+        var input = zoom[6];
+        Assert.Equal("ZoomInput", (string?)input.Attribute(Xaml + "Name"));
+        Assert.Equal("{Binding ZoomText}", (string?)input.Attribute("Text"));
+        Assert.Equal("{Binding IsZoomEnabled}", (string?)input.Attribute("IsEnabled"));
+        Assert.Equal("OnNumberInputKeyDown", (string?)input.Attribute("KeyDown")); // Enter で当てはめ、Esc で戻す
+        Assert.Equal("倍率", Ja(input, "AutomationProperties.Name"));
+    }
+
+    [Fact]
+    public void StatusBar_ZoomButtonsAndSliderDoNotTakeFocus()
+    {
+        // 設計書 4.1・Q24 ⑧: ボタンとスライダーはフォーカスを取らない（キー操作をキャンバスに残す）。入力欄は取る
+        var app = XDocument.Load(FindRepoFile("WebDeza", "App.xaml"));
+
+        Assert.Equal("{StaticResource SubtleButtonStyle}", (string?)Style(app, "StatusBarButtonStyle").Attribute("BasedOn"));
+        Assert.Equal("False", Setter(app, "SubtleButtonStyle", "Focusable"));
+        Assert.Equal("{StaticResource StatusBarButtonStyle}", (string?)Style(app, "StatusBarIconButtonStyle").Attribute("BasedOn"));
+        Assert.Equal("False", Setter(app, "ZoomSliderStyle", "Focusable"));
+        Assert.Equal("True", Setter(app, "ZoomSliderStyle", "IsMoveToPointEnabled"));
+        Assert.Equal(("0", "1"), (Setter(app, "ZoomSliderStyle", "Minimum"), Setter(app, "ZoomSliderStyle", "Maximum")));
+        Assert.DoesNotContain(Style(app, "ZoomInputStyle").Elements(Presentation + "Setter"), e => (string?)e.Attribute("Property") == "Focusable");
+    }
+
+    [Fact]
+    public void ViewMenu_ZoomLevelFocusesZoomInput()
+    {
+        // 実装計画書 23-2（Q24 ⑤）: ［表示サイズ…］は将来の項目でなくなり、倍率の入力欄にフォーカスを移す
+        var view = ByName(Load(), "MainMenu").Elements(Presentation + "MenuItem").Single(m => Ja(m, "Header") == "表示(_V)");
+        var item = view.Elements(Presentation + "MenuItem").Single(m => Ja(m, "Header") == "表示サイズ(_S)…");
+
+        Assert.Equal("{Binding ShowZoomInputCommand}", (string?)item.Attribute("Command"));
+        Assert.Null(item.Attribute("IsEnabled"));
     }
 
     [Fact]
@@ -169,8 +231,11 @@ public class MainWindowXamlTests
     private static XElement ByName(XContainer root, string name) =>
         root.Descendants().Single(e => (string?)e.Attribute(Xaml + "Name") == name);
 
+    private static XElement Style(XDocument app, string styleKey) =>
+        app.Descendants(Presentation + "Style").Single(e => (string?)e.Attribute(Xaml + "Key") == styleKey);
+
     private static string? Setter(XDocument app, string styleKey, string property) =>
-        (string?)app.Descendants(Presentation + "Style").Single(e => (string?)e.Attribute(Xaml + "Key") == styleKey)
+        (string?)Style(app, styleKey)
             .Elements(Presentation + "Setter").Single(e => (string?)e.Attribute("Property") == property).Attribute("Value");
 
     private static string ResourceValue(XDocument app, string key) =>

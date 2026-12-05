@@ -404,6 +404,16 @@
     <value> / </value>
     <comment>ステータスバーの項目の区切り（前後の空白も値に含める）</comment>
   </data>
+  <data name="Status_Zoom_Name" xml:space="preserve">
+    <value>Zoom</value>
+    <comment>ステータスバーの倍率のスライダーと入力欄の、UI Automation の名前</comment>
+  </data>
+  <data name="Status_ZoomSlider_ToolTip" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Status_ZoomInput_ToolTip" xml:space="preserve">
+    <value>Zoom (type a value and press Enter)</value>
+  </data>
   <data name="Edit_Crop" xml:space="preserve">
     <value>Crop</value>
   </data>

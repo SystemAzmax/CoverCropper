@@ -45,14 +45,15 @@ MainWindow ──DataContext──▶ MainViewModel
  ├ DocumentWorkspace ───────▶ Documents（ObservableCollection<DocumentViewModel>）
  │   └ DocumentWindow × n ──▶ DocumentViewModel（画像 1 枚）
  │       └ EditorCanvas ────▶ IEditorSession（= DocumentViewModel）＋ 今の道具（ICanvasTool）
- └ ステータスバー ──────────▶ StatusText
+ └ ステータスバー ──────────▶ StatusText（左の文字）
+                              ZoomText・ZoomSliderPosition（右端の倍率の入力欄とスライダー）
 
 保存のダイアログ（ExportDialog）──▶ ExportDialogViewModel ──▶ ExportPreviewService / ExportService / BatchExporter
 ```
 
 - **`MainViewModel`** はアプリ全体（開いている画像の一覧、アクティブな画像、メニューのコマンド、道具、選択範囲の比率、ステータスバー）。
 - **`DocumentViewModel`** は画像 1 枚（今の画像・履歴・選択範囲・表示用画像・子ウィンドウの位置）。キャンバスと道具の窓口 `IEditorSession` を実装する。
-- **ズームの状態は ViewModel に持たせない**（表示だけの関心事なので `EditorCanvas` が持つ）。ViewModel から View への依頼（ズーム・並べ方・終了）は、ViewModel のイベント（`ZoomRequested`・`ArrangeWindowsRequested`・`ExitRequested`）を `MainWindow` が受けて伝える。
+- **ズームの状態は ViewModel に持たせない**（表示だけの関心事なので `EditorCanvas` が持つ）。ViewModel から View への依頼（ズーム・並べ方・終了）は、ViewModel のイベント（`ZoomRequested`・`ArrangeWindowsRequested`・`ExitRequested`）を `MainWindow` が受けて伝える。倍率は、キャンバスが `DocumentViewModel` の `ZoomPercent`・`MinZoomPercent`・`MaxZoomPercent` に書いた値を、`MainViewModel` がステータスバーの入力欄とスライダーに出す。［表示サイズ…］は `ZoomInputFocusRequested` で、`MainWindow` が入力欄にフォーカスを移す。
 - DI コンテナーは使わず、`App.OnStartup` で手で組み立てる。
 
 ## 3. 起動（App.xaml.cs）
@@ -92,7 +93,7 @@ private Task CropAsync() { … }                     // → CropCommand（非同
 | 区画 | 主なメンバー |
 |---|---|
 | 開く | `OpenCommand`・`OpenPathsAsync(paths)`（D&D・引数もここ）・`LoadDocumentAsync` |
-| 切り替え・並べ方・ズーム | `NextDocumentCommand`・`CascadeWindowsCommand`・`ZoomInCommand` など（View へのイベントを出すだけ） |
+| 切り替え・並べ方・ズーム | `NextDocumentCommand`・`CascadeWindowsCommand`・`ZoomInCommand`・`ZoomToPercentCommand` など（View へのイベントを出すだけ）。ステータスバーの倍率の操作は `ZoomText`（入力欄）・`ZoomSliderPosition`・`ZoomSliderTicks`・`IsZoomEnabled`・`ShowZoomInputCommand`（［表示サイズ…］） |
 | 道具 | `ToolItems`・`CurrentTool`・`SelectToolByShortcut(key)` |
 | 選択範囲 | `SelectAllCommand`・`DeselectCommand` |
 | 元に戻す・やり直し | `UndoCommand`・`RedoCommand`・`UndoHeader`（「元に戻す: ぼかし」） |
